@@ -34,45 +34,19 @@ class KanbanPanel {
       this.project = Kontext.getJsonBulkData()[Kontext.getCurrentProjectId()]
       this.projectEntity = new Project(this.project)
     }
-    this.orderedColumnsList = []
-    this.orderedSwimlanesList = []
 
-    console.log("KanbanPanel.constructor", "project", this.project)
-    let columnAlready = new Set()
-    let swimlaneAlready = new Set()
-
-    for (let colId of this.project.jsonColumnsOrder) {
-      // maybe column was deleted
-      // or col twice 
-      if (this.project.columns[colId] && !columnAlready.has(colId)) {
-        this.orderedColumnsList.push(this.project.columns[colId])
-        columnAlready.add(colId)
-      }
-    }
-    for (let swId of this.project.jsonSwimlanesOrder) {
-      // maybe column was deleted
-      // or col twice 
-      if (this.project.swimlanes[swId] && !swimlaneAlready.has(swId)) {
-        this.orderedSwimlanesList.push(this.project.swimlanes[swId])
-        swimlaneAlready.add(swId)
-      }
-    }
-
-    //-------------------------------------------------------------------------
-    // quick and dirty fix 
-    if (this.project.jsonColumnsOrder.length !== columnAlready.size) {
-      console.log("KanbanPanel unconsistent column Order", this.project.jsonColumnsOrder, " should be ", Array.from(columnAlready))
-      // It's a promise, but don't worry about it
-      new Project(this.project).resetColumnsOrder(Array.from(columnAlready))
-    }
-    if (this.project.jsonSwimlanesOrder.length !== swimlaneAlready.size) {
-      console.log("KanbanPanel unconsistent swimlane Order", this.project.jsonSwimlanesOrder, " should be ", Array.from(swimlaneAlready))
-      // It's a promise, but don't worry about it
-      new Project(this.project).resetSwimlanesOrder(Array.from(swimlaneAlready))
-    }
-
-    //--------------------------------------------------------------
-    //console.log("KanbanPanel.constructor() orderedColumnsList", this.orderedColumnsList)
+  
+     this.orderedColumnsList = this.buildOrderedList(
+      this.project?.jsonColumnsOrder,
+      this.project?.columns,
+      "column"
+    )
+    this.orderedSwimlanesList = this.buildOrderedList(
+      this.project?.jsonSwimlanesOrder,
+      this.project?.swimlanes,
+      "swimlane"
+    )
+     this.repairInconsistentOrders()
     this.htmlElement = 'results'
     this.kanboardFilter = new KanboardFilter(getFiltersMap())
     this.buttons = {}
@@ -85,12 +59,42 @@ class KanbanPanel {
   // hint to have a kind of async construtor
   //----------------------------------------------------------
   static async builder() {
-    console.log("KanbanPanel.builder() reload")
+    //console.log("KanbanPanel.builder() reload")
     await Kontext.loadKanbearJsonBulkData()
-    console.log("KanbanPanel.builder() reloaddone")
+    //console.log("KanbanPanel.builder() reloaddone")
     Kontext.setPanelClass(KanbanPanel)
     return new KanbanPanel()
   }
+//-------------------------------------------------------------------------
+buildOrderedList(orderIds, entitiesMap, label) {
+    if (!orderIds || !entitiesMap) return []
+    const seen = new Set()
+    const list = []
+    for (const id of orderIds) {
+      if (entitiesMap[id] && !seen.has(id)) {
+        list.push(entitiesMap[id])
+        seen.add(id)
+      }
+    }
+    return list
+  }
+
+//----------------------------------------------------------------------
+  repairInconsistentOrders() {
+      if (!this.project) return
+      const columnIds = this.orderedColumnsList.map(c => c.id)
+      if (this.project.jsonColumnsOrder.length !== columnIds.length) {
+        console.warn("KanbanPanel: ordre de colonnes incohérent, correction",
+          this.project.jsonColumnsOrder, "->", columnIds)
+        new Project(this.project).resetColumnsOrder(columnIds)
+      }
+      const swimlaneIds = this.orderedSwimlanesList.map(s => s.id)
+      if (this.project.jsonSwimlanesOrder.length !== swimlaneIds.length) {
+        console.warn("KanbanPanel: ordre de swimlanes incohérent, correction",
+          this.project.jsonSwimlanesOrder, "->", swimlaneIds)
+        new Project(this.project).resetSwimlanesOrder(swimlaneIds)
+      }
+    }
 
   //------------------------------------------------------------------------
   async render() {
@@ -100,37 +104,31 @@ class KanbanPanel {
       document.getElementById(this.htmlElement).innerHTML = `Project not displayable ${cause}`
       return
     }
+    document.getElementById(`${this.htmlElement}Header`).replaceChildren(this.buildTitleLine())
+    document.getElementById(this.htmlElement).replaceChildren()
+    this.buildKanbanDivsForProject(this.project)
+    //this.buildkColumnsQuerySelectors(this.projects[0])
+    this.setDropZonesForTasks(this.project.id)
+    this.setDropZonesForColumnsHeaders(this.project.id)
+    this.setDropZonesForSwimlanesHeaders(this.project.id)
+    this.loadTasksForProject(this.project)
+  }
 
-    let resultTitle = createElement('div', {
+  //-----------------------------------------------------------------------------
+  buildTitleLine() {
+    return createElement('div', {
       classes: ["kanban-item-topline"],
       children: [
         getIdentityDiv(this.projectEntity, new ProjectDialog()),
         buildAddSwimlaneButton(this.project.id),
         buildAddColumnButton(this.project.id),
         buildCollapseSwimlanesButton(this.project.id),
-        createElement("span", {
-          innerHTML: " filtered by..."
-        }),
+        createElement("span", { innerHTML: " filtered by..." }),
         buildDeleteEntityButton(this.projectEntity, mustDisable(DELETE), async () => {
-          let cleanor = new KanbearProjectCleanor()
-          let deleted = await cleanor.cleanup()
-          return (deleted)
+          return new KanbearProjectCleanor().cleanup()
         })
       ]
     })
-
-    const elementHeader = `${this.htmlElement}Header`
-    document.getElementById(elementHeader).replaceChildren(resultTitle)
-    document.getElementById(this.htmlElement).replaceChildren()
-
-
-    this.buildKanbanDivsForProject(this.project)
-    //this.buildkColumnsQuerySelectors(this.projects[0])
-    this.setDropZonesForTasks(this.project.id)
-    this.setDropZonesForColumnsHeaders(this.project.id)
-    this.setDropZonesForSwimlanesHeaders(this.project.id)
-    
-    this.loadTasksForProject(this.project)
   }
 
   //-----------------------------------------------------------------------------
