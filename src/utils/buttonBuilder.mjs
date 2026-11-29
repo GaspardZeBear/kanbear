@@ -18,7 +18,7 @@ import { getOpenCloseClass, getOpenCloseSymbol } from "./openClose.mjs"
 //------------------------------------------------------------------------
 function buildCollapseSwimlanesButton(projectId) {
   //let projectId = this.project.id
-  const action=Kontext.getCollapseSwimlanes() ? 'collapseSwimlanes':'expandSwimlanes'
+  const action=Kontext.getCollapseSwimlanes() ? 'expandSwimlanes':'collapseSwimlanes'
   let collapseButton = createElement('button', {
     id: "collapseSwimlanesButton",
     innerHTML: action,

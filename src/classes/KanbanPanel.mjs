@@ -179,75 +179,6 @@ class KanbanPanel {
       if (!this.kanboardFilter.keepSwimlane(swimlane.name)) return
       kanbanDiv.appendChild(this.buildSwimlaneDiv(project, swimlane))
     })
-    /*
-    this.orderedSwimlanesList.forEach((swimlane) => {
-      let swimlaneEntity = new Swimlane(swimlane)
-      if (!this.kanboardFilter.keepSwimlane(swimlane.name)) { return }
-      const kSwimlaneDiv = createElement('div', {
-        classes: ["kanban-swimlane"],
-        "data-swimlane-id": swimlane.id,
-        children: [this.getSwimlaneHeaderDiv(swimlaneEntity)
-        ]
-      })
-
-      // create columns for this swimlane
-      const kSwimlaneColumnsDiv = createElement('div', {
-        classes: ["swimlane-columns"]
-      })
-
-      //Object.entries(project.columns).forEach(([tKey, col]) => {
-      this.orderedColumnsList.forEach(col => {
-        console.log("KanbanPanelbuildKanbanDivsForProject() ", "col", col)
-        let columnEntity = new Column(col)
-        const kColumnDiv = createElement('div', {
-          classes: ["kanban-column"],
-          "data-column-id": col.id,
-          "data-swimlane-id": swimlane.id,
-          "style": `background-color:${col.color}`
-        })
-
-        // create kanban-column-header
-        const dragId = Ref.getRef('drag', project.id, swimlane.id, "_", col.id)
-
-        console.log("KanbanPanel buildKanbanDivsForProject() columnEntity", columnEntity)
-        const kColumnHeaderDiv = createElement('div', {
-          classes: ["kanban-column-header", "kanban-item-topline"],
-          "data-swimlane-id": swimlane.id,
-          "draggable": true,
-          "data-column-id": col.id,
-          "ondragstart": (ev) => {
-            ev.dataTransfer.setData('dragId', dragId);
-            ev.target.classList.add("dragging")
-            ev.dataTransfer.effectAllowed = 'move';
-          },
-          "ondragend": (ev) => {
-            ev.target.classList.remove("dragging")
-          },
-          children: [
-            getIdentityDiv(columnEntity, new ColumnDialog()),
-            this.getColumnHeaderCounterDiv(project.id, swimlane.id, col.id),
-            buildAddTaskButton(swimlane.id, col.id),
-            buildDeleteEntityButton(columnEntity, mustDisable(DELETE), null)
-          ]
-        })
-
-        // create kanban-items
-        const kColumnItemsDiv = createElement('div', {
-          classes: ["kanban-items"],
-          "data-column-id": col.id,
-          "data-swimlane-id": swimlane.id
-        })
-
-        kColumnDiv.appendChild(kColumnHeaderDiv)
-        kColumnDiv.appendChild(kColumnItemsDiv)
-        kSwimlaneColumnsDiv.appendChild(kColumnDiv)
-        kSwimlaneDiv.appendChild(kSwimlaneColumnsDiv)
-
-      })
-      kanbanDiv.appendChild(kSwimlaneDiv)
-      //console.log(this.kColumns)
-    })
-      */
     document.getElementById(this.htmlElement).appendChild(kanbanDiv)
   };
 
@@ -327,233 +258,170 @@ class KanbanPanel {
     })
   }
   
-  //----------------------------------------------------------------------------------------
-  setDropZonesForTasks(project) {
-    //console.log("setDropZones")
-    this.kColumns[project.id] = {}
-    const qs = `.kanban-items`
-    //console.log("qs", qs)
-    const zones = document.querySelectorAll(qs)
-    //console.log(zones)
-    zones.forEach((zone) => {
-      //console.log("listener", zone)
-      project = this.project
+  /**
+   * Attache les listeners dragover / dragleave / drop à un ensemble de zones.
+   * Évite la triple duplication de setDropZones*.
+   */
+  attachDropZoneListeners(selector, onDrop) {
+    document.querySelectorAll(selector).forEach(zone => {
       zone.addEventListener('dragover', (ev) => {
-        //console.log("dragover", zone)
         ev.preventDefault()
         zone.classList.add("drag-over")
       })
-      zone.addEventListener('dragleave', (ev) => {
-        zone.classList.remove("drag-over")
-      })
-      zone.addEventListener('drop', (ev) => {
-        console.log("Drop starting for zone ", zone)
-        ev.preventDefault()
-        zone.classList.remove("drag-over")
-        const data = ev.dataTransfer.getData("dragId");
-        console.log("Drop zone ", zone, " data ", data)
-        let taskElement = document.getElementById(data)
-
-        //remove old taskElment
-        //taskElement.parentElement.removeChild(taskElement)
-
-        //---------------------------------------------------------------------------
-        // Todo 
-        // - update task in Kontext  
-        // - save task to database
-        // Beware : swimlane may change, update id too in db and in task div Id !!!!!!!!!!!!!!!
-        // - update taskElement dragId :  update dragstart eventListener (remove/add) 
-        // - update the DOM
-        //------------------------------------------------------------------------------------
-
-        let ref = taskElement.getAttribute("id")
-        let [name, pId, sId, tId, cId] = Ref.getIdsFromRef(ref)
-        let [name1, project, swimlane, taskO, column] = Ref.getObjectsFromRef(ref)
-
-        const task = new Task(taskO)
-        task.setRef(ref)
-
-        let kanbanColumn = ev.target.closest(".kanban-column")
-        let targetSwimlaneId = kanbanColumn.getAttribute("data-swimlane-id")
-        let targetColumnId = kanbanColumn.getAttribute("data-column-id")
-        // get a new ref with new swimlaneId and new columnId
-        let newRef = Ref.getRef(name, pId, targetSwimlaneId, tId, targetColumnId)
-
-        // update task in context
-        task.setColumn(targetColumnId)
-        task.setSwimlane(swimlane.id, targetSwimlaneId)
-        task.setRef(newRef)
-        task.setData("column_id", targetColumnId)
-        task.setData("swimlane_id", targetSwimlaneId)
-        task.patch()
-        const taskElementNew = task.createKanbanTaskElement()
-
-        // update the DOM
-        // If drop over column (ex :empty column, appendChild)
-        // Drop over another taskElement : must insert before it (choice, seems most convenient)
-
-        let itemsDiv = ev.target.closest(".kanban-items")
-        if (ev.target === itemsDiv) {
-          itemsDiv.appendChild(taskElementNew)
-        } else {
-          itemsDiv.insertBefore(taskElementNew, ev.target)
-        }
-        taskElement.parentElement.removeChild(taskElement)
-        this.updateCounter(cId, sId)
-        this.updateCounter(targetColumnId, targetSwimlaneId)
-      })
-
-    })
-    document.querySelectorAll('.kanban-item-header button, .kanban-item-name, .kanban-item-description').forEach(el => {
-      el.addEventListener('dragstart', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      });
-    });
-  };
-
-
-  //----------------------------------------------------------------------------------------
-  setDropZonesForColumnsHeaders(project) {
-    //console.log("setDropZones")
-    this.kColumns[project.id] = {}
-    const ch = `.kanban-column-header`
-    //console.log("ch", ch)
-    const zones = document.querySelectorAll(ch)
-    //console.log(zones)
-    zones.forEach((zone) => {
-      //console.log("listener", zone)
-      project = this.project
-      zone.addEventListener('dragover', (ev) => {
-        //console.log("dragover starting for column ", zone)
-        //console.log("dragover", zone)
-        ev.preventDefault()
-        zone.classList.add("drag-over")
-      })
-      zone.addEventListener('dragleave', (ev) => {
-        zone.classList.remove("drag-over")
-      })
+      zone.addEventListener('dragleave', () => zone.classList.remove("drag-over"))
       zone.addEventListener('drop', async (ev) => {
-        console.log("Drop starting for column ", zone)
         ev.preventDefault()
         zone.classList.remove("drag-over")
-        const data = ev.dataTransfer.getData("dragId");
-        const target = ev.target
-        console.log("Drop data", data)
-        let columnId = Ref.getColumnIdFromRef(data)
-
-        //let columnId = target.getAttribute("data-column-id")
-        let dropColumnDiv = ev.target.closest(".kanban-column")
-        let dropColumnId = dropColumnDiv.getAttribute("data-column-id")
-
-        let projectEntity = await KanbearEntityFactory.generate('project')
-        projectEntity.setId(project.id)
-        const project0 = await projectEntity.get('project', {})
-        console.log("KanbanPanel.drag", project0, projectEntity)
-        await projectEntity.dragColumn(project0.columns_order, parseInt(columnId), parseInt(dropColumnId))
-        sendEvent(`columnDragged`, { columnId: columnId })
-        //await new Columns({columnsList:this.orderedColumnsList}).drag(columnId,dropColumnId)
+        await onDrop(ev)
       })
     })
-
-  };
-
-  //----------------------------------------------------------------------------------------
-  setDropZonesForSwimlanesHeaders(project) {
-    //console.log("setDropZones")
-    this.kSwimlanes[project.id] = {}
-    const ch = `.kanban-swimlane-header`
-    //console.log("ch", ch)
-    const zones = document.querySelectorAll(ch)
-    //console.log(zones)
-    zones.forEach((zone) => {
-      //console.log("listener", zone)
-      project = this.project
-      zone.addEventListener('dragover', (ev) => {
-        //console.log("dragover starting for column ", zone)
-        //console.log("dragover", zone)
-        ev.preventDefault()
-        zone.classList.add("drag-over")
-      })
-      zone.addEventListener('dragleave', (ev) => {
-        zone.classList.remove("drag-over")
-      })
-      zone.addEventListener('drop', async (ev) => {
-        console.log("Drop starting for column ", zone)
-        ev.preventDefault()
-        zone.classList.remove("drag-over")
-        const data = ev.dataTransfer.getData("dragId");
-        const target = ev.target
-        console.log("Drop data", data)
-        let swimlaneId = Ref.getSwimlaneIdFromRef(data)
-
-        //let columnId = target.getAttribute("data-column-id")
-        let dropSwimlaneDiv = ev.target.closest(".kanban-swimlane")
-        let dropSwimlaneId = dropSwimlaneDiv.getAttribute("data-swimlane-id")
-
-        let projectEntity = await KanbearEntityFactory.generate('project')
-        projectEntity.setId(project.id)
-        const project0 = await projectEntity.get('project', {})
-        console.log("KanbanPanel.drag", project0, projectEntity)
-        await projectEntity.dragSwimlane(project0.swimlanes_order, parseInt(swimlaneId), parseInt(dropSwimlaneId))
-        sendEvent(`swimlaneDragged`, { swimlaneId: swimlaneId })
-        //await new Columns({columnsList:this.orderedColumnsList}).drag(columnId,dropColumnId)
-      })
-    })
-
-  };
-
-
-  //------------------------------------------------------------------------
-  // Searh if task in swimlane/column
-  // status is column 
-  //------------------------------------------------------------------------
-  loadTasksForProject(project) {
-    const kSwimlanes = document.querySelectorAll('.kanban-swimlane');
-    kSwimlanes.forEach(kSwimlane => {
-      const kSwimlaneId = kSwimlane.dataset.swimlaneId;
-      const kColumns = kSwimlane.querySelectorAll('.kanban-column');
-
-      kColumns.forEach(kColumn => {
-        //console.log("dataset", kColumn.dataset)
-        const columnId = kColumn.dataset.columnId;
-        const container = kColumn.querySelector('.kanban-items');
-        container.innerHTML = '';
-
-        if (project.swimlanes[kSwimlaneId]) {
-          Object.entries(project.swimlanes[kSwimlaneId].tasks).forEach(([tKey, task]) => {
-            if (task.column_id == columnId) {
-              if (!this.kanboardFilter.keepTask(task.name)) { return }
-              const newTask = new Task(task)
-              const taskDiv = newTask.createKanbanTaskElement()
-              console.log("loadTasksForProject Kontext.getCollapseSwimlanes()", Kontext.getCollapseSwimlanes())
-              if (Kontext.getCollapseSwimlanes()) {
-                container.appendChild(taskDiv);
-                //document.getElementById(project.id).addEventListener("taskModified", (ev) => {
-                document.addEventListener("taskModified", (ev) => {
-                  console.log("taskModified listener <ev>", ev)
-                })
-              }
-
-              //Mettre à jour le compteur
-              this.updateCounter(columnId, kSwimlaneId);
-            }
-          })
-        }
-      })
-    }
-    );
   }
 
-  //---------------------------------------------------------------------------------------
+  setDropZonesForTasks() {
+    this.attachDropZoneListeners('.kanban-items', (ev) => this.handleTaskDrop(ev))
+  }
+
+  async handleTaskDrop(ev) {
+    const dragRef = ev.dataTransfer.getData("dragId")
+    const taskElement = document.getElementById(dragRef)
+    if (!taskElement) return
+
+    const [, pId, sId, tId, cId] = Ref.getIdsFromRef(dragRef)
+    const [, , , taskObj] = Ref.getObjectsFromRef(dragRef)
+
+    const kanbanColumn = ev.target.closest(".kanban-column")
+    const targetSwimlaneId = kanbanColumn.getAttribute("data-swimlane-id")
+    const targetColumnId = kanbanColumn.getAttribute("data-column-id")
+
+    // Mise à jour de la tâche (Kontext + db)
+    const task = new Task(taskObj)
+    task.setRef(dragRef)
+    const newRef = Ref.getRef(Ref.getNameFromRef(dragRef), pId, targetSwimlaneId, tId, targetColumnId)
+    task.setColumn(targetColumnId)
+    task.setSwimlane(taskObj.swimlane_id, targetSwimlaneId)
+    task.setRef(newRef)
+    task.setData("column_id", targetColumnId)
+    task.setData("swimlane_id", targetSwimlaneId)
+    task.patch()
+
+    // Mise à jour du DOM
+    // - drop sur la colonne elle-même (colonne vide) : appendChild
+    // - drop sur une autre tâche : insertion avant elle
+    const taskElementNew = task.createKanbanTaskElement()
+    const itemsDiv = ev.target.closest(".kanban-items")
+    if (ev.target === itemsDiv) {
+      itemsDiv.appendChild(taskElementNew)
+    } else {
+      itemsDiv.insertBefore(taskElementNew, ev.target)
+    }
+    taskElement.remove()
+
+    this.updateCounter(cId, sId)
+    this.updateCounter(targetColumnId, targetSwimlaneId)
+  }
+
+  setDropZonesForColumnsHeaders() {
+    this.attachDropZoneListeners('.kanban-column-header', async (ev) => {
+      const dragRef = ev.dataTransfer.getData("dragId")
+      const columnId = Ref.getColumnIdFromRef(dragRef)
+      const dropColumnId = ev.target.closest(".kanban-column").getAttribute("data-column-id")
+      await this.dragOrder('project', this.project.id, 'dragColumn', 'columns_order', columnId, dropColumnId)
+      sendEvent('columnDragged', { columnId })
+    })
+  }
+
+  setDropZonesForSwimlanesHeaders() {
+    this.attachDropZoneListeners('.kanban-swimlane-header', async (ev) => {
+      const dragRef = ev.dataTransfer.getData("dragId")
+      const swimlaneId = Ref.getSwimlaneIdFromRef(dragRef)
+      const dropSwimlaneId = ev.target.closest(".kanban-swimlane").getAttribute("data-swimlane-id")
+      await this.dragOrder('project', this.project.id, 'dragSwimlane', 'swimlanes_order', swimlaneId, dropSwimlaneId)
+      sendEvent('swimlaneDragged', { swimlaneId })
+    })
+  }
+
+  /**
+   * Recharge l'entité projet et applique un drag (colonne ou swimlane).
+   */
+  async dragOrder(entityName, entityId, dragMethod, orderField, draggedId, droppedOnId) {
+    const projectEntity = await KanbearEntityFactory.generate(entityName)
+    projectEntity.setId(entityId)
+    const freshProject = await projectEntity.get(entityName, {})
+    await projectEntity[dragMethod](freshProject[orderField], parseInt(draggedId), parseInt(droppedOnId))
+  }
+
+  //=========================================================================
+  // Chargement des tâches + compteurs
+  //=========================================================================
+
+  loadTasksForProject(project) {
+    document.querySelectorAll('.kanban-swimlane').forEach(kSwimlane => {
+      const swimlaneId = kSwimlane.dataset.swimlaneId
+      const swimlaneData = project.swimlanes[swimlaneId]
+      if (!swimlaneData) return
+
+      // Swimlanes repliées : on ne rend pas les tâches, mais on met
+      // quand même à jour les compteurs.
+      const collapsed = Kontext.getCollapseSwimlanes()
+
+      kSwimlane.querySelectorAll('.kanban-column').forEach(kColumn => {
+        const columnId = kColumn.dataset.columnId
+        const container = kColumn.querySelector('.kanban-items')
+        container.innerHTML = ''
+
+        Object.values(swimlaneData.tasks)
+          .filter(task => task.column_id == columnId)
+          .filter(task => this.kanboardFilter.keepTask(task.name))
+          .forEach(task => {
+            if (!collapsed) {
+              container.appendChild(new Task(task).createKanbanTaskElement())
+            }
+          })
+      })
+
+      // Compteurs calculés sur les données : corrects même en collapse
+      this.updateCounters(swimlaneId)
+    })
+  }
+
+  /**
+   * Recalcule les compteurs de toutes les colonnes d'une swimlane
+   * à partir des données du projet (indépendant du DOM rendu).
+   */
+  updateCounters(swimlaneId) {
+    const swimlaneData = this.project.swimlanes[swimlaneId]
+    if (!swimlaneData) return
+
+    const counts = {}
+    Object.values(swimlaneData.tasks)
+      .filter(task => this.kanboardFilter.keepTask(task.name))
+      .forEach(task => {
+        counts[task.column_id] = (counts[task.column_id] ?? 0) + 1
+      })
+
+    this.orderedColumnsList.forEach(col => {
+      const countEl = document.getElementById(
+        `counter:${this.project.id}:${swimlaneId}:_:${col.id}`
+      )
+      if (countEl) countEl.textContent = counts[col.id] ?? 0
+    })
+  }
+
+  /**
+   * Variante DOM (utilisée après un drop, où les données du projet ne sont
+   * pas encore rechargées) : compte les éléments réellement rendus.
+   * Ne rien passer pour mettre à jour toutes les swimlanes.
+   */
   updateCounter(columnId, swimlaneId) {
-    const column = document.querySelector(`.kanban-column[data-column-id="${columnId}"][data-swimlane-id="${swimlaneId}"]`);
-    const countElement = column.querySelector('.kanban-count');
-    const count = column.querySelectorAll('.kanban-item').length;
-    countElement.textContent = count;
+    const column = document.querySelector(
+      `.kanban-column[data-column-id="${columnId}"][data-swimlane-id="${swimlaneId}"]`
+    )
+    if (!column) return
+    column.querySelector('.kanban-count').textContent =
+      column.querySelectorAll('.kanban-item').length
   }
 
 }
+
 
 export { KanbanPanel }

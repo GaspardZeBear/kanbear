@@ -220,7 +220,7 @@ Kontext.eventsHub.on('index.mjs.projectClosedWatcher', ['change'],
     async (detail, ev) => { await buildKanbearProjectsSelectBox(); },
     { elementId: 'projectClosed' });
 
-Kontext.eventsHub.on('index.mjs.loadProject', ['change'],
+Kontext.eventsHub.on('index.mjs.loadProject', ['click'],
     async (detail, ev) => {
         await Kontext.loadKanbearJsonBulkData()
         document.getElementById('results').innerHTML = '<pre>' + JSON.stringify(Kontext.getJsonBulkData(), null, 2) + '</pre>';
