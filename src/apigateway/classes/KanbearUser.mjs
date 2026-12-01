@@ -1,5 +1,5 @@
 import { Konsol } from 'konsol'
-import { db } from '../config/database.mjs';
+import { db } from './Db.mjs';
 import { KanbearRights } from './KanbearRights.mjs';
 import bcrypt from 'bcrypt'
 

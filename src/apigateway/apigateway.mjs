@@ -2,7 +2,7 @@ import express from 'express'
 import bodyParser from 'body-parser';
 import cors from 'cors';
 //import { morgan } from 'morgan';
-import { db } from './config/database.mjs';
+//import { db } from './config/database.mjs';
 import { WebSocketServer } from 'ws';
 
 
@@ -44,6 +44,7 @@ import { Konsol} from './classes/Konsol.mjs';
 import { Konsol } from 'konsol';
 import { Logger } from 'konsol';
 import { Server } from 'konsol';
+import { Konfig } from './config/Konfig.mjs';
 import { controlToken } from './middlewares/tokenControl.mjs';
 import { KanbearTokens } from './classes/KanbearTokens.mjs';
 import { KanbearUser } from './classes/KanbearUser.mjs';
@@ -168,7 +169,8 @@ app.get('/api/sql/report/:projectId',
 
 
 // Démarrer le serveur
-const PORT = process.env.PORT || 3002;
+//const PORT = process.env.PORT || 3002;
+const PORT=Konfig.port
 const server = app.listen(PORT, () => {
   console.log(`Serveur http démarré sur le port ${PORT}`);
 });

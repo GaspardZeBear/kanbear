@@ -1,4 +1,4 @@
-import { db } from '../config/database.mjs'
+import { db } from '../classes/Db.mjs'
 import { SqlBuilder } from './SqlBuilder.mjs'
 
 

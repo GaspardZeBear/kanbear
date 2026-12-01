@@ -1,4 +1,4 @@
-import { db } from '../config/database.mjs'
+import { db } from '../classes/Db.mjs'
 
 class Project {
   static create(project, callback) {

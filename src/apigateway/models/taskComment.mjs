@@ -1,5 +1,5 @@
 import { Konsol } from 'konsol';
-import { db } from '../config/database.mjs'
+import { db } from '../classes/Db.mjs'
 
 class TaskComment {
 

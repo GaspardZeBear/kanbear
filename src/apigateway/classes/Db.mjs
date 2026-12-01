@@ -5,11 +5,13 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 //import { Konsol } from '../classes/Konsol.mjs'
 import { Konsol } from 'konsol'
+import { Konfig } from '../config/Konfig.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 // Chemin vers la base de données SQLite
-const dbFile = path.join(__dirname, '../kanban.db');
+//const dbFile = path.join(__dirname, '../kanban.db');
+const dbFile = path.join(__dirname, Konfig.database);
 
 //--------------------------------------------------------------
 // Db class is a wrapper around db exported) 

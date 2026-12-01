@@ -202,7 +202,6 @@ class KanbanPanel {
   }
 
   //--------------------------------------------------------------------------
-
   buildColumnDiv(project, swimlane, col) {
     const columnEntity = new Column(col)
     const dragId = Ref.getRef('drag', project.id, swimlane.id, "_", col.id)
@@ -240,6 +239,7 @@ class KanbanPanel {
     return kColumnDiv
   }
 
+  //--------------------------------------------------------------------------
 /**
    * Header draggable générique (swimlane ou colonne).
    */
@@ -257,7 +257,7 @@ class KanbanPanel {
       children
     })
   }
-  
+  //--------------------------------------------------------------------------
   /**
    * Attache les listeners dragover / dragleave / drop à un ensemble de zones.
    * Évite la triple duplication de setDropZones*.
@@ -277,10 +277,12 @@ class KanbanPanel {
     })
   }
 
+  //--------------------------------------------------------------------------
   setDropZonesForTasks() {
     this.attachDropZoneListeners('.kanban-items', (ev) => this.handleTaskDrop(ev))
   }
 
+  //--------------------------------------------------------------------------
   async handleTaskDrop(ev) {
     const dragRef = ev.dataTransfer.getData("dragId")
     const taskElement = document.getElementById(dragRef)
@@ -320,6 +322,7 @@ class KanbanPanel {
     this.updateCounter(targetColumnId, targetSwimlaneId)
   }
 
+  //--------------------------------------------------------------------------
   setDropZonesForColumnsHeaders() {
     this.attachDropZoneListeners('.kanban-column-header', async (ev) => {
       const dragRef = ev.dataTransfer.getData("dragId")
@@ -330,6 +333,7 @@ class KanbanPanel {
     })
   }
 
+  //--------------------------------------------------------------------------
   setDropZonesForSwimlanesHeaders() {
     this.attachDropZoneListeners('.kanban-swimlane-header', async (ev) => {
       const dragRef = ev.dataTransfer.getData("dragId")
@@ -339,7 +343,8 @@ class KanbanPanel {
       sendEvent('swimlaneDragged', { swimlaneId })
     })
   }
-
+  
+  //--------------------------------------------------------------------------
   /**
    * Recharge l'entité projet et applique un drag (colonne ou swimlane).
    */
@@ -349,11 +354,10 @@ class KanbanPanel {
     const freshProject = await projectEntity.get(entityName, {})
     await projectEntity[dragMethod](freshProject[orderField], parseInt(draggedId), parseInt(droppedOnId))
   }
-
+//--------------------------------------------------------------------------
   //=========================================================================
   // Chargement des tâches + compteurs
   //=========================================================================
-
   loadTasksForProject(project) {
     document.querySelectorAll('.kanban-swimlane').forEach(kSwimlane => {
       const swimlaneId = kSwimlane.dataset.swimlaneId
@@ -384,6 +388,7 @@ class KanbanPanel {
     })
   }
 
+  //--------------------------------------------------------------------------
   /**
    * Recalcule les compteurs de toutes les colonnes d'une swimlane
    * à partir des données du projet (indépendant du DOM rendu).
@@ -407,6 +412,7 @@ class KanbanPanel {
     })
   }
 
+  //--------------------------------------------------------------------------
   /**
    * Variante DOM (utilisée après un drop, où les données du projet ne sont
    * pas encore rechargées) : compte les éléments réellement rendus.
