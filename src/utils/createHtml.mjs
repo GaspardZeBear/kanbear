@@ -29,10 +29,10 @@ function createElement(tag, options = {}) {
     // Si la clé commence par "on" (ex: onclick, oninput, onmouseover)
     if (key.startsWith('on') && key.length > 2) {
       const eventType = key.slice(2).toLowerCase(); // Extraire "click" de "onclick"
-      console.log("createElement() key", key, "value", value)
+      //console.log("createElement() key", key, "value", value)
       if (typeof value === 'function') {
         // Syntaxe ultra-simple : onclick: (e) => {}
-        console.log("createElement() add listener", element)
+        //console.log("createElement() add listener", element)
         element.addEventListener(eventType, value);
       } else if (Array.isArray(value) && typeof value[0] === 'function') {
         // Syntaxe avec options : onclick: [(e) => {}, { once: true }]

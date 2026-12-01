@@ -30,7 +30,7 @@ h1 {
     border-style: solid;
     border-color: rgb(217, 21, 194);
     border-width: 3px;
-    background-color: rgb(80, 201, 231);
+    background-color: rgb(133, 221, 253);
     border-radius: 5px;
 }
 
@@ -92,7 +92,8 @@ h1 {
     border: 1px solid #e0e0e0;
     border-radius: 6px;
     padding: 3px;
-    margin-bottom: 10px;
+    xmargin-bottom: 10px;
+    margin: 10px;
     cursor: grab;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     user-select: none;
@@ -142,6 +143,33 @@ h1 {
   margin-left: auto;   /* Pousse cet élément et le suivant vers la droite */
 }
 
+.kanban-notepin-btn {
+  font-size: 14px;          /* Ajuste la taille de l'émoji 📌 (essayez 12px à 16px) */
+  line-height: 1;           /* Évite que la hauteur de ligne n'agrandisse le bouton verticalement */
+  padding: 2px 4px;         /* Réduit l'espace interne par défaut du navigateur */
+  margin-right: 6px;        /* Crée un espace propre avant le texte "noNote" */
+  
+  /* Optionnel : pour un rendu épuré dans une carte Kanban */
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  vertical-align: middle;   /* Aligne proprement l'icône avec le texte à côté */
+}
+
+.kanban-addComment-btn {
+  font-size: 20px;          /* Ajuste la taille de l'émoji 📌 (essayez 12px à 16px) */
+  line-height: 1;           /* Évite que la hauteur de ligne n'agrandisse le bouton verticalement */
+  padding: 2px 4px;         /* Réduit l'espace interne par défaut du navigateur */
+  margin-right: 6px;        /* Crée un espace propre avant le texte "noNote" */
+  color : black;
+  /* Optionnel : pour un rendu épuré dans une carte Kanban */
+  background-color: rgb(91, 230, 121) ;
+  border: 1px;
+  cursor: pointer;
+  vertical-align: middle;   /* Aligne proprement l'icône avec le texte à côté */
+}
+
+
 .kanban-item-name {
     font-weight: 500;
     background-color : rgb(251, 151, 251);
@@ -157,7 +185,7 @@ h1 {
 
 .kanban-assignee-name {
     font-weight: 500;
-    background-color : rgb(247, 27, 100);
+    background-color : rgb(241, 237, 238);
     pointer-events: none;
 }
 

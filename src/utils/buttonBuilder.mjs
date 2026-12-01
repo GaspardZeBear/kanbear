@@ -248,7 +248,7 @@ function buildOpenCloseButton(entity, disabled, callback) {
 //------------------------------------------------------------------------
 function buildAddNoteButton(taskId, taskEntity) {
   const addNoteButton = document.createElement('button')
-  addNoteButton.classList.add("add-item-btn")
+  addNoteButton.classList.add("kanban-notepin-btn")
   addNoteButton.setAttribute("id", `addNoteButton_${taskId}`)
   addNoteButton.setAttribute("title", `note`)
   addNoteButton.disabled = mustDisable(WRITE)
@@ -272,7 +272,7 @@ function buildAddNoteButton(taskId, taskEntity) {
 //------------------------------------------------------------------------
 function buildTasksCommentsButton(taskId, taskEntity) {
   const tasksCommentsButton = document.createElement('button')
-  tasksCommentsButton.classList.add("add-item-btn")
+  tasksCommentsButton.classList.add("kanban-addComment-btn")
   tasksCommentsButton.setAttribute("id", `tasksCommentsButton-${taskId}`)
   tasksCommentsButton.setAttribute("title", `add comment`)
   tasksCommentsButton.disabled = mustDisable(WRITE)

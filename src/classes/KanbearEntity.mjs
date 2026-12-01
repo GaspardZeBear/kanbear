@@ -8,14 +8,14 @@ class KanbearEntity {
 
     // Translate entity kin to api route
     // !! Beware, an 's' char ist added by POST, PUT etc .... so remove it from translation
-    static apiTablesMap = { 
+    static apiTablesMap = {
         "tasksComments": "tasks_comment",
         "projectsRights": "projects_right",
         "workspacesRights": "workspaces_right",
         "usersGroups": "users_group",
         "rights": "right",
-        
-     }
+
+    }
 
 
     //------------------------------------------------------------------------
@@ -27,7 +27,7 @@ class KanbearEntity {
         }
         this.data = {} // will contain attributes to create or patch 
         //this.fromDb = {} // conatains raw retried from db
-        this.fromDb= {...from} 
+        this.fromDb = { ...from }
         console.log("KanbearEntity.constructor() <kind>", kind, "<fromDb>", this.fromDb)
         this.fromDb.name ? this.setName(this.fromDb.name) : undefined
         this.fromDb.description ? this.setDescription(this.fromDb.description) : undefined
@@ -66,14 +66,14 @@ class KanbearEntity {
 
     //----------------------------------------------------------------------------
     setOpen(open) {
-        this.data.is_open=open
+        this.data.is_open = open
         this.is_open = open
     }
 
     //----------------------------------------------------------------------------
     getOpen() {
         console.log("KanbearEntity.getOpen() <this>", this.data)
-        return(this.fromDb.is_open)
+        return (this.fromDb.is_open)
     }
 
     //----------------------------------------------------------------------------
@@ -94,16 +94,23 @@ class KanbearEntity {
         Object.entries(this.data).forEach(([key, val]) => {
             val ? data[key] = val : 1
         })
-        console.log("KanbearEntity.create() <data>", data)
-        try {
-            const resp = await new ApiCaller().post(`/api/${this.kind}s`, data)
-            console.log("KanbearEntity.create() <resp>", resp)
-            this.setId(resp.data.lastInsertRowid)
-            await this.postCreate(this.id)
-        } catch (error) {
-            console.log("KanbearEntity.create() <error>", error)
-            throw error
+        console.log("KanbearEntity.create() kind ", this.kind, "<data>", data)
+        let datas = data.name.split(',').map(item => ({
+            ...data,
+            name: item.trim()
+        }));
+        for (let ndata of datas) {
+            try {
+                const resp = await new ApiCaller().post(`/api/${this.kind}s`, ndata)
+                console.log("KanbearEntity.create() <resp>", resp)
+                this.setId(resp.data.lastInsertRowid)
+                await this.postCreate(this.id)
+            } catch (error) {
+                console.log("KanbearEntity.create() <error>", error)
+                throw error
+            }
         }
+
     }
 
     //-------------------------------------------------------------------------------------
@@ -121,7 +128,7 @@ class KanbearEntity {
             console.log("KanbearEntity.getAll() <error>", error)
             //throw error
             sendErrorMessage(`Error ${error} when calling getAll on /api/${kind}`)
-            return([])
+            return ([])
         }
     }
 
