@@ -73,7 +73,10 @@ function getIdentityDiv(entity, dialog) {
 
   return (createElement('div', {
     classes: ["kanban-identity"],
-    children: [
+    children: [createElement('b', {
+        children: [createElement("span", { textContent: entity.getName() })]
+      }),
+            createElement('br'),
       createElement("a", {
         id: `${entity.kind}_href_${entity.id}`,
         href: "javascript:void(0)",
@@ -92,10 +95,8 @@ function getIdentityDiv(entity, dialog) {
         sendEvent(`${entity.getKind()}Modified`, { entity: entity })
         //}
       }),
-      createElement('br'),
-      createElement('b', {
-        children: [createElement("span", { textContent: entity.getName() })]
-      })
+
+      
     ]
   })
   )

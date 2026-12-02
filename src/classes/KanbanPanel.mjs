@@ -282,6 +282,7 @@ class KanbanPanel {
     this.attachDropZoneListeners('.kanban-items', (ev) => this.handleTaskDrop(ev))
   }
 
+
   //--------------------------------------------------------------------------
   async handleTaskDrop(ev) {
     const dragRef = ev.dataTransfer.getData("dragId")
@@ -298,6 +299,7 @@ class KanbanPanel {
     // Mise à jour de la tâche (Kontext + db)
     const task = new Task(taskObj)
     task.setRef(dragRef)
+    console.log("KanbanPanel handleTaskDrop() dragRef",dragRef)
     const newRef = Ref.getRef(Ref.getNameFromRef(dragRef), pId, targetSwimlaneId, tId, targetColumnId)
     task.setColumn(targetColumnId)
     task.setSwimlane(taskObj.swimlane_id, targetSwimlaneId)

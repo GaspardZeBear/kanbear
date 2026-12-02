@@ -54,6 +54,12 @@ class Ref {
         return (swimlaneId)
     }
 
+     //-----------------------------------------------------------------------------------------
+    static getNameFromRef(ref) {
+        let [name, projectId, swimlaneId, taskId, columnId] = ref.split(':')
+        return (name)
+    }
+
     //-----------------------------------------------------------------------------------------
     static getIdsFromRef(ref) {
         let [name, projectId, swimlaneId, taskId, columnId] = ref.split(':')
