@@ -9,6 +9,7 @@ export class Konfig {
   static debug;
   static apiKey;
 
+  
   static {
     // Schéma centralisé : source unique de vérité
     const schema = {

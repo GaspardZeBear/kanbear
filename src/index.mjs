@@ -297,8 +297,9 @@ document.getElementById('listWorkspace').addEventListener('click', async () => {
     }
 });
 
-document.getElementById('kanban').addEventListener('click', () => {
-    new KanbanPanel().render()
+document.getElementById('kanban').addEventListener('click', async () => {
+    let kb=await KanbanPanel.builder()
+    kb.render()
 });
 
 
