@@ -39,6 +39,30 @@ function buildCollapseSwimlanesButton(projectId) {
 }
 
 //------------------------------------------------------------------------
+function buildCollapseSwimlaneButton(swimlaneId) {
+  //let projectId = this.project.id
+  const action=Kontext.getCollapseSwimlanes() ? 'expandSwimlane':'collapseSwimlane'
+  let collapseButton = createElement('button', {
+    id: "collapseSwimlaneButton",
+    innerHTML: action,
+  })
+  //collapseButton.setAttribute("id", "collapseSwimlanesButton")
+  //collapseButton.setAttribute("title", "Collapse swimlanes")
+  //collapseButton.setAttribute("data-project-id", projectId)
+  //collapseButton.innerHTML = "Collapse"
+  let collapseFn = function (ev) {
+    console.log("collapseButton event Listener fired collapse",Kontext.getCollapseSwimlanes())
+    ev.stopPropagation();
+    //Kontext.setCollapseSwimlanes( !Kontext.getCollapseSwimlanes())
+    sendEvent("collapseSwimlane", { detail: Kontext.getCollapseSwimlanes() })
+  }
+  //removeEventListener("click", addSwimlaneFn)
+  collapseButton.addEventListener('click', collapseFn, { once: true });
+  return (collapseButton)
+}
+
+
+//------------------------------------------------------------------------
 function buildAddSwimlaneButton(projectId) {
   //let projectId = this.project.id
   const addSwimlaneButton = document.createElement('button')
@@ -307,6 +331,7 @@ export {
   buildAddColumnButton,
   buildAddSwimlaneButton,
   buildCollapseSwimlanesButton,
+  buildCollapseSwimlaneButton,
   buildAddTaskButton,
   buildDeleteEntityButton,
   buildAddProjectButton,

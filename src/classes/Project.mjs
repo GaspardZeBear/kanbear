@@ -13,7 +13,8 @@ class Project extends KanbearEntity {
     async resetColumnsOrder(jsonColumnsOrder) {
         console.log("Project() restColumnsOrder", jsonColumnsOrder)
         //this.data.jsonColumnsOrder=JSON.stringify(jsonColumnsOrder)
-        this.setData("columns_order", JSON.stringify(jsonColumnsOrder))
+        const order=jsonColumnsOrder.map( o => parseInt(o) )
+        this.setData("columns_order", JSON.stringify(order))
         this.patch()
     } 
     
@@ -58,7 +59,8 @@ class Project extends KanbearEntity {
     async resetSwimlanesOrder(jsonSwimlanesOrder) {
         console.log("Project$ resetSwimlanesOrder", jsonSwimlanesOrder)
         //this.data.jsonColumnsOrder=JSON.stringify(jsonColumnsOrder)
-        this.setData("swimlanes_order", JSON.stringify(jsonSwimlanesOrder))
+        const order=jsonSwimlanesOrder.map( o => parseInt(o) )
+        this.setData("swimlanes_order", JSON.stringify(order))
         this.patch()
     } 
     

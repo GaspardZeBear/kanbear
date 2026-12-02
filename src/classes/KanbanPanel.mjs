@@ -12,7 +12,7 @@ import { TaskDialog } from "./TaskDialog.mjs"
 import { buildProjectLink, buildSwimlaneLink, buildColumnLink } from "../utils/linkBuilder.mjs"
 import { getFiltersMap } from "../utils/filters.mjs"
 import { Ref } from "./Ref.mjs"
-import { buildAddColumnButton, buildCollapseSwimlanesButton, buildAddTaskButton, buildAddSwimlaneButton, buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
+import { buildAddColumnButton, buildCollapseSwimlanesButton,buildCollapseSwimlaneButton, buildAddTaskButton, buildAddSwimlaneButton, buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
 import { getOpenCloseSymbol } from "../utils/openClose.mjs"
 import { KanbearEntityFactory } from "./KanbearEntityFactory.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
@@ -65,6 +65,7 @@ class KanbanPanel {
     Kontext.setPanelClass(KanbanPanel)
     return new KanbanPanel()
   }
+
   //-------------------------------------------------------------------------
   buildOrderedList(orderIds, entitiesMap, label) {
     if (!orderIds || !entitiesMap) return []
@@ -82,17 +83,21 @@ class KanbanPanel {
   //----------------------------------------------------------------------
   repairInconsistentOrders() {
     if (!this.project) return
-    const columnIds = this.orderedColumnsList.map(c => c.id)
-    if (this.project.jsonColumnsOrder.length !== columnIds.length) {
-      console.warn("KanbanPanel: ordre de colonnes incohérent, correction",
-        this.project.jsonColumnsOrder, "->", columnIds)
-      new Project(this.project).resetColumnsOrder(columnIds)
+    const columnsIds = Object.keys(this.project.columns)
+    console.warn("KanbanPanel: repairInconsistentOrders()", this.project.jsonColumnsOrder.length , " ", columnsIds.length)
+    if (this.project.jsonColumnsOrder.length !== columnsIds.length) {
+      console.warn("KanbanPanel: inconsistent columns order, reset", this.project.jsonColumnsOrder, "->", columnsIds)
+      alert("Inconsistent column order, reset !")
+      new Project(this.project).resetColumnsOrder(columnsIds)
     }
-    const swimlaneIds = this.orderedSwimlanesList.map(s => s.id)
-    if (this.project.jsonSwimlanesOrder.length !== swimlaneIds.length) {
-      console.warn("KanbanPanel: ordre de swimlanes incohérent, correction",
-        this.project.jsonSwimlanesOrder, "->", swimlaneIds)
-      new Project(this.project).resetSwimlanesOrder(swimlaneIds)
+    //const swimlaneIds = this.orderedSwimlanesList.map(s => s.id)
+    //console.warn("KanbanPanel: repairInconsistentOrders() swimlanes ",this.project.swimlanes)
+    const swimlanesIds = Object.keys(this.project.swimlanes)
+    //console.warn("KanbanPanel: repairInconsistentOrders() swimlaneIds ",swimlanesIds)
+    if (this.project.jsonSwimlanesOrder.length !== swimlanesIds.length) {
+      console.warn("KanbanPanel: inconsistent swimlanes order, reset ",   this.project.jsonSwimlanesOrder, "->", swimlanesIds)
+      alert("Inconsistent swimlanes order, reset !")
+      new Project(this.project).resetSwimlanesOrder(swimlanesIds)
     }
   }
 
@@ -134,23 +139,29 @@ class KanbanPanel {
   //-----------------------------------------------------------------------------
   getSwimlaneHeaderDiv(swimlaneEntity) {
     const dragId = Ref.getRef('drag', project.id, swimlaneEntity.getId(), "_", "_")
-
-    return (createElement('div', {
-      classes: ["kanban-item-topline", "kanban-swimlane-header"],
-      "data-swimlane-id": swimlaneEntity.getId(),
-      "draggable": true,
-      "ondragstart": (ev) => {
-        ev.dataTransfer.setData('dragId', dragId);
-        ev.target.classList.add("dragging")
-        ev.dataTransfer.effectAllowed = 'move';
-      },
-      "ondragend": (ev) => {
-        ev.target.classList.remove("dragging")
-      },
-      children: [
-        getIdentityDiv(swimlaneEntity, new SwimlaneDialog()),
-        buildDeleteEntityButton(swimlaneEntity, mustDisable(DELETE), null)]
-    }))
+    const identity=createElement('div', {
+            classes: ["kanban-item-topline", "kanban-swimlane-header"],
+            "data-swimlane-id": swimlaneEntity.getId(),
+            "draggable": true,
+            "ondragstart": (ev) => {
+              ev.dataTransfer.setData('dragId', dragId);
+              ev.target.classList.add("dragging")
+              ev.dataTransfer.effectAllowed = 'move';
+            },
+            "ondragend": (ev) => {
+              ev.target.classList.remove("dragging")
+            },
+            children: [
+              getIdentityDiv(swimlaneEntity, new SwimlaneDialog()),
+              buildDeleteEntityButton(swimlaneEntity, mustDisable(DELETE), null)]
+          })
+    return (
+      createElement('div', {
+        children: [
+          identity,
+          buildCollapseSwimlaneButton(swimlaneEntity.getId()),
+          ]
+      }))
   }
 
   //-----------------------------------------------------------------------------
@@ -240,9 +251,9 @@ class KanbanPanel {
   }
 
   //--------------------------------------------------------------------------
-/**
-   * Header draggable générique (swimlane ou colonne).
-   */
+  /**
+     * Header draggable générique (swimlane ou colonne).
+     */
   makeDraggableHeader({ classes, dataAttributes, dragId, children }) {
     return createElement('div', {
       classes,
@@ -299,7 +310,7 @@ class KanbanPanel {
     // Mise à jour de la tâche (Kontext + db)
     const task = new Task(taskObj)
     task.setRef(dragRef)
-    console.log("KanbanPanel handleTaskDrop() dragRef",dragRef)
+    console.log("KanbanPanel handleTaskDrop() dragRef", dragRef)
     const newRef = Ref.getRef(Ref.getNameFromRef(dragRef), pId, targetSwimlaneId, tId, targetColumnId)
     task.setColumn(targetColumnId)
     task.setSwimlane(taskObj.swimlane_id, targetSwimlaneId)
@@ -345,7 +356,7 @@ class KanbanPanel {
       sendEvent('swimlaneDragged', { swimlaneId })
     })
   }
-  
+
   //--------------------------------------------------------------------------
   /**
    * Recharge l'entité projet et applique un drag (colonne ou swimlane).
@@ -356,7 +367,7 @@ class KanbanPanel {
     const freshProject = await projectEntity.get(entityName, {})
     await projectEntity[dragMethod](freshProject[orderField], parseInt(draggedId), parseInt(droppedOnId))
   }
-//--------------------------------------------------------------------------
+  //--------------------------------------------------------------------------
   //=========================================================================
   // Chargement des tâches + compteurs
   //=========================================================================
