@@ -40,16 +40,11 @@ function buildCollapseSwimlanesButton(projectId) {
 
 //------------------------------------------------------------------------
 function buildCollapseSwimlaneButton(swimlaneId) {
-  //let projectId = this.project.id
   const action=Kontext.isSwimlaneCollapsed(swimlaneId) ? 'expandSwimlane':'collapseSwimlane'
   let collapseButton = createElement('button', {
     id: "collapseSwimlaneButton",
     innerHTML: action,
   })
-  //collapseButton.setAttribute("id", "collapseSwimlanesButton")
-  //collapseButton.setAttribute("title", "Collapse swimlanes")
-  //collapseButton.setAttribute("data-project-id", projectId)
-  //collapseButton.innerHTML = "Collapse"
   let collapseFn = function (ev) {
     console.log("collapseButton event Listener fired collapse",Kontext.getCollapseSwimlanes())
     ev.stopPropagation();
@@ -60,6 +55,34 @@ function buildCollapseSwimlaneButton(swimlaneId) {
   //removeEventListener("click", addSwimlaneFn)
   collapseButton.addEventListener('click', collapseFn, { once: true });
   return (collapseButton)
+}
+
+//------------------------------------------------------------------------
+function buildHighlightSwimlaneButton(swimlaneId,swimlaneName) {
+  //let projectId = this.project.id
+  let action = "highlight"
+  if ( document.getElementById('swimlaneFilter').value === swimlaneName ) {
+    action = "lowlight"
+  }
+  //const action=Kontext.isSwimlaneHighligthted(swimlaneId) ? 'highlight':'lowlight'
+  let highlightButton = createElement('button', {
+    id: "highlightSwimlaneButton",
+    innerHTML: action,
+  })
+  let highlightFn = function (ev) {
+    //console.log("highlightButton event Listener fired collapse",Kontext.getCollapseSwimlanes())
+    ev.stopPropagation();
+    //Kontext.setCollapseSwimlanes( !Kontext.getCollapseSwimlanes())
+    if ( action === "highlight" ) {
+    document.getElementById('swimlaneFilter').value=swimlaneName
+    } else {
+      document.getElementById('swimlaneFilter').value='.*'
+    }
+    sendEvent("highlightSwimlane", { detail: swimlaneId })
+  }
+  //removeEventListener("click", addSwimlaneFn)
+  highlightButton.addEventListener('click', highlightFn, { once: true });
+  return (highlightButton)
 }
 
 
@@ -333,6 +356,7 @@ export {
   buildAddColumnButton,
   buildAddSwimlaneButton,
   buildCollapseSwimlanesButton,
+  buildHighlightSwimlaneButton,
   buildCollapseSwimlaneButton,
   buildAddTaskButton,
   buildDeleteEntityButton,

@@ -12,7 +12,7 @@ import { TaskDialog } from "./TaskDialog.mjs"
 import { buildProjectLink, buildSwimlaneLink, buildColumnLink } from "../utils/linkBuilder.mjs"
 import { getFiltersMap } from "../utils/filters.mjs"
 import { Ref } from "./Ref.mjs"
-import { buildAddColumnButton, buildCollapseSwimlanesButton, buildCollapseSwimlaneButton, buildAddTaskButton, buildAddSwimlaneButton, buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
+import { buildAddColumnButton, buildCollapseSwimlanesButton,buildHighlightSwimlaneButton, buildCollapseSwimlaneButton, buildAddTaskButton, buildAddSwimlaneButton, buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
 import { getOpenCloseSymbol } from "../utils/openClose.mjs"
 import { KanbearEntityFactory } from "./KanbearEntityFactory.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
@@ -159,7 +159,12 @@ class KanbanPanel {
       createElement('div', {
         children: [
           identity,
-          buildCollapseSwimlaneButton(swimlaneEntity.getId()),
+          createElement('div',{
+            style : 'display : flex ;flex-direction: row;',
+            children : [ 
+              buildCollapseSwimlaneButton(swimlaneEntity.getId()),
+              buildHighlightSwimlaneButton(swimlaneEntity.getId(),swimlaneEntity.getName())]
+              })
         ]
       }))
   }

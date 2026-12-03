@@ -34,6 +34,8 @@ class Kontext {
     static currentUserId
     static currentUserName
     static collapseSwimlanes
+    static highlightedSwimlane
+
 
     //--------------------------------------------------------------
     static async init() {
@@ -59,6 +61,7 @@ class Kontext {
         Kontext.currentUserId = null
         Kontext.currentUserName = null
         Kontext.collapseSwimlanes = { all: false, collapsed: new Set(), expanded: new Set() }
+        Kontext.highlightedSwimlane = 0 
         console.log("Kontext init() ends")
     }
 
@@ -133,6 +136,17 @@ class Kontext {
     //--------------------------------------------------------------
     static getCollapseSwimlanes() {
         return (Kontext.collapseSwimlanes.all)
+    }
+
+    
+    //--------------------------------------------------------------
+    static setHighlightedSwimlane(swimlaneId) {
+        Kontext.highlightedSwimlane = swimlaneId
+    }
+    
+    //--------------------------------------------------------------
+    static getHighlightedSwimlane() {
+        return(Kontext.highlightedSwimlane)
     }
 
     //--------------------------------------------------------------
