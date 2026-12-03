@@ -108,7 +108,8 @@ h1 {
 }
 
 .kanban-identity {
-    background-color: rgb(255, 183, 0);
+    xbackground-color: rgb(255, 183, 0);
+    background: transparent;
     width: fit-content;
     height: fit-content;
 }

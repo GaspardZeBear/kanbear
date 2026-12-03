@@ -41,7 +41,7 @@ class Kontext {
         Kontext.jsonBulkData = null
         Kontext.kanboardJsonBulkData = null
         //Kontext.kanbearConfig = null
-        
+
         Kontext.projects = null
         Kontext.kanboardProjects = null
         Kontext.currentProject = null
@@ -53,12 +53,12 @@ class Kontext {
         Kontext.orderedColumnsList = null
         Kontext.projectsRights = null
         Kontext.workspacesRights = null
-        Kontext.tokensManager=new TokensManager(`${Kontext.getKanbearUrl()}/api/auth/refresh`,null,null,Kontext.processAccessToken)
+        Kontext.tokensManager = new TokensManager(`${Kontext.getKanbearUrl()}/api/auth/refresh`, null, null, Kontext.processAccessToken)
         Kontext.eventsHub = new EventsHub()
         Kontext.isAdmin = null
         Kontext.currentUserId = null
         Kontext.currentUserName = null
-        Kontext.collapseSwimlanes = false
+        Kontext.collapseSwimlanes = { all: false, collapsed: new Set(), expanded: new Set() }
         console.log("Kontext init() ends")
     }
 
@@ -71,7 +71,7 @@ class Kontext {
 
     //--------------------------------------------------------------
     static getTokensManager() {
-        return(Kontext.tokensManager)
+        return (Kontext.tokensManager)
     }
 
     //--------------------------------------------------------------
@@ -105,12 +105,34 @@ class Kontext {
 
     //--------------------------------------------------------------
     static setCollapseSwimlanes(val) {
-        Kontext.collapseSwimlanes=val
+        Kontext.collapseSwimlanes.all = val
+        Kontext.collapseSwimlanes.collapsed = new Set()
+        Kontext.collapseSwimlanes.expanded = new Set()
     }
 
     //--------------------------------------------------------------
+    static setCollapseSwimlane(id, val) {
+        if (val) {
+            Kontext.collapseSwimlanes.expanded.delete(id)
+            Kontext.collapseSwimlanes.collapsed.add(id)
+        } else {
+            Kontext.collapseSwimlanes.collapsed.delete(id)
+            Kontext.collapseSwimlanes.expanded.add(id)
+        }
+    }
+
+    //--------------------------------------------------------------
+    static isSwimlaneCollapsed(id) {
+        const { all, collapsed, expanded } = Kontext.collapseSwimlanes;
+        if (collapsed.has(id)) return true;
+        if (expanded.has(id)) return false;
+        return all;
+    }
+
+
+    //--------------------------------------------------------------
     static getCollapseSwimlanes() {
-        return(Kontext.collapseSwimlanes)
+        return (Kontext.collapseSwimlanes.all)
     }
 
     //--------------------------------------------------------------
@@ -138,7 +160,7 @@ class Kontext {
         return (Kontext.projectsRights)
     }
 
-//--------------------------------------------------------------
+    //--------------------------------------------------------------
     static getCurrentProjectRights() {
         return (Kontext.projectsRights[Kontext.currentProjectId])
     }
@@ -155,26 +177,26 @@ class Kontext {
 
     //--------------------------------------------------------------
     static setUserRights(rights) {
-        console.log("Kontext setUserRights()",rights)
-        Kontext.projectsRights=rights["projects"]
-        Kontext.workspacesRights=rights["workspaces"]
-        sendEvent("rightsModified",{})
+        console.log("Kontext setUserRights()", rights)
+        Kontext.projectsRights = rights["projects"]
+        Kontext.workspacesRights = rights["workspaces"]
+        sendEvent("rightsModified", {})
     }
 
     //--------------------------------------------------------------
     static async fetchUserRights() {
         let rights = await new ApiCaller().get(`/api/users/rights/${Kontext.currentUserId}`, {})
-        console.log("Kontext fetchUserRights()",rights.data)
+        console.log("Kontext fetchUserRights()", rights.data)
         Kontext.setUserRights(rights.data)
         //Kontext.projectsRights=rights.data["projects"]
         //Kontext.workspacesRights=rights.data["workspaces"]
     }
 
- //--------------------------------------------------------------
+    //--------------------------------------------------------------
     static async setAdmin(flag) {
-        console.log("Kontext setAdmin() flag",flag)
-        Kontext.isAdmin = (flag == 0)? false : true
-        console.log("Kontext setAdmin() isAdmin",Kontext.isAdmin)
+        console.log("Kontext setAdmin() flag", flag)
+        Kontext.isAdmin = (flag == 0) ? false : true
+        console.log("Kontext setAdmin() isAdmin", Kontext.isAdmin)
     }
 
     //--------------------------------------------------------------
@@ -193,9 +215,9 @@ class Kontext {
         return (false)
     }
 
-//--------------------------------------------------------------
+    //--------------------------------------------------------------
     static getAdmin() {
-        return(Kontext.isAdmin)
+        return (Kontext.isAdmin)
     }
 
     //-----------------------------------------------------------------
@@ -298,7 +320,7 @@ class Kontext {
             // Do not take in account project open or closed !!!!
             let query = getOpenCloseQueryParms(['swimlane', 'task'])
             let projectId = parms.useKontext ? Kontext.currentProjectId : parms.projectId
-            console.log("Kontext.loadKanbearJsonBulkData() from kanbear projectId ",projectId)
+            console.log("Kontext.loadKanbearJsonBulkData() from kanbear projectId ", projectId)
             if (!projectId) {
                 console.log("Kontext.loadKanbearJsonBulkData() from kanbear projectId is undefined")
                 return ({})
@@ -320,7 +342,7 @@ class Kontext {
             const resp = await response.data;
             //console.log("Kontext.loadKanbearJsonBulkData() from updated loaded", "resp.keys()", Object.keys(resp))
             console.log("Kontext.loadKanbearJsonBulkData() from updated loaded", "resp", resp)
-            if ( Object.keys(resp).length === 0 ) {
+            if (Object.keys(resp).length === 0) {
                 //sendMessage("No Project loaded")
                 throw new Error(`No project loaded ${url}`)
             }

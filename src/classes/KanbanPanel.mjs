@@ -12,7 +12,7 @@ import { TaskDialog } from "./TaskDialog.mjs"
 import { buildProjectLink, buildSwimlaneLink, buildColumnLink } from "../utils/linkBuilder.mjs"
 import { getFiltersMap } from "../utils/filters.mjs"
 import { Ref } from "./Ref.mjs"
-import { buildAddColumnButton, buildCollapseSwimlanesButton,buildCollapseSwimlaneButton, buildAddTaskButton, buildAddSwimlaneButton, buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
+import { buildAddColumnButton, buildCollapseSwimlanesButton, buildCollapseSwimlaneButton, buildAddTaskButton, buildAddSwimlaneButton, buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
 import { getOpenCloseSymbol } from "../utils/openClose.mjs"
 import { KanbearEntityFactory } from "./KanbearEntityFactory.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
@@ -84,7 +84,7 @@ class KanbanPanel {
   repairInconsistentOrders() {
     if (!this.project) return
     const columnsIds = Object.keys(this.project.columns)
-    console.warn("KanbanPanel: repairInconsistentOrders()", this.project.jsonColumnsOrder.length , " ", columnsIds.length)
+    console.warn("KanbanPanel: repairInconsistentOrders()", this.project.jsonColumnsOrder.length, " ", columnsIds.length)
     if (this.project.jsonColumnsOrder.length !== columnsIds.length) {
       console.warn("KanbanPanel: inconsistent columns order, reset", this.project.jsonColumnsOrder, "->", columnsIds)
       alert("Inconsistent column order, reset !")
@@ -95,7 +95,7 @@ class KanbanPanel {
     const swimlanesIds = Object.keys(this.project.swimlanes)
     //console.warn("KanbanPanel: repairInconsistentOrders() swimlaneIds ",swimlanesIds)
     if (this.project.jsonSwimlanesOrder.length !== swimlanesIds.length) {
-      console.warn("KanbanPanel: inconsistent swimlanes order, reset ",   this.project.jsonSwimlanesOrder, "->", swimlanesIds)
+      console.warn("KanbanPanel: inconsistent swimlanes order, reset ", this.project.jsonSwimlanesOrder, "->", swimlanesIds)
       alert("Inconsistent swimlanes order, reset !")
       new Project(this.project).resetSwimlanesOrder(swimlanesIds)
     }
@@ -139,28 +139,28 @@ class KanbanPanel {
   //-----------------------------------------------------------------------------
   getSwimlaneHeaderDiv(swimlaneEntity) {
     const dragId = Ref.getRef('drag', project.id, swimlaneEntity.getId(), "_", "_")
-    const identity=createElement('div', {
-            classes: ["kanban-item-topline", "kanban-swimlane-header"],
-            "data-swimlane-id": swimlaneEntity.getId(),
-            "draggable": true,
-            "ondragstart": (ev) => {
-              ev.dataTransfer.setData('dragId', dragId);
-              ev.target.classList.add("dragging")
-              ev.dataTransfer.effectAllowed = 'move';
-            },
-            "ondragend": (ev) => {
-              ev.target.classList.remove("dragging")
-            },
-            children: [
-              getIdentityDiv(swimlaneEntity, new SwimlaneDialog()),
-              buildDeleteEntityButton(swimlaneEntity, mustDisable(DELETE), null)]
-          })
+    const identity = createElement('div', {
+      classes: ["kanban-item-topline", "kanban-swimlane-header"],
+      "data-swimlane-id": swimlaneEntity.getId(),
+      "draggable": true,
+      "ondragstart": (ev) => {
+        ev.dataTransfer.setData('dragId', dragId);
+        ev.target.classList.add("dragging")
+        ev.dataTransfer.effectAllowed = 'move';
+      },
+      "ondragend": (ev) => {
+        ev.target.classList.remove("dragging")
+      },
+      children: [
+        getIdentityDiv(swimlaneEntity, new SwimlaneDialog()),
+        buildDeleteEntityButton(swimlaneEntity, mustDisable(DELETE), null)]
+    })
     return (
       createElement('div', {
         children: [
           identity,
           buildCollapseSwimlaneButton(swimlaneEntity.getId()),
-          ]
+        ]
       }))
   }
 
@@ -379,7 +379,7 @@ class KanbanPanel {
 
       // Swimlanes repliées : on ne rend pas les tâches, mais on met
       // quand même à jour les compteurs.
-      const collapsed = Kontext.getCollapseSwimlanes()
+      //const collapsed = Kontext.getCollapseSwimlanes()
 
       kSwimlane.querySelectorAll('.kanban-column').forEach(kColumn => {
         const columnId = kColumn.dataset.columnId
@@ -390,9 +390,9 @@ class KanbanPanel {
           .filter(task => task.column_id == columnId)
           .filter(task => this.kanboardFilter.keepTask(task.name))
           .forEach(task => {
-            if (!collapsed) {
+            if ( !Kontext.isSwimlaneCollapsed(task.swimlane_id)) {
               container.appendChild(new Task(task).createKanbanTaskElement())
-            }
+            } 
           })
       })
 

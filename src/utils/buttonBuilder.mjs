@@ -41,7 +41,7 @@ function buildCollapseSwimlanesButton(projectId) {
 //------------------------------------------------------------------------
 function buildCollapseSwimlaneButton(swimlaneId) {
   //let projectId = this.project.id
-  const action=Kontext.getCollapseSwimlanes() ? 'expandSwimlane':'collapseSwimlane'
+  const action=Kontext.isSwimlaneCollapsed(swimlaneId) ? 'expandSwimlane':'collapseSwimlane'
   let collapseButton = createElement('button', {
     id: "collapseSwimlaneButton",
     innerHTML: action,
@@ -54,7 +54,8 @@ function buildCollapseSwimlaneButton(swimlaneId) {
     console.log("collapseButton event Listener fired collapse",Kontext.getCollapseSwimlanes())
     ev.stopPropagation();
     //Kontext.setCollapseSwimlanes( !Kontext.getCollapseSwimlanes())
-    sendEvent("collapseSwimlane", { detail: Kontext.getCollapseSwimlanes() })
+    Kontext.setCollapseSwimlane(swimlaneId,!Kontext.isSwimlaneCollapsed(swimlaneId))
+    sendEvent("collapseSwimlane", { detail: swimlaneId })
   }
   //removeEventListener("click", addSwimlaneFn)
   collapseButton.addEventListener('click', collapseFn, { once: true });
@@ -121,6 +122,7 @@ function buildAddTaskButton(swimlaneId, columnId) {
     ev.stopPropagation();
     const task = new TaskDialog('task')
     task.create({ swimlaneId: swimlaneId, columnId: columnId });
+    Kontext.setCollapseSwimlane(swimlaneId,false)
   }
   addTaskButton.addEventListener('click', addTaskFn, { once: true });
   return (addTaskButton)

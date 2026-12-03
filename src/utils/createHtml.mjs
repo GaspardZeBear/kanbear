@@ -71,32 +71,35 @@ function getIdentityDiv(entity, dialog) {
     dialog.modify({ [`${entity.getKind()}Id`]: entity.id })
   }
 
+  let ocButton = null
+  if ( entity.kind !== 'column' )
+  ocButton = buildOpenCloseButton(entity, mustDisable(WRITE), (doIt) => {
+    if (doIt) {
+      entity.patch({ is_open: entity.getOpen() })
+        .then(() => { })
+        .catch(() => { })
+        .finally(() => { sendMessage(`${entity.getKind()} ${entity.name} Modified`) })
+    } //else {
+    // Event will be sent twice, to be fixed  !!!!
+    // Must be sent even if cancel to reset once on the listener
+    sendEvent(`${entity.getKind()}Modified`, { entity: entity })
+  })
+
+
   return (createElement('div', {
     classes: ["kanban-identity"],
     children: [createElement('b', {
-        children: [createElement("span", { textContent: entity.getName() })]
-      }),
-            createElement('br'),
-      createElement("a", {
-        id: `${entity.kind}_href_${entity.id}`,
-        href: "javascript:void(0)",
-        innerHTML: `${entity.getKind()} #${entity.id}`,
-        onclick: [editFn, { once: true }]
-      }),
-      buildOpenCloseButton(entity, mustDisable(WRITE), (doIt) => {
-        if (doIt) {
-          entity.patch({ is_open: entity.getOpen() })
-            .then(() => { })
-            .catch(() => { })
-            .finally(() => { sendMessage(`${entity.getKind()} ${entity.name} Modified`) })
-        } //else {
-        // Event will be sent twice, to be fixed  !!!!
-        // Must be sent even if cancel to reset once on the listener
-        sendEvent(`${entity.getKind()}Modified`, { entity: entity })
-        //}
-      }),
-
-      
+      children: [createElement("span", { textContent: entity.getName() })]
+    }),
+    //createElement('br'),
+    createElement("a", {
+      id: `${entity.kind}_href_${entity.id}`,
+      href: "javascript:void(0)",
+      classes :["kanban-identity-link"],
+      innerHTML: `(${entity.getKind()} #${entity.id})`,
+      onclick: [editFn, { once: true }]
+    }),
+      ocButton
     ]
   })
   )

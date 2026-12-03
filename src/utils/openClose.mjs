@@ -1,6 +1,7 @@
 //--------------------------------------------------------------------------------------------
 function getOpenCloseSymbol(val) {
     return (val ? "\u{1F513}" : "\u{1F512}")
+    //return (val ? "\u{274C}" : "\u{1F7E2}")
     //return(val ? '<i class="material-icons">lock</i>':'<i class="material-icons">lock</i>')
 }
 
