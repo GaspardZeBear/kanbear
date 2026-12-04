@@ -139,7 +139,7 @@ Kontext.eventsHub.on("index.mjs", [
     "dialogCanceled",
     "swimlaneCreated", "swimlaneModified", "swimlaneDeleted", "swimlaneDragged",
     "columnCreated", "columnModified", "columnDeleted", "columnDragged",
-    "collapseSwimlanes","collapseSwimlane","highlightSwimlane" 
+    "collapseSwimlanes","collapseSwimlane","highlightSwimlane","filterReset"
 ],
     async (e) => {
         const kb = await KanbanPanel.builder()

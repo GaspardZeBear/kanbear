@@ -8,6 +8,8 @@ import { fromDateTime, toDateTime } from '../utils/dateAndTime.mjs'
 import { selectBoxBuilder, buildColorSelectBox } from '../utils/selectBoxBuilder.mjs'
 import { buildProjectLink, buildTasksCommentsLink } from '../utils/linkBuilder.mjs'
 import { TasksCommentsModal } from './TasksCommentsModal.mjs'
+import { createElement } from '../utils/createElement.mjs'
+import { ColorPicker } from './ColorPicker.mjs'
 
 class TaskDialog extends Dialog {
 
@@ -21,8 +23,22 @@ class TaskDialog extends Dialog {
     async fillFormFromDb(task) {
         console.log("TaskDialog.fillFormFromDb() <task>", task)
         //let taskColor = await this.buildColorSelectBox(task.color)
-        let taskColor = await buildColorSelectBox(task.color, 'taskColor', 'Task Color')
-        document.getElementById("taskColorDiv").replaceChildren(taskColor)
+        //let taskColor = await buildColorSelectBox(task.color, 'taskColor', 'Task Color')
+        //document.getElementById("taskColorDiv").replaceChildren(taskColor)
+
+        document.getElementById("taskColorDiv").replaceChildren(
+                createElement("div", {
+                    id: "pickerContainer",
+                    }),
+                )
+
+        let taskColor = new ColorPicker('pickerContainer', {
+            defaultColor : task.color,
+            name : 'taskColor',
+            onChange: (color) => {
+            }
+        });
+
         taskForm.taskName.value = task.name
         taskForm.taskDescription.value = task.description
         taskForm.taskNote.value = task.note
@@ -42,7 +58,7 @@ class TaskDialog extends Dialog {
         }
 
         //let taskCommentsLink = this.buildTaskCommentsLink(task.id)
-        let tasksCommentsLink = buildTasksCommentsLink(task.id,'Comments')
+        let tasksCommentsLink = buildTasksCommentsLink(task.id, 'Comments')
         document.getElementById("tasksComments").replaceChildren(tasksCommentsLink)
 
     }

@@ -1,4 +1,6 @@
 import { createElement } from "../utils/createElement.mjs"
+import { sendEvent } from "../utils/sendEvent.mjs"
+import { sendErrorMessage } from "../utils/sendMessage.mjs"
 
 class KanboardFilter {
   constructor(filtersMap) {
@@ -17,13 +19,17 @@ class KanboardFilter {
     if (filter.toString() === '/(?:)/' || filter.toString() === '/.*/') return ('')
     return (createElement('span', {
       children: [
-        createElement('b', {
-          style : 'background-color:lightgrey;',
-          innerHTML: `${label} :`
+        createElement('button', {
+          style : 'background-color:lightgrey;color:black;',
+          innerHTML: `${label} :`,
+          onclick : () => {
+            document.getElementById(`${label}Filter`).value=""
+            sendEvent("filterReset",{})
+          }
         }),
         createElement('span', {
           style : 'background-color:yellow;',
-          innerHTML: filter.toString()
+          innerHTML: filter.source
         })
       ]
     }))
@@ -32,16 +38,15 @@ class KanboardFilter {
   toHtml() {
     let html = createElement("div", {
       children: [
+        createElement("span",{
+          textContent : JSON.stringify(this.OCFilter)
+        }),
         this.filter2Html("workspace", this.wRx),
         this.filter2Html("project", this.pRx),
         this.filter2Html("swimlane", this.sRx),
         this.filter2Html("column", this.cRx),
         this.filter2Html("task", this.tRx),
         this.filter2Html("assignee", this.aRx),
-        createElement("span",{
-          textContent : JSON.stringify(this.OCFilter)
-        }
-        )
       ]
     }
     )

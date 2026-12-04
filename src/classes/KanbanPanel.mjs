@@ -85,25 +85,25 @@ class KanbanPanel {
   idsNotInOrdered(ordered, ids) {
     const orderedSet = new Set(ordered)
     const idsSet = new Set(ids)
-    const diff=idsSet.difference(orderedSet)
-    return(diff)
+    const diff = idsSet.difference(orderedSet)
+    return (diff)
   }
 
   //----------------------------------------------------------------------
   repairInconsistentOrders() {
     // ids may have been filtered by back
     if (!this.project) return
-    const columnsIds = Object.keys(this.project.columns).map( c => parseInt(c))
+    const columnsIds = Object.keys(this.project.columns).map(c => parseInt(c))
     console.warn("KanbanPanel: repairInconsistentOrders() columns", this.project.jsonColumnsOrder, " ", columnsIds)
-    const badColumns=this.idsNotInOrdered(this.project.jsonColumnsOrder, columnsIds)
+    const badColumns = this.idsNotInOrdered(this.project.jsonColumnsOrder, columnsIds)
     if (badColumns.size > 0) {
       console.warn("KanbanPanel: repairInconsistentOrders() inconsistent columns order, reset", this.project.jsonColumnsOrder, "->", columnsIds)
       alert("Inconsistent column order, reset !")
       new Project(this.project).resetColumnsOrder(columnsIds)
     }
     //const swimlaneIds = this.orderedSwimlanesList.map(s => s.id)
-    const swimlanesIds = Object.keys(this.project.swimlanes).map( s => parseInt(s))
-    const badSwimlanes=this.idsNotInOrdered(this.project.jsonSwimlanesOrder, swimlanesIds)
+    const swimlanesIds = Object.keys(this.project.swimlanes).map(s => parseInt(s))
+    const badSwimlanes = this.idsNotInOrdered(this.project.jsonSwimlanesOrder, swimlanesIds)
     //console.warn("KanbanPanel: repairInconsistentOrders() swimlaneIds ",swimlanesIds)
     if (badSwimlanes.size > 0) {
       console.warn("KanbanPanel: repairInconsistentOrders() inconsistent, reset ", this.project.jsonSwimlanesOrder, "->", swimlanesIds)
@@ -236,8 +236,10 @@ class KanbanPanel {
     const swimlaneEntity = new Swimlane(swimlane)
     const columnsDiv = createElement('div', { classes: ["swimlane-columns"] })
 
-    this.orderedColumnsList.forEach(col =>
+    this.orderedColumnsList.forEach(col => {
+      if (!this.kanboardFilter.keepColumn(col.name)) return
       columnsDiv.appendChild(this.buildColumnDiv(project, swimlane, col))
+    }
     )
 
     return createElement('div', {

@@ -1,10 +1,10 @@
 //---------------------------------------------------------------------------------
 import { getOpenCloseParmBoolean } from "./openClose.mjs"
 function getFiltersMap() {
-    console.log("getFiltersMap()",document.getElementById("workspacesOpenedCheckbox").checked)
-    console.log("getFiltersMap()",document.getElementById("projectsOpenedCheckbox").checked)
-    console.log("getFiltersMap()",document.getElementById("swimlanesOpenedCheckbox").checked)
-    console.log("getFiltersMap()",document.getElementById("tasksOpenedCheckbox").checked)
+    //console.log("getFiltersMap()",document.getElementById("workspacesOpenedCheckbox").checked)
+    //console.log("getFiltersMap()",document.getElementById("projectsOpenedCheckbox").checked)
+    //console.log("getFiltersMap()",document.getElementById("swimlanesOpenedCheckbox").checked)
+    //console.log("getFiltersMap()",document.getElementById("tasksOpenedCheckbox").checked)
     return ({
         workspaceFilter: document.getElementById('workspaceFilter').value,
         projectFilter: document.getElementById('projectFilter').value,
