@@ -1,7 +1,7 @@
 import { KanbearEntityFactory } from './KanbearEntityFactory.mjs'
 import { sendEvent } from '../utils/sendEvent.mjs'
 import { formatDuration, dateToString, getDurationFromNow } from "../utils/dateAndTime.mjs";
-import { createElement } from '../utils/createHtml.mjs';
+import { createElement } from "../utils/createElement.mjs"
 
 class N2nModal {
 

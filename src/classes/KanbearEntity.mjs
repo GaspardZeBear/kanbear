@@ -1,8 +1,6 @@
 import { sendEvent } from "../utils/sendEvent.mjs"
 import { sendErrorMessage } from "../utils/sendMessage.mjs"
 import { ApiCaller } from "./ApiCaller.mjs"
-//import { createElement } from "../utils/createHtml.mjs"
-//import { buildOpenCloseButton } from "../utils/buttonBuilder.mjs"
 
 class KanbearEntity {
 

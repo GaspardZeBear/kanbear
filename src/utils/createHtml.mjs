@@ -9,10 +9,11 @@ import { selectBoxBuilder } from "./selectBoxBuilder.mjs";
 import { getOpenCloseParmBoolean, getPastille } from "./openClose.mjs";
 import { buildWorkspaceLink, buildProjectLink } from './linkBuilder.mjs';
 import { sendMessage } from "./sendMessage.mjs";
+import { createElement } from "./createElement.mjs"
 
 
 //-----------------------------------------------------------------------------------------------
-function createElement(tag, options = {}) {
+function xcreateElement(tag, options = {}) {
   // On extrait les clés connues, le reste (rest) contiendra nos onEvent, classes, attributes...
   const { classes = [], textContent = '', innerHTML = '', children = [], ...rest } = options;
   const element = document.createElement(tag);
@@ -227,4 +228,4 @@ async function buildWorkspacesSelectBox() {
   await buildKanbearProjectsSelectBox()
 }
 
-export { createElement, getIdentityDiv, getDeleteEntityDiv, buildKanbearProjectsSelectBox, buildWorkspacesSelectBox }
+export { xcreateElement, getIdentityDiv, getDeleteEntityDiv, buildKanbearProjectsSelectBox, buildWorkspacesSelectBox }

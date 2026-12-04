@@ -16,7 +16,8 @@ import { buildAddColumnButton, buildCollapseSwimlanesButton, buildHighlightSwiml
 import { getOpenCloseSymbol } from "../utils/openClose.mjs"
 import { KanbearEntityFactory } from "./KanbearEntityFactory.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
-import { createElement, getIdentityDiv } from "../utils/createHtml.mjs"
+import { getIdentityDiv } from "../utils/createHtml.mjs"
+import { createElement } from "../utils/createElement.mjs"
 import { Swimlane } from "./Swimlane.mjs"
 import { Column } from "./Column.mjs"
 import { mustDisable, REFERENCE, READ, WRITE, DELETE, ISADMIN } from "../utils/rights.mjs"
@@ -90,6 +91,7 @@ class KanbanPanel {
 
   //----------------------------------------------------------------------
   repairInconsistentOrders() {
+    // ids may have been filtered by back
     if (!this.project) return
     const columnsIds = Object.keys(this.project.columns).map( c => parseInt(c))
     console.warn("KanbanPanel: repairInconsistentOrders() columns", this.project.jsonColumnsOrder, " ", columnsIds)
@@ -158,7 +160,8 @@ class KanbanPanel {
         buildAddSwimlaneButton(this.project.id),
         buildAddColumnButton(this.project.id),
         buildCollapseSwimlanesButton(this.project.id),
-        createElement("span", { innerHTML: " filtered by..." }),
+        createElement("span", { innerHTML: "Filtered by " }),
+        this.kanboardFilter.toHtml(),
         buildDeleteEntityButton(this.projectEntity, mustDisable(DELETE), async () => {
           return new KanbearProjectCleanor().cleanup()
         })

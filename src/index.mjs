@@ -24,7 +24,8 @@ import { UserDialog } from './classes/UserDialog.mjs';
 import { LoginDialog } from './classes/LoginDialog.mjs'
 import { RightsModal } from './classes/RightsModal.mjs';
 import { SelectBox } from './classes/components/SelectBox.mjs'
-import { createElement, buildKanbearProjectsSelectBox, buildWorkspacesSelectBox } from './utils/createHtml.mjs';
+import { buildKanbearProjectsSelectBox, buildWorkspacesSelectBox } from './utils/createHtml.mjs';
+import { createElement } from "./utils/createElement.mjs"
 import { sendMessage, sendErrorMessage } from './utils/sendMessage.mjs';
 import { EventsHub } from './classes/EventsHub.mjs';
 

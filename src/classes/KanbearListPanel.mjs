@@ -7,7 +7,7 @@ import { Task } from "./Task.mjs"
 import { Project } from "./Project.mjs"
 import { getPastille, getOpenCloseSymbol, getOpenCloseParmBoolean } from "../utils/openClose.mjs";
 import { SmartTable } from "./SmartTable.mjs";
-import { createElement } from "../utils/createHtml.mjs";
+import { createElement } from "../utils/createElement.mjs"
 import { KanbanPanel } from "./KanbanPanel.mjs";
 import { TasksCommentsModal } from "./TasksCommentsModal.mjs";
 import { buildTasksCommentsLink } from "../utils/linkBuilder.mjs";

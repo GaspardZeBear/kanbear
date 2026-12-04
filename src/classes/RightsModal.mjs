@@ -12,7 +12,8 @@ import { selectBoxBuilder } from '../utils/selectBoxBuilder.mjs';
 //import { buildAddProjectsRightsButton, buildAddWorkspacesRightsButton } from '../utils/buttonBuilder.mjs'
 import { buildAddRightsButton } from '../utils/buttonBuilder.mjs'
 import { REFERENCE, READ, WRITE, DELETE, ADMIN, RIGHT_DEFS, hasBits } from './RightsDefs.mjs'
-import { createElement, buildKanbearProjectsSelectBox, buildWorkspacesSelectBox } from '../utils/createHtml.mjs';
+import { buildKanbearProjectsSelectBox, buildWorkspacesSelectBox } from '../utils/createHtml.mjs';
+import { createElement } from "../utils/createElement.mjs"
 import { buildUsersGroupsLinkWrapper } from '../utils/linkBuilder.mjs'
 import { buildRightsTree } from './RightsTree.mjs'
 import { RightsLoader } from './RightsLoader.mjs';

@@ -12,7 +12,8 @@ import { buildTasksCommentsLink } from "../utils/linkBuilder.mjs"
 import { getOpenCloseSymbol, getOpenCloseClass } from "../utils/openClose.mjs"
 import { mustDisable, REFERENCE, READ, WRITE, DELETE, ISADMIN } from "../utils/rights.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
-import { createElement, getIdentityDiv, getDeleteEntityDiv } from "../utils/createHtml.mjs"
+import { getIdentityDiv, getDeleteEntityDiv } from "../utils/createHtml.mjs"
+import { createElement } from "../utils/createElement.mjs"
 //import { buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
 
 class Task extends KanbearEntity {

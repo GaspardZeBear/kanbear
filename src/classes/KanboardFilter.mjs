@@ -1,3 +1,5 @@
+import { createElement } from "../utils/createElement.mjs"
+
 class KanboardFilter {
   constructor(filtersMap) {
     console.log("kanboardFilter() ", filtersMap)
@@ -8,26 +10,59 @@ class KanboardFilter {
     this.cRx = new RegExp(filtersMap.columnFilter)
     this.aRx = new RegExp(filtersMap.assigneeFilter)
     this.OCFilter = filtersMap.OCFilter
-    // WIP for assignee !!
-    //this.aRx = new RegExp('.*')
   }
-  
-    
+
+  //-------------------------------------------------------------------
+  filter2Html(label, filter) {
+    if (filter.toString() === '/(?:)/' || filter.toString() === '/.*/') return ('')
+    return (createElement('span', {
+      children: [
+        createElement('b', {
+          style : 'background-color:lightgrey;',
+          innerHTML: `${label} :`
+        }),
+        createElement('span', {
+          style : 'background-color:yellow;',
+          innerHTML: filter.toString()
+        })
+      ]
+    }))
+  }
+  //-------------------------------------------------------------------
+  toHtml() {
+    let html = createElement("div", {
+      children: [
+        this.filter2Html("workspace", this.wRx),
+        this.filter2Html("project", this.pRx),
+        this.filter2Html("swimlane", this.sRx),
+        this.filter2Html("column", this.cRx),
+        this.filter2Html("task", this.tRx),
+        this.filter2Html("assignee", this.aRx),
+        createElement("span",{
+          textContent : JSON.stringify(this.OCFilter)
+        }
+        )
+      ]
+    }
+    )
+    return (html)
+  }
+
   //-------------------------------------------------------------------
   openCloseFilter(kind) {
     console.log("kanboardFilter() this.OCFilter", kind, this.OCFilter)
-    return(this.OCFilter[kind])
+    return (this.OCFilter[kind])
   }
 
   //-------------------------------------------------------------------
   keepWorkspace(wName) {
     //console.log("KanboardFilter.keepWorkspace()","wName",wName,"filter",this.wRx)
-    return ((wName ? this.wRx.test(wName) : true) )
+    return ((wName ? this.wRx.test(wName) : true))
   }
 
   //-------------------------------------------------------------------
   keepProject(pName) {
-    return ((pName ? this.pRx.test(pName) : true) )
+    return ((pName ? this.pRx.test(pName) : true))
   }
 
   //-------------------------------------------------------------------
@@ -47,12 +82,12 @@ class KanboardFilter {
 
   //-------------------------------------------------------------------
   keepAssignee(aName) {
-    console.log("KanboardFilter.keepAssignee()","aName",aName,"filter",this.aRx)
+    console.log("KanboardFilter.keepAssignee()", "aName", aName, "filter", this.aRx)
     if (this.aRx.source === "(?:)" || this.aRx.source === ".*") {
-      return(true)
+      return (true)
     }
     if (aName == null || aName.length == 0) {
-      return(false)
+      return (false)
     }
     return ((aName ? this.aRx.test(aName) : true))
   }

@@ -11,8 +11,7 @@ import { Ref } from "./Ref.mjs"
 import { selectBoxBuilder } from "../utils/selectBoxBuilder.mjs";
 import { log } from '../utils/logListBuilder.mjs'
 import { getFiltersMap } from "../utils/filters.mjs";
-import { createElement } from "../utils/createHtml.mjs";
-
+import { createElement } from "../utils/createElement.mjs"
 /*------------------------------------------------------------
 Replaces raw delete on project
 */

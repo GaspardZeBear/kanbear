@@ -12,7 +12,7 @@ import { sendEvent } from "./sendEvent.mjs"
 import { Kontext } from "../classes/Kontext.mjs"
 import { TasksCommentsModal } from "../classes/TasksCommentsModal.mjs"
 import { isAdmin, mustDisable, REFERENCE, READ, WRITE } from "../utils/rights.mjs"
-import { createElement } from "./createHtml.mjs"
+import { createElement } from "./createElement.mjs"
 import { getOpenCloseClass, getOpenCloseSymbol } from "./openClose.mjs"
 
 //------------------------------------------------------------------------
