@@ -122,7 +122,7 @@ class KanbearEntity {
     static async getAll(kind, params) {
         try {
             const resp = await new ApiCaller().get(`/api/${kind}`, params)
-            console.log("KanbearEntity.getAll()", "<kind>", kind, "<data>", resp.data)
+            console.log("KanbearEntity.getAll()", "<kind>", kind, "<params>",params,"<data>", resp.data)
             return (resp.data)
         } catch (error) {
             console.log("KanbearEntity.getAll() <error>", error)

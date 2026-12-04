@@ -12,7 +12,7 @@ import { TaskDialog } from "./TaskDialog.mjs"
 import { buildProjectLink, buildSwimlaneLink, buildColumnLink } from "../utils/linkBuilder.mjs"
 import { getFiltersMap } from "../utils/filters.mjs"
 import { Ref } from "./Ref.mjs"
-import { buildAddColumnButton, buildCollapseSwimlanesButton,buildHighlightSwimlaneButton, buildCollapseSwimlaneButton, buildAddTaskButton, buildAddSwimlaneButton, buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
+import { buildAddColumnButton, buildCollapseSwimlanesButton, buildHighlightSwimlaneButton, buildCollapseSwimlaneButton, buildAddTaskButton, buildAddSwimlaneButton, buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
 import { getOpenCloseSymbol } from "../utils/openClose.mjs"
 import { KanbearEntityFactory } from "./KanbearEntityFactory.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
@@ -81,7 +81,37 @@ class KanbanPanel {
   }
 
   //----------------------------------------------------------------------
+  idsNotInOrdered(ordered, ids) {
+    const orderedSet = new Set(ordered)
+    const idsSet = new Set(ids)
+    const diff=idsSet.difference(orderedSet)
+    return(diff)
+  }
+
+  //----------------------------------------------------------------------
   repairInconsistentOrders() {
+    if (!this.project) return
+    const columnsIds = Object.keys(this.project.columns).map( c => parseInt(c))
+    console.warn("KanbanPanel: repairInconsistentOrders() columns", this.project.jsonColumnsOrder, " ", columnsIds)
+    const badColumns=this.idsNotInOrdered(this.project.jsonColumnsOrder, columnsIds)
+    if (badColumns.size > 0) {
+      console.warn("KanbanPanel: repairInconsistentOrders() inconsistent columns order, reset", this.project.jsonColumnsOrder, "->", columnsIds)
+      alert("Inconsistent column order, reset !")
+      new Project(this.project).resetColumnsOrder(columnsIds)
+    }
+    //const swimlaneIds = this.orderedSwimlanesList.map(s => s.id)
+    const swimlanesIds = Object.keys(this.project.swimlanes).map( s => parseInt(s))
+    const badSwimlanes=this.idsNotInOrdered(this.project.jsonSwimlanesOrder, swimlanesIds)
+    //console.warn("KanbanPanel: repairInconsistentOrders() swimlaneIds ",swimlanesIds)
+    if (badSwimlanes.size > 0) {
+      console.warn("KanbanPanel: repairInconsistentOrders() inconsistent, reset ", this.project.jsonSwimlanesOrder, "->", swimlanesIds)
+      alert("Inconsistent swimlanes order, reset !")
+      new Project(this.project).resetSwimlanesOrder(swimlanesIds)
+    }
+  }
+
+  //----------------------------------------------------------------------
+  XrepairInconsistentOrders() {
     if (!this.project) return
     const columnsIds = Object.keys(this.project.columns)
     console.warn("KanbanPanel: repairInconsistentOrders()", this.project.jsonColumnsOrder.length, " ", columnsIds.length)
@@ -159,12 +189,12 @@ class KanbanPanel {
       createElement('div', {
         children: [
           identity,
-          createElement('div',{
-            style : 'display : flex ;flex-direction: row;',
-            children : [ 
+          createElement('div', {
+            style: 'display : flex ;flex-direction: row;',
+            children: [
               buildCollapseSwimlaneButton(swimlaneEntity.getId()),
-              buildHighlightSwimlaneButton(swimlaneEntity.getId(),swimlaneEntity.getName())]
-              })
+              buildHighlightSwimlaneButton(swimlaneEntity.getId(), swimlaneEntity.getName())]
+          })
         ]
       }))
   }
@@ -395,9 +425,9 @@ class KanbanPanel {
           .filter(task => task.column_id == columnId)
           .filter(task => this.kanboardFilter.keepTask(task.name))
           .forEach(task => {
-            if ( !Kontext.isSwimlaneCollapsed(task.swimlane_id)) {
+            if (!Kontext.isSwimlaneCollapsed(task.swimlane_id)) {
               container.appendChild(new Task(task).createKanbanTaskElement())
-            } 
+            }
           })
       })
 
