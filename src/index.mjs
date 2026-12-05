@@ -53,6 +53,17 @@ document.addEventListener('visibilitychange', () => {
 });
 
 let rightsTimer = null;
+
+Kontext.niveauZoom = 1;
+function changerZoom(delta) {
+    if ( delta === 0 ) {
+        Kontext.niveauZoom = 1
+    } else {
+        Kontext.niveauZoom = Math.max(0.5, Math.min(2, Kontext.niveauZoom + delta)); // Limite entre 50% et 200%
+    }
+    document.querySelector('.results').style.zoom = Kontext.niveauZoom;
+}
+
 document.addEventListener("loginOk", async (ev) => {
     console.log("loginOk listener fired <ev>", ev)
     //await Kontext.init()
@@ -111,6 +122,7 @@ document.addEventListener("loginOk", async (ev) => {
             startRightsTimer()
         }
     });
+
     Kontext.fetchUserRights()
     startRightsTimer();
 })
@@ -134,12 +146,19 @@ Kontext.eventsHub.on("index.mjs", ["userCreated", "userDeleted", "userModified"]
     async (e) => { new KanbearUserPanel().render() })
 Kontext.eventsHub.on("index.mjs", ["groupCreated", "groupModified", "groupDeleted"],
     async (e) => { new KanbearGroupPanel().render() })
+Kontext.eventsHub.on("index.mjs", ["filterReset"],
+    async (e) =>  {
+            await Kontext.loadKanbearJsonBulkData()
+            await Kontext.renderPanel()
+        })
+
+
 Kontext.eventsHub.on("index.mjs", [
     "taskCreated", "taskModified", "taskDeleted",
     "dialogCanceled",
     "swimlaneCreated", "swimlaneModified", "swimlaneDeleted", "swimlaneDragged",
     "columnCreated", "columnModified", "columnDeleted", "columnDragged",
-    "collapseSwimlanes","collapseSwimlane","highlightSwimlane","filterReset"
+    "collapseSwimlanes", "collapseSwimlane", "highlightSwimlane",
 ],
     async (e) => {
         const kb = await KanbanPanel.builder()
@@ -260,6 +279,10 @@ function migrateFromKanboard() {
     new KanbearMigrator().migrate()
 }
 
+document.getElementById('btn-zoom-out').addEventListener('click', () => changerZoom(-0.1));
+document.getElementById('btn-zoom-0').addEventListener('click', () => changerZoom(0));
+document.getElementById('btn-zoom-in').addEventListener('click', () => changerZoom(0.1));
+
 document.getElementById('migrateFromKanboard').addEventListener('click', () => {
     new KanbearMigrator().migrate()
 });
@@ -299,7 +322,7 @@ document.getElementById('listWorkspace').addEventListener('click', async () => {
 });
 
 document.getElementById('kanban').addEventListener('click', async () => {
-    let kb=await KanbanPanel.builder()
+    let kb = await KanbanPanel.builder()
     kb.render()
 });
 

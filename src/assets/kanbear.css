@@ -92,14 +92,26 @@ button:hover {
     Xbackground: darkGrey;
 }
 
-.content {
+.Xcontent {
     display: flex;
     flex: 1;
     gap: 20px;
 }
 
+.content {
+    display: flex;
+    flex: 1;
+    gap: 20px;
+    
+    width: 100%;           /* Force .content à prendre toute la largeur de l'écran */
+    min-width: 0;          /* Empêche .content de dépasser l'écran */
+    min-height: 0;         /* Nécessaire pour que le scroll vertical fonctionne plus bas */
+    box-sizing: border-box;
+}
 
-.resultsClass {
+
+
+.XresultsClass {
     flex: 1;
     border: 1px solid #ddd;
     padding: 15px;
@@ -107,7 +119,7 @@ button:hover {
 }
 
 
-.results {
+.Xresults {
     /*flex: 1;*/
     border: 1px solid #ddd;
     padding: 1px;
@@ -116,6 +128,41 @@ button:hover {
     overflow-x: auto;
     overflow-y: auto;
 }
+
+.resultsClass {
+    flex: 1;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 5px;
+
+    /* OBLIGATOIRE en Flexbox pour empêcher l'enfant de faire déborder ce bloc */
+    min-width: 0;
+    min-height: 0;
+    
+    /* Recommandé pour que .results puisse prendre 100% de la hauteur disponible */
+    display: flex;
+    flex-direction: column;
+
+}
+
+.results {
+    border: 1px solid #ddd;
+    padding: 10px; /* 1px est très serré avec un border-radius de 15px */
+    border-radius: 15px;
+    
+    /* 1. Contraindre la largeur (surtout dans un parent Flexbox) */
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box; /* Évite que le padding et la bordure ne fassent dépasser les 100% */
+    min-width: 0;          /* Indispensable si le parent est en display: flex */
+
+    /* 2. Contraindre la hauteur pour activer le scroll vertical */
+    max-height: 70vh;      /* Prend max 70% de la hauteur de l'écran (ajustez selon vos besoins, ex: 500px) */
+
+    /* 3. Activer les barres de défilement */
+    overflow: auto;        /* Raccourci exact pour overflow-x: auto et overflow-y: auto */
+}
+
 
 table {
     width: 100%;
@@ -134,7 +181,7 @@ th {
 }
 
 .scroller {
-    width: 90%;
+    Xwidth: 90%;
     xwidth: 800%;
     height: 90%;
     xoverflow-x: scroll;

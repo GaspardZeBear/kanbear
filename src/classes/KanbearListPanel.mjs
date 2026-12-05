@@ -116,9 +116,20 @@ class KanbearListPanel {
     let t = new SmartTable(this.table)
     const result = document.getElementById(this.htmlElement);
     //document.getElementById(this.htmlElement).innerHTML = `<h2>${this.project.name} filtered by ...</h2>`
+   
+    /*
     let resultTitle = document.createElement('h2')
-    //let workspaceLink = buildWorkspaceLink(Kontext.getWorkspaceId(), Kontext.getWorkspaceName())
-    resultTitle.innerHTML = `Workspace ${Kontext.getWorkspaceId()} ${Kontext.getWorkspaceName()} filtered by .....`
+    resultTitle.innerHTML = `Workspace ${Kontext.getWorkspaceId()??""} ${Kontext.getWorkspaceName()??"*"}`
+    resultTitle.appendChild(this.kanboardFilter.toHtml())
+*/
+    let resultTitle = createElement('span',{
+      innerHTML : `Workspace ${Kontext.getWorkspaceId()??""} ${Kontext.getWorkspaceName()??"*"} Filtered by `,
+      children : [
+        this.kanboardFilter.toHtml()
+      ]
+    })
+
+   
     const elementHeader = `${this.htmlElement}Header`
     document.getElementById(this.htmlElement).replaceChildren()
     document.getElementById(elementHeader).replaceChildren(resultTitle)
