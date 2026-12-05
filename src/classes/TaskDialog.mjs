@@ -26,7 +26,7 @@ class TaskDialog extends Dialog {
         //let taskColor = await buildColorSelectBox(task.color, 'taskColor', 'Task Color')
         //document.getElementById("taskColorDiv").replaceChildren(taskColor)
 
-        document.getElementById("taskColorDiv").replaceChildren(
+        document.getElementById("taskColorDiv").appendChild(
                 createElement("div", {
                     id: "pickerContainer",
                     }),
@@ -36,6 +36,7 @@ class TaskDialog extends Dialog {
             defaultColor : task.color,
             name : 'taskColor',
             onChange: (color) => {
+                console.log("TaskDialog colorPicker onChange ", color)
             }
         });
 

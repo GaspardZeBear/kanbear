@@ -112,28 +112,7 @@ class KanbanPanel {
     }
   }
 
-  //----------------------------------------------------------------------
-  XrepairInconsistentOrders() {
-    if (!this.project) return
-    const columnsIds = Object.keys(this.project.columns)
-    console.warn("KanbanPanel: repairInconsistentOrders()", this.project.jsonColumnsOrder.length, " ", columnsIds.length)
-    if (this.project.jsonColumnsOrder.length !== columnsIds.length) {
-      console.warn("KanbanPanel: inconsistent columns order, reset", this.project.jsonColumnsOrder, "->", columnsIds)
-      alert("Inconsistent column order, reset !")
-      new Project(this.project).resetColumnsOrder(columnsIds)
-    }
-    //const swimlaneIds = this.orderedSwimlanesList.map(s => s.id)
-    //console.warn("KanbanPanel: repairInconsistentOrders() swimlanes ",this.project.swimlanes)
-    const swimlanesIds = Object.keys(this.project.swimlanes)
-    //console.warn("KanbanPanel: repairInconsistentOrders() swimlaneIds ",swimlanesIds)
-    if (this.project.jsonSwimlanesOrder.length !== swimlanesIds.length) {
-      console.warn("KanbanPanel: inconsistent swimlanes order, reset ", this.project.jsonSwimlanesOrder, "->", swimlanesIds)
-      alert("Inconsistent swimlanes order, reset !")
-      new Project(this.project).resetSwimlanesOrder(swimlanesIds)
-    }
-  }
-
-  //------------------------------------------------------------------------
+    //------------------------------------------------------------------------
   async render() {
     console.log("KanbanPanel.render() <project>", this.project)
     let [displayable, cause] = new ProjectManager(this.project).isDisplayable()
