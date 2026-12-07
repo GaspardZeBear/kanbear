@@ -97,6 +97,7 @@ class KanboardFilter {
     }// 2. Normalise null/undefined en chaîne vide "" pour que .test() fonctionne
     const name = aName ?? "";
     // return ((aName ? this.aRx.test(aName) : true))
+    console.log("KanboardFilter.keepAssignee() test", "name", name, "filter", this.aRx)
     return (this.aRx.test(name))
   }
 

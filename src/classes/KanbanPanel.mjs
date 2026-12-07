@@ -411,6 +411,10 @@ class KanbanPanel {
         Object.values(swimlaneData.tasks)
           .filter(task => task.column_id == columnId)
           .filter(task => this.kanboardFilter.keepTask(task.name))
+          .filter(task => {
+            console.log("KanbanPanel loadTasksForProject task",task )
+            return(this.kanboardFilter.keepAssignee(project?.assignees?.[task?.assignee_id]?.name ?? ""))
+          })
           .forEach(task => {
             if (!Kontext.isSwimlaneCollapsed(task.swimlane_id)) {
               container.appendChild(new Task(task).createKanbanTaskElement())
