@@ -56,7 +56,7 @@ class KanboardFilter {
   //-------------------------------------------------------------------
   openCloseFilter(kind) {
     console.log("kanboardFilter() this.OCFilter", kind, this.OCFilter)
-    return (this.OCFilter[kind])
+    return (this.OCFilter[kind].bool)
   }
 
   //-------------------------------------------------------------------

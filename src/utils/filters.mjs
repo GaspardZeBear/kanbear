@@ -13,29 +13,24 @@ function getFiltersMap() {
         columnFilter: document.getElementById('columnFilter').value,
         assigneeFilter: document.getElementById('assigneeFilter').value,
         OCFilter: {
-            workspace: getOpenCloseParmBoolean('workspace',
-                document.getElementById("workspacesOpenedCheckbox").checked,
-                document.getElementById("workspacesClosedCheckbox").checked),
-            project: getOpenCloseParmBoolean('project',
-                document.getElementById("projectsOpenedCheckbox").checked,
-                document.getElementById("projectsClosedCheckbox").checked),
-            swimlane: getOpenCloseParmBoolean('swimlane',
-                document.getElementById("swimlanesOpenedCheckbox").checked,
-                document.getElementById("swimlanesClosedCheckbox").checked),
-            task: getOpenCloseParmBoolean('task',
-                document.getElementById("tasksOpenedCheckbox").checked,
-                document.getElementById("tasksClosedCheckbox").checked),
+            workspace: {
+                val: document.getElementById("workspacesOCSelect").value,
+                bool: getOpenCloseParmBoolean('workspace', document.getElementById("workspacesOCSelect").value)
+            },
+            project: {
+                val: document.getElementById("projectsOCSelect").value,
+                bool: getOpenCloseParmBoolean('project', document.getElementById("projectsOCSelect").value),
+            },
+            swimlane: {
+                val: document.getElementById("swimlanesOCSelect").value,
+                bool: getOpenCloseParmBoolean('swimlane', document.getElementById("swimlanesOCSelect").value),
+            },
+            task: {
+                val: document.getElementById("tasksOCSelect").value,
+                bool: getOpenCloseParmBoolean('task', document.getElementById("tasksOCSelect").value)
+            },
         }
-        /*
-        workspacesOpenedFilter: document.getElementById("workspacesOpenedCheckbox").checked,
-        workspacesClosedFilter: document.getElementById("workspacesClosedCheckbox").checked,
-        projectsOpenedFilter: document.getElementById("projectsOpenedCheckbox").checked,
-        projectsClosedFilter: document.getElementById("projectsClosedCheckbox").checked,
-        swimlanesOpenedFilter: document.getElementById("swimlanesOpenedCheckbox").checked,
-        swimlanesClosedFilter:  document.getElementById("swimlanesClosedCheckbox").checked,
-        tasksOpenedFilter: document.getElementById("tasksOpenedCheckbox").checked,
-        tasksClosedFilter: document.getElementById("tasksClosedCheckbox").checked,
-        */
+
     })
 }
 

@@ -235,16 +235,19 @@ class KanbanPanel {
   buildColumnDiv(project, swimlane, col) {
     const columnEntity = new Column(col)
     const dragId = Ref.getRef('drag', project.id, swimlane.id, "_", col.id)
-
+    
+    let style = (col.color.length===0)?`background:transparent`:`background-color:${col.color}`
+    console.log("KanbanPanel buildColumnDiv()",col,style)
     const kColumnDiv = createElement('div', {
       classes: ["kanban-column"],
       "data-column-id": col.id,
       "data-swimlane-id": swimlane.id,
-      "style": `background-color:${col.color}`
+      style: style
     })
 
     const headerDiv = this.makeDraggableHeader({
       classes: ["kanban-column-header", "kanban-item-topline"],
+      style: style,
       dataAttributes: {
         "data-column-id": col.id,
         "data-swimlane-id": swimlane.id

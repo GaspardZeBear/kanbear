@@ -113,6 +113,12 @@ h1 {
     width: fit-content;
     height: fit-content;
 }
+.kanban-identity-link {
+    display:block;
+    width:10%;
+    color: black;
+    font-weight: bold;
+}
 
 
 .Xkanban-item.dragging {

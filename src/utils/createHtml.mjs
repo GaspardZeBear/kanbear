@@ -89,15 +89,17 @@ function getIdentityDiv(entity, dialog) {
 
   return (createElement('div', {
     classes: ["kanban-identity"],
-    children: [createElement('b', {
-      children: [createElement("span", { textContent: entity.getName() })]
-    }),
+    children: [
+      //createElement('b', {
+      //children: [createElement("span", { textContent: entity.getName() })]
+    //}),
     //createElement('br'),
     createElement("a", {
       id: `${entity.kind}_href_${entity.id}`,
       href: "javascript:void(0)",
       classes :["kanban-identity-link"],
-      innerHTML: `(${entity.getKind()} #${entity.id})`,
+      title : `(${entity.getKind()} #${entity.id})`,
+      innerHTML: `${entity.getName()}`,
       onclick: [editFn, { once: true }]
     }),
       ocButton
@@ -119,9 +121,10 @@ async function buildKanbearProjectsSelectBox() {
   let projects = []
   //console.log("buildKanbearProjectsSelectBox() <workspaceId>", workspaceId)
   if (workspaceId) {
-    const isOpen = document.getElementById("projectsOpenedCheckbox").checked;
-    const isClosed = document.getElementById("projectsClosedCheckbox").checked;
-    const openClosed = getOpenCloseParmBoolean('project', isOpen, isClosed)
+    //const isOpen = document.getElementById("projectsOpenedCheckbox").checked;
+    //const isClosed = document.getElementById("projectsClosedCheckbox").checked;
+    //const openClosed = getOpenCloseParmBoolean('project', isOpen, isClosed)
+    openClosed = getOpenCloseParmBoolean('project', document.getElementById("projectsOCSelect").value)
     const parms = { workspace_id: workspaceId }
     if (!(openClosed === undefined)) {
       parms["is_open"] = openClosed
@@ -165,9 +168,10 @@ async function buildKanbearProjectsSelectBox() {
 
 //---------------------------------------------------------------------------------
 async function buildWorkspacesSelectBox() {
-  const isOpen = document.getElementById("workspacesOpenedCheckbox").checked;
-  const isClosed = document.getElementById("workspacesClosedCheckbox").checked;
-  const openClosed = getOpenCloseParmBoolean('workspace', isOpen, isClosed)
+  //const isOpen = document.getElementById("workspacesOpenedCheckbox").checked;
+  //const isClosed = document.getElementById("workspacesClosedCheckbox").checked;
+  //const openClosed = getOpenCloseParmBoolean('workspace', isOpen, isClosed)
+  const openClosed = getOpenCloseParmBoolean('workspace', document.getElementById("workspacesOCSelect").value )
   const parms = {}
   if (!(openClosed === undefined)) {
     parms["is_open"] = openClosed
