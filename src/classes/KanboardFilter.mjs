@@ -91,10 +91,13 @@ class KanboardFilter {
     if (this.aRx.source === "(?:)" || this.aRx.source === ".*") {
       return (true)
     }
-    if (aName == null || aName.length == 0) {
-      return (false)
-    }
-    return ((aName ? this.aRx.test(aName) : true))
+    //if (aName === null || aName === undefined || aName.trim() === "") {
+    if (!this.aRx || this.aRx.source === "(?:)" || this.aRx.source === ".*") { 
+      return (true)
+    }// 2. Normalise null/undefined en chaîne vide "" pour que .test() fonctionne
+    const name = aName ?? "";
+    // return ((aName ? this.aRx.test(aName) : true))
+    return (this.aRx.test(name))
   }
 
   //-------------------------------------------------------------------

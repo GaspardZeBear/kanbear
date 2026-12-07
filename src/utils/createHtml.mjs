@@ -11,59 +11,6 @@ import { buildWorkspaceLink, buildProjectLink } from './linkBuilder.mjs';
 import { sendMessage } from "./sendMessage.mjs";
 import { createElement } from "./createElement.mjs"
 
-
-//-----------------------------------------------------------------------------------------------
-function xcreateElement(tag, options = {}) {
-  // On extrait les clés connues, le reste (rest) contiendra nos onEvent, classes, attributes...
-  const { classes = [], textContent = '', innerHTML = '', children = [], ...rest } = options;
-  const element = document.createElement(tag);
-
-  if (Array.isArray(classes) && classes.length > 0) {
-    element.classList.add(...classes.filter(Boolean));
-  } else if (typeof classes === 'string' && classes.trim() !== '') {
-    element.className = classes;
-  }
-
-  // 2. Séparation et traitement des Attributs et des Événements "onEvent"
-  for (const [key, value] of Object.entries(rest)) {
-    if (value === undefined || value === null) continue;
-    // Si la clé commence par "on" (ex: onclick, oninput, onmouseover)
-    if (key.startsWith('on') && key.length > 2) {
-      const eventType = key.slice(2).toLowerCase(); // Extraire "click" de "onclick"
-      //console.log("createElement() key", key, "value", value)
-      if (typeof value === 'function') {
-        // Syntaxe ultra-simple : onclick: (e) => {}
-        //console.log("createElement() add listener", element)
-        element.addEventListener(eventType, value);
-      } else if (Array.isArray(value) && typeof value[0] === 'function') {
-        // Syntaxe avec options : onclick: [(e) => {}, { once: true }]
-        const [handler, eventOptions] = value;
-        element.addEventListener(eventType, handler, eventOptions);
-      }
-    } else {
-      // Sinon, c'est un attribut classique (id, type, src, etc.)
-      element.setAttribute(key, value);
-    }
-  }
-
-  if (textContent) {
-    element.textContent = textContent;
-  }
-  if (innerHTML) {
-    element.textContent = innerHTML;
-  }
-  if (Array.isArray(children)) {
-    children.forEach(child => {
-      if (child instanceof Node) {
-        element.appendChild(child);
-      }
-    });
-  }
-
-  return element;
-}
-
-
 //----------------------------------------------------------------------------------
 function getIdentityDiv(entity, dialog) {
   let editFn = function (ev) {
@@ -124,7 +71,7 @@ async function buildKanbearProjectsSelectBox() {
     //const isOpen = document.getElementById("projectsOpenedCheckbox").checked;
     //const isClosed = document.getElementById("projectsClosedCheckbox").checked;
     //const openClosed = getOpenCloseParmBoolean('project', isOpen, isClosed)
-    openClosed = getOpenCloseParmBoolean('project', document.getElementById("projectsOCSelect").value)
+    const openClosed = getOpenCloseParmBoolean('project', document.getElementById("projectsOCSelect").value)
     const parms = { workspace_id: workspaceId }
     if (!(openClosed === undefined)) {
       parms["is_open"] = openClosed
@@ -232,4 +179,4 @@ async function buildWorkspacesSelectBox() {
   await buildKanbearProjectsSelectBox()
 }
 
-export { xcreateElement, getIdentityDiv, getDeleteEntityDiv, buildKanbearProjectsSelectBox, buildWorkspacesSelectBox }
+export { getIdentityDiv, getDeleteEntityDiv, buildKanbearProjectsSelectBox, buildWorkspacesSelectBox }
