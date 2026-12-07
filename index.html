@@ -186,8 +186,20 @@
                 <input type="text" id="columnFilter" placeholder=".*">
             </div>
             <div class="filter-group">
-                <label for="assigneeFilter">Assignee (WIP dont use !)</label>
-                <input type="text" id="assigneeFilter" placeholder=".*">
+                <label for="assigneeFilter">Assignee</label>
+                <input list="assigneeList" type="text" id="assigneeFilter">
+                <datalist id="assigneeList">
+                    <option value=".*">
+                    <option value="^.+$">
+                    <option value="^$">
+                    <option value="Toto">
+                </datalist>
+                <small style="display: block; color: #030303; font-size: 0.8em; margin-top: 4px;">
+                    <code>.*</code>=All, 
+                    <code>^.+$</code>=Not Empty,
+                    <code>^$</code>=Empty,
+                    <code>toto</code>=toto
+                </small>
             </div>
         </div>
     </div>
@@ -198,7 +210,7 @@
             <!-- <button id="migrate">Migrate From Kanboard</button> -->
             <div style="display:flex;flex-direction: row;">
                 <button id="btn-zoom-out">Zoom -</button>
-                <button id="btn-zoom-0">0</button>
+                <button id="btn-zoom-0">100%</button>
                 <button id="btn-zoom-in">Zoom +</button>
             </div>
             <button id="loadProject">Load project</button>
