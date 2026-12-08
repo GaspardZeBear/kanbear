@@ -11,7 +11,12 @@ import { createElement } from "../utils/createElement.mjs"
 import { KanbanPanel } from "./KanbanPanel.mjs";
 import { TasksCommentsModal } from "./TasksCommentsModal.mjs";
 import { buildTasksCommentsLink } from "../utils/linkBuilder.mjs";
+import { buildOpenCloseButton } from "../utils/buttonBuilder.mjs";
 import { TaskDialog } from "./TaskDialog.mjs";
+import { mustDisable } from "../utils/rights.mjs";
+import { WRITE } from "./RightsDefs.mjs";
+import { sendMessage} from "../utils/sendMessage.mjs";
+import { sendEvent } from "../utils/sendEvent.mjs";
 
 //import { buildWorkspaceLink } from "../utils/linkBuilder.mjs";
 
@@ -225,13 +230,25 @@ class KanbearListPanel {
         dialog.modify({ taskId : task.id })
       }
     });
+    const ocButton = buildOpenCloseButton(taskEntity, mustDisable(WRITE), (doIt) => {
+    if (doIt) {
+      taskEntity.patch({ is_open: taskEntity.getOpen() })
+        .then(() => { })
+        .catch(() => { })
+        .finally(() => { sendMessage(`task ${task.name} Modified`) })
+    } //else {
+    // Event will be sent twice, to be fixed  !!!!
+    // Must be sent even if cancel to reset once on the listener
+    sendEvent(`taskModified`, { entity: taskEntity })
+  })
     row.appendChild(this.tdElement({
       style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
       children: [
-        createElement('span', {
+        //createElement('span', {
           //textContent: `${getPastille(task.is_open)} ${task.name}`
-          textContent: `${getPastille(task.is_open)}`
-        }),
+        //  textContent: `${getPastille(task.is_open)}`
+        //}),
+        ocButton,
       taskDialog]
     }))
 

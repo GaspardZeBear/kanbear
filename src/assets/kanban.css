@@ -109,13 +109,16 @@ h1 {
 
 .kanban-identity {
     xbackground-color: rgb(255, 183, 0);
+    display : flex;
+    flex-direction: row;
     background: transparent;
     width: fit-content;
     height: fit-content;
 }
 .kanban-identity-link {
     display:block;
-    Xwidth:30%;
+    font-size: larger;
+    xwidth:50%;
     color: black;
     font-weight: bold;
 }
@@ -164,7 +167,7 @@ h1 {
 }
 
 .kanban-addComment-btn {
-  font-size: 20px;          /* Ajuste la taille de l'émoji 📌 (essayez 12px à 16px) */
+  font-size: 1rem;          /* Ajuste la taille de l'émoji 📌 (essayez 12px à 16px) */
   line-height: 1;           /* Évite que la hauteur de ligne n'agrandisse le bouton verticalement */
   padding: 2px 4px;         /* Réduit l'espace interne par défaut du navigateur */
   margin-right: 6px;        /* Crée un espace propre avant le texte "noNote" */

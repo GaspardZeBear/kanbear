@@ -249,26 +249,26 @@ th {
 }
 
 .is_open0 {
-    background-color: #fa8231;
-    color: white;
+    background-color: white;
+    color: black;
     border: none;
-    padding: 5px;
-    margin: 5px 5px;
-    border-radius: 4px;
+    padding: 0px;
+    xmargin: 5px 5px;
+    xborder-radius: 4px;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: 0.75rem;
 
 }
 
 .is_open1 {
-    background-color: #21ed1a;
-    color: white;
+    background-color: white;
+    color: black;
     border: none;
-    padding: 5px;
-    margin: 5px 5px;
-    border-radius: 4px;
+    padding: 0px;
+    xmargin: 5px 5px;
+    xborder-radius: 4px;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: 0.75rem;
 }
 
 .is_openundefined {
@@ -400,3 +400,45 @@ th {
         padding-top: 4px;
         border-top: 1px solid #ddd;
       }
+
+      .tooltip {
+  position: relative;
+  cursor: pointer;
+}
+
+/* L'infobulle, cachée par défaut */
+.tooltip::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 125%;           /* au-dessus de l'élément */
+  left: 50%;
+  transform: translateX(-50%);
+  background: yellow;
+  color: blue;
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+/* Petite flèche */
+.tooltip::before {
+  content: "";
+  position: absolute;
+  bottom: 115%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #222;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+/* Affichage au survol */
+.tooltip:hover::after,
+.tooltip:hover::before {
+  opacity: 1;
+}

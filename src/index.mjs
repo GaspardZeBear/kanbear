@@ -146,7 +146,7 @@ Kontext.eventsHub.on("index.mjs", ["userCreated", "userDeleted", "userModified"]
     async (e) => { new KanbearUserPanel().render() })
 Kontext.eventsHub.on("index.mjs", ["groupCreated", "groupModified", "groupDeleted"],
     async (e) => { new KanbearGroupPanel().render() })
-Kontext.eventsHub.on("index.mjs", ["filterReset"],
+Kontext.eventsHub.on("index.mjs", ["filterReset","taskModified"],
     async (e) =>  {
             await Kontext.loadKanbearJsonBulkData()
             await Kontext.renderPanel()
@@ -154,7 +154,7 @@ Kontext.eventsHub.on("index.mjs", ["filterReset"],
 
 
 Kontext.eventsHub.on("index.mjs", [
-    "taskCreated", "taskModified", "taskDeleted",
+    "taskCreated",  "taskDeleted",
     "dialogCanceled",
     "swimlaneCreated", "swimlaneModified", "swimlaneDeleted", "swimlaneDragged",
     "columnCreated", "columnModified", "columnDeleted", "columnDragged",
