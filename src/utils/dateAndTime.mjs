@@ -1,5 +1,6 @@
 //-------------------------------------------------------------------------
 function getDurationFromNow(date, string) {
+  console.log("getDurationFromNow() date",date,"string",string)
   let d = (Date.now() / 1000) - date
   if ( date == 0) {
     return
@@ -10,31 +11,53 @@ function getDurationFromNow(date, string) {
     return (formatDuration(d))
   }
 }
-
-//-----------------------------------------------------------------------
-
-function XformatDuration(seconds) {
-  // Vérifier que l'entrée est un nombre valide
-  if (typeof seconds !== 'number' || isNaN(seconds) || seconds < 0) {
-    return "00:00:00";
+//---------------------------------------------------------------------------------------------
+function diffWithNow(dateStr) {
+  // 1. Vérifie que c'est bien une chaîne non vide
+  if (typeof dateStr !== "string" || !dateStr.trim()) {
+    return null;
   }
 
-  // Calculer les heures, minutes et secondes
-  const hours = Math.floor(seconds / 3600);
-  const remainingSeconds = seconds % 3600;
-  const minutes = Math.floor(remainingSeconds / 60);
-  const secs = Math.floor(remainingSeconds % 60);
+  // 2. Valide strictement le format "yyyy:MM:dd hh:mm" et extrait les chiffres
+  const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})$/);
+  if (!match) {
+    return null;
+  }
 
-  // Formater chaque composant avec un zéro initial si nécessaire
-  const formattedHours = hours.toString().padStart(3, '~');
-  const formattedMinutes = minutes.toString().padStart(2, '0');
-  const formattedSeconds = secs.toString().padStart(2, '0');
+  const [, year, month, day, hours, minutes, seconds] = match.map(Number);
 
-  // Retourner la chaîne formatée
-  //return `${formattedHours}<b>h</b>${formattedMinutes}m${formattedSeconds}s`;
-  return `${formattedHours} ${formattedMinutes}`;
+  // 3. Crée la date et vérifie qu'elle existe réellement (ex: rejette mois 13 ou jour 32)
+  const targetDate = new Date(year, month - 1, day, hours, minutes, 0);
+  if (
+    isNaN(targetDate.getTime()) ||
+    targetDate.getFullYear() !== year ||
+    targetDate.getMonth() !== month - 1 ||
+    targetDate.getDate() !== day ||
+    targetDate.getHours() !== hours ||
+    targetDate.getMinutes() !== minutes
+  ) {
+    return null;
+  }
+
+  // 4. Calcul de la différence avec maintenant
+  const diffMs = Date.now() - targetDate.getTime();
+  const absMs = Math.abs(diffMs);
+
+  const days = Math.floor(absMs / (1000 * 60 * 60 * 24));
+  const hrs = Math.floor((absMs / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((absMs / (1000 * 60)) % 60);
+
+  return {
+    diffMs,
+    isPast: diffMs > 0,
+    days,
+    hours: hrs,
+    minutes: mins,
+    formatted: `${days}j ${hrs}h ${mins}m`
+  };
 }
 
+//-----------------------------------------------------------------------
 function formatDuration(seconds) {
   const SECONDS_IN_YEAR = 31536000;  // 365 jours
   const SECONDS_IN_MONTH = 2592000;  // 30 jours
@@ -72,6 +95,7 @@ function formatDuration(seconds) {
 //----------------------------------------------------------------------------
 function dateToString(sinceEpochMs) {
   // Vérifier que l'entrée est un nombre valide
+  console.log("dateToString() sinceEpochMs",sinceEpochMs)
   if (typeof sinceEpochMs !== 'number' || isNaN(sinceEpochMs) || sinceEpochMs < 0) {
     return "?";
   }
@@ -87,16 +111,14 @@ function dateToString(sinceEpochMs) {
     if (yyyymmdd.length == 0) {
       return('')
     }
-    let hhmm1=hhmm||'00:00'
-    //let d=Date.parse(`${yyyymmdd}T${hhmm1}:00`)
-    let d=`${yyyymmdd} ${hhmm1}:00`
+    const hhmm1 = (hhmm || "00:00:00").padEnd(8, ":00")
+    let d=`${yyyymmdd} ${hhmm1}`
     console.log("toDateTime() <yyymmdd>",yyyymmdd,"<hhmm>",hhmm,"<hhmm1>",hhmm1,"<d>",d)
     return(d)
   }
 
   //-----------------------------------------------------------------------------
   function fromDateTime(yyyymmddhhmm) {
-
     if (!yyyymmddhhmm || yyyymmddhhmm.length == 0) {
       return('','')
     }
@@ -106,4 +128,4 @@ function dateToString(sinceEpochMs) {
   }
 
 
-export { formatDuration, dateToString, getDurationFromNow, toDateTime, fromDateTime }
+export { diffWithNow,formatDuration, dateToString, getDurationFromNow, toDateTime, fromDateTime }

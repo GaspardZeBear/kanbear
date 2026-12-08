@@ -263,6 +263,7 @@ class KanbanPanel {
 
     const itemsDiv = createElement('div', {
       classes: ["kanban-items"],
+      //style: style,
       "data-column-id": col.id,
       "data-swimlane-id": swimlane.id
     })

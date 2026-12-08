@@ -1,5 +1,5 @@
 import { KanboardFilter } from "./KanboardFilter.mjs"
-import { formatDuration, dateToString, getDurationFromNow } from "../utils/dateAndTime.mjs";
+import { formatDuration, dateToString, getDurationFromNow, diffWithNow } from "../utils/dateAndTime.mjs";
 import { Kontext } from "./Kontext.mjs";
 import { Ref } from "./Ref.mjs"
 import { getFiltersMap } from "../utils/filters.mjs";
@@ -11,6 +11,7 @@ import { createElement } from "../utils/createElement.mjs"
 import { KanbanPanel } from "./KanbanPanel.mjs";
 import { TasksCommentsModal } from "./TasksCommentsModal.mjs";
 import { buildTasksCommentsLink } from "../utils/linkBuilder.mjs";
+import { TaskDialog } from "./TaskDialog.mjs";
 
 //import { buildWorkspaceLink } from "../utils/linkBuilder.mjs";
 
@@ -38,9 +39,9 @@ class KanbearListPanel {
     //const openClosed = getOpenCloseParmBoolean('project', isOpen, isClosed)
 
     //if (!(openClosed === undefined)) {
-    const filter=new KanboardFilter(getFiltersMap())
-    const openClosed=filter.openCloseFilter('project')
-    console.log("KanbearListPanel.builder() openClosed project",openClosed)
+    const filter = new KanboardFilter(getFiltersMap())
+    const openClosed = filter.openCloseFilter('project')
+    console.log("KanbearListPanel.builder() openClosed project", openClosed)
     if (!(openClosed === undefined)) {
       parms["is_open"] = openClosed
     }
@@ -116,20 +117,20 @@ class KanbearListPanel {
     let t = new SmartTable(this.table)
     const result = document.getElementById(this.htmlElement);
     //document.getElementById(this.htmlElement).innerHTML = `<h2>${this.project.name} filtered by ...</h2>`
-   
+
     /*
     let resultTitle = document.createElement('h2')
     resultTitle.innerHTML = `Workspace ${Kontext.getWorkspaceId()??""} ${Kontext.getWorkspaceName()??"*"}`
     resultTitle.appendChild(this.kanboardFilter.toHtml())
 */
-    let resultTitle = createElement('span',{
-      innerHTML : `Workspace ${Kontext.getWorkspaceId()??""} ${Kontext.getWorkspaceName()??"*"} Filtered by `,
-      children : [
+    let resultTitle = createElement('span', {
+      innerHTML: `Workspace ${Kontext.getWorkspaceId() ?? ""} ${Kontext.getWorkspaceName() ?? "*"} Filtered by `,
+      children: [
         this.kanboardFilter.toHtml()
       ]
     })
 
-   
+
     const elementHeader = `${this.htmlElement}Header`
     document.getElementById(this.htmlElement).replaceChildren()
     document.getElementById(elementHeader).replaceChildren(resultTitle)
@@ -176,6 +177,19 @@ class KanbearListPanel {
     const checkBoxId = Ref.getRef('checkbox', project.id, swimlane.id, task.id)
     const commentLinkId = Ref.getRef('commentLink', project.id, swimlane.id, task.id)
 
+    //------- SELECT BOX
+    row.appendChild(this.tdElement({
+      children: [createElement("input", {
+        type: "checkbox",
+        id: checkBoxId,
+        classes: ['taskCheckbox']
+      })]
+    }))
+
+    //------- WORKSPACE
+    row.appendChild(this.td(`${getPastille(project.workspace.is_open)} ${project.workspace.name}`))
+    
+    //------- PROJECT 
     const kanban = createElement('a', {
       href: "#",
       textContent: project.name,
@@ -185,18 +199,6 @@ class KanbearListPanel {
         k.render()
       }
     });
-
-    row.appendChild(this.tdElement({
-      children: [createElement("input", {
-        type: "checkbox",
-        id: checkBoxId,
-        classes: ['taskCheckbox']
-      })]
-    }))
-
-    console.log("xxx", project)
-    row.appendChild(this.td(`${getPastille(project.workspace.is_open)} ${project.workspace.name}`))
-    //row.appendChild(this.td(`${getPastille(project.is_open)} ${project.name}`))
     row.appendChild(this.tdElement({
       children: [
         createElement('span', {
@@ -204,54 +206,84 @@ class KanbearListPanel {
         }),
         kanban]
     }))
-    row.appendChild(this.td(`${getPastille(swimlane.is_open)} SWIM ${swimlane.name}`))
+
+    //------- SWIMLANE 
+    row.appendChild(this.td(`${getPastille(swimlane.is_open)} ${swimlane.name}`))
+
+    //------- COLUMN 
     row.appendChild(this.tdElement({
       style: `background-color:${project.columns[task.column_id].color}`,
-      textContent: `COL ${project.columns[task.column_id].name}`
+      textContent: `${project.columns[task.column_id].name}`
     }))
 
+    //------- TASK 
+    const taskDialog = createElement('a', {
+      href: "#",
+      textContent: task.name,
+      'onclick': async () => {
+        let dialog=new TaskDialog()
+        dialog.modify({ taskId : task.id })
+      }
+    });
     row.appendChild(this.tdElement({
       style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
       children: [
         createElement('span', {
-          textContent: `${getPastille(task.is_open)} TASK ${task.name}`
-        })]
+          //textContent: `${getPastille(task.is_open)} ${task.name}`
+          textContent: `${getPastille(task.is_open)}`
+        }),
+      taskDialog]
     }))
-    row.appendChild(this.td(`${task.note}`))
-    /*
+
+    //------- NOTE
+    row.appendChild(this.td(`${task?.note ?? ""}`))
+          
     row.appendChild(this.tdElement({
-      children: [createElement("a", {
-        href: "#",
-        id: commentLinkId,
-        innerHTML: "Comments",
-        classes: ["taskCommentLink"]
-      })]
-    }))
-      */
-     /*
-     row.appendChild(this.tdElement({
-      classes : ["add-item-btn"],
-      children: [buildTasksCommentsLink(task.id,"\u{1F4DD}")]
-    }))
-      */
-     row.appendChild(this.tdElement({
       children: [createElement("button", {
         id: commentLinkId,
-        classes : ["add-item-btn"],
+        classes: ["add-item-btn"],
         innerHTML: "Comments",
-        onclick : () => {
+        onclick: () => {
           new TasksCommentsModal(task.id)
         }
       })]
     }))
     row.appendChild(this.td(`${dateToString(task.date_moved)}`))
-    row.appendChild(this.tdElement(createElement('span',{
-      innerHTML : `${getDurationFromNow(task.date_moved, true)}`
-      })
+    row.appendChild(this.tdElement(createElement('span', {
+      innerHTML: `${getDurationFromNow(task.date_moved, true)}`
+    })
     ))
-    
+
     //row.appendChild(this.td(`${getDurationFromNow(task.date_moved, true)}`))
-    row.appendChild(this.td(`${dateToString(task.date_due)}`))
+    //row.appendChild(this.td(`${dateToString(task.date_due)}`))
+    let diff = diffWithNow(task.date_due)
+    if (diff) {
+      let klass=""
+      if ( diff.diffMs > 0 ) {
+        klass="taskLate"
+      } else if ( -diff.diffMs/1000 < 86400) {
+        klass="taskLateWarn"
+      }
+      const formatted = diff.formatted
+      row.appendChild(this.tdElement({
+        classes : [klass],
+        children: [
+          createElement("span", {
+            //textContent: `${task.date_due.substring(0,13)}h ${diff.diffMs}`
+            textContent: `${task.date_due.substring(0,13)}h`
+          }),
+          createElement("br", {}),
+          createElement("span", {
+            textContent: formatted
+          })
+        ]
+      })
+      )
+      //`${task.date_due}${formatted}`))
+    } else {
+      row.appendChild(this.td(task.date_due))
+    }
+
     row.appendChild(this.td(`${getDurationFromNow(task.date_due, true) ?? ''}`))
     row.appendChild(this.td(`${project.assignees[task.assignee_id]?.name || ""}`))
     return (row)
@@ -283,12 +315,12 @@ class KanbearListPanel {
 
     console.log("KanbearListPanel.createTable() <projects>", this.projects)
     //Object.entries(this.projects).forEach(([projectId, project]) => {
-    
+
     //  const isOpenWorkspace = document.getElementById("workspacesOpenedCheckbox").checked;
     // const isClosedWorkspace = document.getElementById("workspacesClosedCheckbox").checked
     // const openClosedWorkspace = getOpenCloseParmBoolean('workspace', isOpenWorkspace, isClosedWorkspace)
-    const openClosedWorkspace=this.kanboardFilter.openCloseFilter('workspace')
-    
+    const openClosedWorkspace = this.kanboardFilter.openCloseFilter('workspace')
+
 
     for (let p of this.projects) {
       let projectM

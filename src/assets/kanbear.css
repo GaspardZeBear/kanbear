@@ -235,6 +235,13 @@ th {
     box-sizing: border-box;
 }
 
+.taskLateWarn {
+    color: orange
+}
+.taskLate {
+    background-color: red;
+}
+
 .workspace {
     font-size: 19px;
     font-weight: bold;
