@@ -77,6 +77,7 @@ class KanbearSqlReporter {
         t.assignee_id tAssigneeId,
         t.color tColor,
         t.is_open tIsOpen,
+        t.date_modified tModified,
 	      t.date_moved tMoved,
 	      t.date_due tDue,
 	      datetime(t.date_moved,'unixepoch') tMovedDatetime
@@ -232,6 +233,7 @@ class KanbearSqlReporter {
         project_id: row.pId,
         swimlane_id: row.sId,
         column_id: row.cId,
+        date_modified: row.tModified,
         date_moved: row.tMoved,
         date_due: row.tDue,
         note: row.tNote,

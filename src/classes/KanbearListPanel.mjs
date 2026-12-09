@@ -15,7 +15,7 @@ import { buildOpenCloseButton } from "../utils/buttonBuilder.mjs";
 import { TaskDialog } from "./TaskDialog.mjs";
 import { mustDisable } from "../utils/rights.mjs";
 import { WRITE } from "./RightsDefs.mjs";
-import { sendMessage} from "../utils/sendMessage.mjs";
+import { sendMessage } from "../utils/sendMessage.mjs";
 import { sendEvent } from "../utils/sendEvent.mjs";
 
 //import { buildWorkspaceLink } from "../utils/linkBuilder.mjs";
@@ -193,7 +193,7 @@ class KanbearListPanel {
 
     //------- WORKSPACE
     row.appendChild(this.td(`${getPastille(project.workspace.is_open)} ${project.workspace.name}`))
-    
+
     //------- PROJECT 
     const kanban = createElement('a', {
       href: "#",
@@ -226,35 +226,36 @@ class KanbearListPanel {
       href: "#",
       textContent: task.name,
       'onclick': async () => {
-        let dialog=new TaskDialog()
-        dialog.modify({ taskId : task.id })
+        let dialog = new TaskDialog()
+        dialog.modify({ taskId: task.id })
       }
     });
     const ocButton = buildOpenCloseButton(taskEntity, mustDisable(WRITE), (doIt) => {
-    if (doIt) {
-      taskEntity.patch({ is_open: taskEntity.getOpen() })
-        .then(() => { })
-        .catch(() => { })
-        .finally(() => { sendMessage(`task ${task.name} Modified`) })
-    } //else {
-    // Event will be sent twice, to be fixed  !!!!
-    // Must be sent even if cancel to reset once on the listener
-    sendEvent(`taskModified`, { entity: taskEntity })
-  })
+      if (doIt) {
+        taskEntity.patch({ is_open: taskEntity.getOpen() })
+          .then(() => { })
+          .catch(() => { })
+          .finally(() => { sendMessage(`task ${task.name} Modified`) })
+      } //else {
+      // Event will be sent twice, to be fixed  !!!!
+      // Must be sent even if cancel to reset once on the listener
+      sendEvent(`taskModified`, { entity: taskEntity })
+    })
     row.appendChild(this.tdElement({
       style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
       children: [
         //createElement('span', {
-          //textContent: `${getPastille(task.is_open)} ${task.name}`
+        //textContent: `${getPastille(task.is_open)} ${task.name}`
         //  textContent: `${getPastille(task.is_open)}`
         //}),
         ocButton,
-      taskDialog]
+        taskDialog]
     }))
 
     //------- NOTE
     row.appendChild(this.td(`${task?.note ?? ""}`))
-          
+
+    //------- COMMENTS
     row.appendChild(this.tdElement({
       children: [createElement("button", {
         id: commentLinkId,
@@ -265,29 +266,37 @@ class KanbearListPanel {
         }
       })]
     }))
-    row.appendChild(this.td(`${dateToString(task.date_moved)}`))
-    row.appendChild(this.tdElement(createElement('span', {
-      innerHTML: `${getDurationFromNow(task.date_moved, true)}`
+
+    //------- CHANGED
+    //row.appendChild(this.td(`${dateToString(task.date_moved)}`))
+
+    //------- MODIFIED
+    let diffModified = diffWithNow(task.date_modified)
+    row.appendChild(this.tdElement({
+      classes: ["tooltip"],
+      "data-tip": task.date_modified,
+      innerHTML: diffModified?.formatted
     })
-    ))
+    )
 
     //row.appendChild(this.td(`${getDurationFromNow(task.date_moved, true)}`))
     //row.appendChild(this.td(`${dateToString(task.date_due)}`))
-    let diff = diffWithNow(task.date_due)
-    if (diff) {
-      let klass=""
-      if ( diff.diffMs > 0 ) {
-        klass="taskLate"
-      } else if ( -diff.diffMs/1000 < 86400) {
-        klass="taskLateWarn"
+    //------- DUE
+    let diffDue = diffWithNow(task.date_due)
+    if (diffDue) {
+      let klass = ""
+      if (diffDue.diffMs > 0) {
+        klass = "taskLate"
+      } else if (-diffDue.diffMs / 1000 < 86400) {
+        klass = "taskLateWarn"
       }
-      const formatted = diff.formatted
+      const formatted = diffDue.formatted
       row.appendChild(this.tdElement({
-        classes : [klass],
+        classes: [klass],
         children: [
           createElement("span", {
             //textContent: `${task.date_due.substring(0,13)}h ${diff.diffMs}`
-            textContent: `${task.date_due.substring(0,13)}h`
+            textContent: `${task.date_due.substring(0, 13)}h`
           }),
           createElement("br", {}),
           createElement("span", {
@@ -300,8 +309,9 @@ class KanbearListPanel {
     } else {
       row.appendChild(this.td(task.date_due))
     }
+    //row.appendChild(this.td(`${getDurationFromNow(task.date_due, true) ?? ''}`))
 
-    row.appendChild(this.td(`${getDurationFromNow(task.date_due, true) ?? ''}`))
+    //------- ASSIGNEE
     row.appendChild(this.td(`${project.assignees[task.assignee_id]?.name || ""}`))
     return (row)
   }
@@ -320,10 +330,8 @@ class KanbearListPanel {
         <th>Task</th>
         <th>Note</th>
         <th>Comments</th>
-        <th>Since</th>
-        <th>Duration</th>
+        <th>Modified</th>
         <th>Due</th>
-        <th>Duration</th>
         <th>Assignee</th>
       `
     thead.appendChild(hrow)

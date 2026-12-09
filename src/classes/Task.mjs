@@ -2,12 +2,14 @@ import { KanbearEntity } from "./KanbearEntity.mjs"
 import { TaskDialog } from "./TaskDialog.mjs"
 import { Kontext } from "./Kontext.mjs"
 import { Ref } from "./Ref.mjs"
-import { buildAddDummyButton, 
-    buildAddNoteButton, 
+import {
+    buildAddDummyButton,
+    buildAddNoteButton,
     buildAddOpenCloseButton,
-    buildTasksCommentsButton, 
-    buildDeleteEntityButton, 
-    buildOpenCloseButton } from "../utils/buttonBuilder.mjs"
+    buildTasksCommentsButton,
+    buildDeleteEntityButton,
+    buildOpenCloseButton
+} from "../utils/buttonBuilder.mjs"
 import { buildTasksCommentsLink } from "../utils/linkBuilder.mjs"
 import { getOpenCloseSymbol, getOpenCloseClass } from "../utils/openClose.mjs"
 import { mustDisable, REFERENCE, READ, WRITE, DELETE, ISADMIN } from "../utils/rights.mjs"
@@ -38,6 +40,19 @@ class Task extends KanbearEntity {
     //-------------------------------------------------------------------------
     setColumn(columnId) {
         this.task.column_id = columnId
+    }
+
+    //-------------------------------------------------------------------------------------
+    // before saved in db, maybe need something to do 
+    async prePatch() {
+        console.log("Task prePatch()", this.data)
+        const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 19)
+            .replace('T', ' ');
+        this.data.date_modified ? 1 : this.data.date_modified = now
+        this.data.column_id ? this.data.date_modified = now : 1
+
     }
 
     //-------------------------------------------------------------------------
@@ -110,7 +125,7 @@ class Task extends KanbearEntity {
                 createElement("div", { children: [getIdentityDiv(this, new TaskDialog())] }),
                 createElement("div", { children: [buildTasksCommentsButton(this.task.id, 'Co')] }),
                 //getDeleteEntityDiv(this,buildDeleteEntityButton(this,mustDisable(DELETE),null))
-                buildDeleteEntityButton(this,mustDisable(DELETE),null)
+                buildDeleteEntityButton(this, mustDisable(DELETE), null)
                 //this.getDeleteDiv()
             ]
         }))
@@ -136,8 +151,8 @@ class Task extends KanbearEntity {
     createKanbanTaskElement() {
         //const dragId = `drag-${task.id}`
         const dragId = Ref.getRefFromTask('drag', this.task)
-    
-        
+
+
         // !!!!!!!!!!!!!!!!!!! Append link to headerDiv does not work !!!! 
         // Must append it to taskElement
         const taskElement = createElement("div", {

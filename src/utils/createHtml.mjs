@@ -40,16 +40,17 @@ function getIdentityDiv(entity, dialog) {
       //createElement('b', {
       //children: [createElement("span", { textContent: entity.getName() })]
     //}),
-    //createElement('br'),
+    //createElement('br')
+    ocButton,
     createElement("a", {
       id: `${entity.kind}_href_${entity.id}`,
       href: "javascript:void(0)",
-      classes :["kanban-identity-link"],
-      title : `(${entity.getKind()} #${entity.id})`,
+      classes :["kanban-identity-link","tooltip"],
+      "data-tip" : `${entity.getKind()} #${entity.id}`,
+      //innerHTML: `${getPastille(entity.is_open)} ${entity.getName()}`,
       innerHTML: `${entity.getName()}`,
       onclick: [editFn, { once: true }]
-    }),
-      ocButton
+    })
     ]
   })
   )

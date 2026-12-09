@@ -120,7 +120,7 @@ class KanbearEntity {
     static async getAll(kind, params) {
         try {
             const resp = await new ApiCaller().get(`/api/${kind}`, params)
-            console.log("KanbearEntity.getAll()", "<kind>", kind, "<params>",params,"<data>", resp.data)
+            console.log("KanbearEntity.getAll()", "<kind>", kind, "<params>", params, "<data>", resp.data)
             return (resp.data)
         } catch (error) {
             console.log("KanbearEntity.getAll() <error>", error)
@@ -142,15 +142,23 @@ class KanbearEntity {
     async patch(kind, params) {
         const data = {}
         console.log("KanbearEntity.patch()", "<kind>", this.kind, "<id>", this.id, "<this.data>", this.data)
+        await this.prePatch()
         Object.entries(this.data).forEach(([key, val]) => {
             val ? data[key] = val : 1
         })
         console.log("KanbearEntity.patch() effective <data>", data)
         // !!!! send this.data and noot data (not useful) ??????????
+
         const resp = await new ApiCaller().patch(`/api/${this.kind}s/${this.id}`, this.data)
         console.log("KanbearEntity.patch()", "<resp.data>", resp.data)
-        await this.postPatch(this.data)
+        await this.postPatch()
         return (resp.data)
+    }
+
+    //-------------------------------------------------------------------------------------
+    // once saved in db, maybe need something to do 
+    async prePatch(id) {
+        //console.log("KanbearEntity prePatch()")
     }
 
     //-------------------------------------------------------------------------------------
