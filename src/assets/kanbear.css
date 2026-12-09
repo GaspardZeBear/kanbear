@@ -285,7 +285,6 @@ th {
 .dhm {
   font-family: monospace; /* Garantit que 1 espace = la largeur exacte de 1 chiffre */
   font-size: 1.1rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .comment-btn {
