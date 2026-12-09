@@ -47,13 +47,18 @@ function diffWithNow(dateStr) {
   const hrs = Math.floor((absMs / (1000 * 60 * 60)) % 24);
   const mins = Math.floor((absMs / (1000 * 60)) % 60);
 
+
+const dStr = String(days).padStart(3, ' ').replaceAll(' ', '\u00A0');
+const hStr = String(hrs).padStart(2, ' ').replaceAll(' ', '\u00A0');
+const mStr = String(mins).padStart(2, ' '.replaceAll(' ', '\u00A0'));
+
   return {
     diffMs,
     isPast: diffMs > 0,
     days,
     hours: hrs,
     minutes: mins,
-    formatted: `${days}j ${hrs}h ${mins}m`
+    formatted: `${dStr}d\u00A0${hStr}h\u00A0${mStr}m`
   };
 }
 

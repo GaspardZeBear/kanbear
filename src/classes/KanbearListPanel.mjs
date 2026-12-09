@@ -259,8 +259,8 @@ class KanbearListPanel {
     row.appendChild(this.tdElement({
       children: [createElement("button", {
         id: commentLinkId,
-        classes: ["add-item-btn"],
-        innerHTML: "Comments",
+        classes: ["comment-btn"],
+        innerHTML: "+📝",
         onclick: () => {
           new TasksCommentsModal(task.id)
         }
@@ -273,7 +273,7 @@ class KanbearListPanel {
     //------- MODIFIED
     let diffModified = diffWithNow(task.date_modified)
     row.appendChild(this.tdElement({
-      classes: ["tooltip"],
+      classes: ["tooltip","dhm"],
       "data-tip": task.date_modified,
       innerHTML: diffModified?.formatted
     })
@@ -300,7 +300,7 @@ class KanbearListPanel {
           }),
           createElement("br", {}),
           createElement("span", {
-            textContent: formatted
+            textContent: `(${formatted})`
           })
         ]
       })
