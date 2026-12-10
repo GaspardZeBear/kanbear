@@ -62,45 +62,52 @@ class KanbearListPanel {
   }
 
   //-----------------------------------------------------------------------------------------
-  XgetObjectsFromRef(ref) {
-    let [name, projectId, swimlaneId, taskId] = ref.split(':')
-    console.log("KanbearListPanel getObjectsFromRef()", ref)
-    console.log(this.projects[projectId].swimlanes[swimlaneId].tasks, " --- ", taskId)
-    let columnId = this.projects[projectId].swimlanes[swimlaneId].tasks[taskId].column_id
-    let project = this.projects[projectId]
-    let task = this.projects[projectId].swimlanes[swimlaneId].tasks[taskId]
-    let column = this.projects[projectId].columns[columnId]
-    return ([name, project, column, task])
-  }
-
-  //-----------------------------------------------------------------------------------------
-  async dueShiftTask(ref,parms) {
+  async XdueShiftTask(ref, parms) {
     console.log("KanbearListPanel dueShiftTask()", ref)
     const taskId = Ref.getTaskIdFromRef(ref)
     let taskEntity = new Task()
     taskEntity.setId(taskId)
     await taskEntity.get()
-    const offsetModal=parms.dueShift.offsetModal
+    const offsetModal = parms.dueShift.offsetModal
     const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
     taskEntity.setData("date_due", newDate)
     await taskEntity.patch()
   }
 
   //-----------------------------------------------------------------------------------------
-  async deleteTask(ref,parms) {
+  async dueShiftTask(taskEntity, parms) {
+    console.log("KanbearListPanel dueShiftTask()")
+    const offsetModal = parms.dueShift.offsetModal
+    const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
+    taskEntity.setData("date_due", newDate)
+  }
+
+  //-----------------------------------------------------------------------------------------
+  async XeleteTask(ref, parms) {
     console.log("KanbearListPanel deleteTask()", ref)
     let [projectId, swimlaneId, taskId] = ref.split(':')
   }
 
   //-----------------------------------------------------------------------------------------
-  async openCloseTask(ref,parms) {
+  async deleteTask(taskEntity, parms) {
+    console.log("KanbearListPanel deleteTask()", taskEntity)
+  }
+
+  //-----------------------------------------------------------------------------------------
+  async XopenCloseTask(ref, parms) {
     console.log("KanbearListPanel closeTask()", ref)
     const taskId = Ref.getTaskIdFromRef(ref)
     let taskEntity = new Task()
     taskEntity.setId(taskId)
     await taskEntity.get()
-    taskEntity.setOpen(taskEntity.getOpen()?0:1)
+    taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
     await taskEntity.patch()
+  }
+  
+  //-----------------------------------------------------------------------------------------
+  async openCloseTask(taskEntity, parms) {
+    console.log("KanbearListPanel closeTask()", taskEntity)
+     taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
   }
 
   //----------------------------------------------------------------
@@ -114,12 +121,21 @@ class KanbearListPanel {
       //alert(checkedIds.join(','))
       //checkedIds.forEach((ref) => func(ref))
       let offsetModal
-      if ( name === 'dueShift') {
+      if (name === 'dueShift') {
         offsetModal = new DateOffsetDialog('#offsetDialog');
         if (!await offsetModal.prompt()) return;
       }
+      if (name === 'delete') {
+        if (!confirm("Really delete " + checkedIds)) return;
+        if (!confirm("Really sure to delete " + checkedIds)) return;
+      }
       for (let ref of checkedIds) {
-        await func(ref,{dueShift : {offsetModal : offsetModal}})
+        const taskId = Ref.getTaskIdFromRef(ref)
+        let taskEntity = new Task()
+        taskEntity.setId(taskId)
+        await taskEntity.get()
+        await func(taskEntity, { dueShift: { offsetModal: offsetModal } })
+        await taskEntity.patch()
       }
       sendEvent("taskModified", {})
     }
@@ -134,13 +150,6 @@ class KanbearListPanel {
     //console.log(this.table)
     let t = new SmartTable(this.table)
     const result = document.getElementById(this.htmlElement);
-    //document.getElementById(this.htmlElement).innerHTML = `<h2>${this.project.name} filtered by ...</h2>`
-
-    /*
-    let resultTitle = document.createElement('h2')
-    resultTitle.innerHTML = `Workspace ${Kontext.getWorkspaceId()??""} ${Kontext.getWorkspaceName()??"*"}`
-    resultTitle.appendChild(this.kanboardFilter.toHtml())
-*/
     let resultTitle = createElement('span', {
       innerHTML: `Workspace ${Kontext.getWorkspaceId() ?? ""} ${Kontext.getWorkspaceName() ?? "*"} Filtered by `,
       children: [
