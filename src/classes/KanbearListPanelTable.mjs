@@ -1,4 +1,4 @@
-import { formatDuration, diffWithNow } from "../utils/dateAndTime.mjs";
+import { diffWithNow } from "../utils/dateAndTime.mjs";
 import { Kontext } from "./Kontext.mjs";
 import { Ref } from "./Ref.mjs";
 import { Task } from "./Task.mjs";
@@ -55,24 +55,24 @@ export class KanbearListPanelTable {
   }
 
   //-----------------------------------------------------------------------------------
-  getRow(project, swimlane, task) {
-    const taskEntity = new Task(task);
-    const row = document.createElement('tr');
-
-    //------- SELECT BOX
+  getSelectBoxTd(project, swimlane, task) {
     const checkBoxId = Ref.getRef('checkbox', project.id, swimlane.id, task.id);
-    row.appendChild(this.tdElement({
+    return this.tdElement({
       children: [createElement("input", {
         type: "checkbox",
         id: checkBoxId,
         classes: ['taskCheckbox']
       })]
-    }));
+    });
+  }
 
-    //------- WORKSPACE
-    row.appendChild(this.td(`${getPastille(project.workspace.is_open)} ${project.workspace.name}`));
+  //-----------------------------------------------------------------------------------
+  getWorkspaceTd(project) {
+    return this.td(`${getPastille(project.workspace.is_open)} ${project.workspace.name}`);
+  }
 
-    //------- PROJECT
+  //-----------------------------------------------------------------------------------
+  getProjectTd(project) {
     const kanban = createElement('a', {
       href: "#",
       textContent: project.name,
@@ -82,25 +82,33 @@ export class KanbearListPanelTable {
         k.render();
       }
     });
-    row.appendChild(this.tdElement({
+
+    return this.tdElement({
       children: [
         createElement('span', {
           textContent: `${getPastille(project.is_open)}`
         }),
         kanban
       ]
-    }));
+    });
+  }
 
-    //------- SWIMLANE
-    row.appendChild(this.td(`${getPastille(swimlane.is_open)} ${swimlane.name}`));
+  //-----------------------------------------------------------------------------------
+  getSwimlaneTd(swimlane) {
+    return this.td(`${getPastille(swimlane.is_open)} ${swimlane.name}`);
+  }
 
-    //------- COLUMN
-    row.appendChild(this.tdElement({
+  //-----------------------------------------------------------------------------------
+  getColumnTd(project, task) {
+    return this.tdElement({
       style: `background-color:${project.columns[task.column_id].color}`,
       textContent: `${project.columns[task.column_id].name}`
-    }));
+    });
+  }
 
-    //------- TASK
+  //-----------------------------------------------------------------------------------
+  getTaskTd(project, task) {
+    const taskEntity = new Task(task);
     const taskDialog = createElement('a', {
       href: "#",
       textContent: task.name,
@@ -120,20 +128,24 @@ export class KanbearListPanelTable {
       sendEvent(`taskModified`, { entity: taskEntity });
     });
 
-    row.appendChild(this.tdElement({
+    return this.tdElement({
       style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
       children: [
         ocButton,
         taskDialog
       ]
-    }));
+    });
+  }
 
-    //------- NOTE
-    row.appendChild(this.td(`\u{1F4CC} ${task?.note ?? ""}`));
+  //-----------------------------------------------------------------------------------
+  getNoteTd(task) {
+    return this.td(`\u{1F4CC} ${task?.note ?? ""}`);
+  }
 
-    //------- COMMENTS
+  //-----------------------------------------------------------------------------------
+  getCommentsTd(project, swimlane, task) {
     const commentLinkId = Ref.getRef('commentLink', project.id, swimlane.id, task.id);
-    row.appendChild(this.tdElement({
+    return this.tdElement({
       children: [createElement("button", {
         id: commentLinkId,
         classes: ["comment-btn"],
@@ -142,55 +154,75 @@ export class KanbearListPanelTable {
           new TasksCommentsModal(task.id);
         }
       })]
-    }));
+    });
+  }
 
-    //------- MODIFIED
+  //-----------------------------------------------------------------------------------
+  getModifiedTd(task) {
     const diffModified = diffWithNow(task.date_modified);
-    row.appendChild(this.tdElement({
+    return this.tdElement({
       classes: ["tooltip", "dhm"],
       "data-tip": task.date_modified,
       innerHTML: diffModified?.formatted ?? ""
-    }));
+    });
+  }
 
-    //------- DUE
+  //-----------------------------------------------------------------------------------
+  getDueTd(task) {
     const diffDue = diffWithNow(task.date_due);
-    if (diffDue) {
-      let klass = "";
-      let sign = "+";
-      if (diffDue.diffMs > 0) {
-        klass = "taskLate";
-        sign = "-";
-      } else if (-diffDue.diffMs / 1000 < 86400) {
-        klass = "taskLateWarn";
-      }
-      const formatted = diffDue.formatted;
-      row.appendChild(this.tdElement({
-        classes: [klass],
-        children: [
-          createElement("span", {
-            textContent: `${task.date_due.substring(0, 13)}h`
-          }),
-          createElement("br", {}),
-          createElement("span", {
-            textContent: `${sign}(${formatted})`
-          })
-        ]
-      }));
-    } else {
-      row.appendChild(this.td(task.date_due ?? ""));
+    if (!diffDue) {
+      return this.td(task.date_due ?? "");
     }
 
-    //------- ASSIGNEE
+    let klass = "";
+    let sign = "+";
+    if (diffDue.diffMs > 0) {
+      klass = "taskLate";
+      sign = "-";
+    } else if (-diffDue.diffMs / 1000 < 86400) {
+      klass = "taskLateWarn";
+    }
+
+    return this.tdElement({
+      classes: [klass],
+      children: [
+        createElement("span", {
+          textContent: `${task.date_due.substring(0, 13)}h`
+        }),
+        createElement("br", {}),
+        createElement("span", {
+          textContent: `${sign}(${diffDue.formatted})`
+        })
+      ]
+    });
+  }
+
+  //-----------------------------------------------------------------------------------
+  getAssigneeTd(project, task) {
     const assigneeName = project?.assignees?.[task?.assignee_id]?.name ?? "";
-    row.appendChild(this.td(assigneeName));
+    return this.td(assigneeName);
+  }
+
+  //-----------------------------------------------------------------------------------
+  getRow(project, swimlane, task) {
+    const row = document.createElement('tr');
+
+    row.appendChild(this.getSelectBoxTd(project, swimlane, task));
+    row.appendChild(this.getWorkspaceTd(project));
+    row.appendChild(this.getProjectTd(project));
+    row.appendChild(this.getSwimlaneTd(swimlane));
+    row.appendChild(this.getColumnTd(project, task));
+    row.appendChild(this.getTaskTd(project, task));
+    row.appendChild(this.getNoteTd(task));
+    row.appendChild(this.getCommentsTd(project, swimlane, task));
+    row.appendChild(this.getModifiedTd(task));
+    row.appendChild(this.getDueTd(task));
+    row.appendChild(this.getAssigneeTd(project, task));
 
     return row;
   }
 
   //-----------------------------------------------------------------------------------
-  /**
-   * Construit et ajoute directement la ligne dans le tbody
-   */
   addRow(project, swimlane, task) {
     const row = this.getRow(project, swimlane, task);
     this.tbody.appendChild(row);
