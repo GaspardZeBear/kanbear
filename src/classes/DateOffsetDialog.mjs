@@ -1,4 +1,6 @@
-export class DateOffsetDialog {
+import { DateOffset } from './DateOffset.mjs'; // Adaptez le chemin si besoin
+
+class DateOffsetDialog {
   constructor(dialogSelector = '#offsetDialog') {
     this.dialog = document.querySelector(dialogSelector);
     this.form = this.dialog.querySelector('form');
@@ -6,8 +8,8 @@ export class DateOffsetDialog {
     this.errorMsg = this.dialog.querySelector('.error-msg, #offsetError');
     this.cancelBtn = this.dialog.querySelector('.btn-cancel, #cancelOffset');
 
-    this.offset = null;
-    this.lastInput = ''; // Mémorise la dernière saisie valide
+    this.dateOffset = null; // Contient l'instance de DateOffset validée
+    this.lastInput = '';
     this._resolve = null;
     this._bindEvents();
   }
@@ -29,37 +31,17 @@ export class DateOffsetDialog {
   }
 
   _handleSubmit() {
-    const raw = this.input.value.trim().toLowerCase();
-
-    if (raw === '') {
-      this.lastInput = '';
-      this.offset = { months: 0, days: 0, hours: 0, isNow: true };
+    try {
+      const offsetObj = new DateOffset(this.input.value);
+      this.lastInput = offsetObj.raw;
+      this.dateOffset = offsetObj;
       this._close(true);
-      return;
-    }
-
-    const regex = /^([+-])?(?:(\d+)m)?(?:(\d+)d)?(?:(\d+)h)?$/;
-
-    if (!regex.test(raw) || !/[mdh]/.test(raw)) {
+    } catch (err) {
       if (this.errorMsg) {
-        this.errorMsg.textContent = 'Format invalide (ex: +2m5d12h, 3d, -4h ou vide pour maintenant).';
+        this.errorMsg.textContent = err.message;
         this.errorMsg.style.display = 'block';
       }
-      return;
     }
-
-    const [, signStr, m, d, h] = raw.match(regex);
-    const sign = signStr === '-' ? -1 : 1;
-
-    this.lastInput = raw;
-    this.offset = {
-      months: (parseInt(m, 10) || 0) * sign,
-      days:   (parseInt(d, 10) || 0) * sign,
-      hours:  (parseInt(h, 10) || 0) * sign,
-      isNow:  false
-    };
-
-    this._close(true);
   }
 
   _close(isConfirmed) {
@@ -75,13 +57,13 @@ export class DateOffsetDialog {
    * @returns {Promise<boolean>}
    */
   prompt() {
-    this.offset = null;
+    this.dateOffset = null;
     this.input.value = this.lastInput;
     if (this.errorMsg) this.errorMsg.style.display = 'none';
 
     this.dialog.showModal();
     this.input.focus();
-    this.input.select(); // Sélectionne le texte pour pouvoir le remplacer d'un coup
+    this.input.select();
 
     return new Promise((resolve) => {
       this._resolve = resolve;
@@ -89,24 +71,15 @@ export class DateOffsetDialog {
   }
 
   /**
-   * Applique l'offset mémorisé à la date fournie
-   * @param {string} dateStr - Date au format "YYYY-MM-DD HH:MM:SS"
+   * Raccourci pratique pour appliquer directement l'offset issu du dialog
+   * @param {string} dateStr
    * @returns {string}
    */
   applyOffset(dateStr = '') {
-    if (!this.offset) return dateStr;
-
-    const d = (!this.offset.isNow && dateStr && dateStr.trim())
-      ? new Date(dateStr.trim().replace(' ', 'T'))
-      : new Date();
-
-    d.setMonth(d.getMonth() + this.offset.months);
-    d.setDate(d.getDate() + this.offset.days);
-    d.setHours(d.getHours() + this.offset.hours);
-
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 19)
-      .replace('T', ' ');
+    if (!this.dateOffset) return dateStr;
+    return this.dateOffset.apply(dateStr);
   }
 }
+
+
+export { DateOffsetDialog }

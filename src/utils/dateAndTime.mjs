@@ -1,8 +1,8 @@
 //-------------------------------------------------------------------------
 function getDurationFromNow(date, string) {
-  console.log("getDurationFromNow() date",date,"string",string)
+  console.log("getDurationFromNow() date", date, "string", string)
   let d = (Date.now() / 1000) - date
-  if ( date == 0) {
+  if (date == 0) {
     return
   }
   if (!string) {
@@ -47,10 +47,9 @@ function diffWithNow(dateStr) {
   const hrs = Math.floor((absMs / (1000 * 60 * 60)) % 24);
   const mins = Math.floor((absMs / (1000 * 60)) % 60);
 
-
-const dStr = String(days).padStart(3, ' ').replaceAll(' ', '\u00A0');
-const hStr = String(hrs).padStart(2, ' ').replaceAll(' ', '\u00A0');
-const mStr = String(mins).padStart(2, ' '.replaceAll(' ', '\u00A0'));
+  const dStr = String(days).padStart(3, ' ').replaceAll(' ', '\u00A0');
+  const hStr = String(hrs).padStart(2, ' ').replaceAll(' ', '\u00A0');
+  const mStr = String(mins).padStart(2, ' '.replaceAll(' ', '\u00A0'));
 
   return {
     diffMs,
@@ -100,7 +99,7 @@ function formatDuration(seconds) {
 //----------------------------------------------------------------------------
 function dateToString(sinceEpochMs) {
   // Vérifier que l'entrée est un nombre valide
-  console.log("dateToString() sinceEpochMs",sinceEpochMs)
+  console.log("dateToString() sinceEpochMs", sinceEpochMs)
   if (typeof sinceEpochMs !== 'number' || isNaN(sinceEpochMs) || sinceEpochMs < 0) {
     return "?";
   }
@@ -111,26 +110,26 @@ function dateToString(sinceEpochMs) {
   }
 }
 
-  //-----------------------------------------------------------------------------
-  function toDateTime(yyyymmdd,hhmm) {
-    if (yyyymmdd.length == 0) {
-      return('')
-    }
-    const hhmm1 = (hhmm || "00:00:00").padEnd(8, ":00")
-    let d=`${yyyymmdd} ${hhmm1}`
-    console.log("toDateTime() <yyymmdd>",yyyymmdd,"<hhmm>",hhmm,"<hhmm1>",hhmm1,"<d>",d)
-    return(d)
+//-----------------------------------------------------------------------------
+function toDateTime(yyyymmdd, hhmm) {
+  if (yyyymmdd.length == 0) {
+    return ('')
   }
+  const hhmm1 = (hhmm || "00:00:00").padEnd(8, ":00")
+  let d = `${yyyymmdd} ${hhmm1}`
+  console.log("toDateTime() <yyymmdd>", yyyymmdd, "<hhmm>", hhmm, "<hhmm1>", hhmm1, "<d>", d)
+  return (d)
+}
 
-  //-----------------------------------------------------------------------------
-  function fromDateTime(yyyymmddhhmm) {
-    if (!yyyymmddhhmm || yyyymmddhhmm.length == 0) {
-      return('','')
-    }
-    let t=yyyymmddhhmm.split(' ')
-    console.log("fromDateTime() <yyymmddhhmm>",yyyymmddhhmm,"<date>",t[0],"<time>",t[1])
-    return({date:t[0],time:t[1]})
+//-----------------------------------------------------------------------------
+function fromDateTime(yyyymmddhhmm) {
+  if (!yyyymmddhhmm || yyyymmddhhmm.length == 0) {
+    return ('', '')
   }
+  let t = yyyymmddhhmm.split(' ')
+  console.log("fromDateTime() <yyymmddhhmm>", yyyymmddhhmm, "<date>", t[0], "<time>", t[1])
+  return ({ date: t[0], time: t[1] })
+}
 
 
-export { diffWithNow,formatDuration, dateToString, getDurationFromNow, toDateTime, fromDateTime }
+export { diffWithNow, formatDuration, dateToString, getDurationFromNow, toDateTime, fromDateTime }

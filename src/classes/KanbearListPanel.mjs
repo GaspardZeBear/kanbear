@@ -62,19 +62,6 @@ class KanbearListPanel {
   }
 
   //-----------------------------------------------------------------------------------------
-  async XdueShiftTask(ref, parms) {
-    console.log("KanbearListPanel dueShiftTask()", ref)
-    const taskId = Ref.getTaskIdFromRef(ref)
-    let taskEntity = new Task()
-    taskEntity.setId(taskId)
-    await taskEntity.get()
-    const offsetModal = parms.dueShift.offsetModal
-    const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
-    taskEntity.setData("date_due", newDate)
-    await taskEntity.patch()
-  }
-
-  //-----------------------------------------------------------------------------------------
   async dueShiftTask(taskEntity, parms) {
     console.log("KanbearListPanel dueShiftTask()")
     const offsetModal = parms.dueShift.offsetModal
@@ -83,31 +70,14 @@ class KanbearListPanel {
   }
 
   //-----------------------------------------------------------------------------------------
-  async XeleteTask(ref, parms) {
-    console.log("KanbearListPanel deleteTask()", ref)
-    let [projectId, swimlaneId, taskId] = ref.split(':')
-  }
-
-  //-----------------------------------------------------------------------------------------
   async deleteTask(taskEntity, parms) {
     console.log("KanbearListPanel deleteTask()", taskEntity)
   }
 
   //-----------------------------------------------------------------------------------------
-  async XopenCloseTask(ref, parms) {
-    console.log("KanbearListPanel closeTask()", ref)
-    const taskId = Ref.getTaskIdFromRef(ref)
-    let taskEntity = new Task()
-    taskEntity.setId(taskId)
-    await taskEntity.get()
-    taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
-    await taskEntity.patch()
-  }
-  
-  //-----------------------------------------------------------------------------------------
   async openCloseTask(taskEntity, parms) {
     console.log("KanbearListPanel closeTask()", taskEntity)
-     taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
+    taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
   }
 
   //----------------------------------------------------------------
@@ -118,8 +88,6 @@ class KanbearListPanel {
     button.addEventListener('click', async () => {
       const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
       const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
-      //alert(checkedIds.join(','))
-      //checkedIds.forEach((ref) => func(ref))
       let offsetModal
       if (name === 'dueShift') {
         offsetModal = new DateOffsetDialog('#offsetDialog');
@@ -157,18 +125,13 @@ class KanbearListPanel {
       ]
     })
 
-
     const elementHeader = `${this.htmlElement}Header`
     document.getElementById(this.htmlElement).replaceChildren()
     document.getElementById(elementHeader).replaceChildren(resultTitle)
-    //  document.body.appendChild(dueShiftButton)
-    //result.replaceChildren(this.buttons['dueShift'])
     result.appendChild(this.buttons['dueShift'])
     result.appendChild(this.buttons['openClose'])
     result.appendChild(this.buttons['delete'])
     result.appendChild(this.table)
-
-    //this.setPopup()
   }
 
   //-----------------------------------------------------------------
@@ -201,10 +164,11 @@ class KanbearListPanel {
     let taskEntity = new Task(task)
     const row = document.createElement('tr');
     const duration = formatDuration((Date.now() / 1000 - task.date_moved))
-    const checkBoxId = Ref.getRef('checkbox', project.id, swimlane.id, task.id)
-    const commentLinkId = Ref.getRef('commentLink', project.id, swimlane.id, task.id)
+    
+    
 
     //------- SELECT BOX
+    const checkBoxId = Ref.getRef('checkbox', project.id, swimlane.id, task.id)
     row.appendChild(this.tdElement({
       children: [createElement("input", {
         type: "checkbox",
@@ -258,26 +222,21 @@ class KanbearListPanel {
           .then(() => { })
           .catch(() => { })
           .finally(() => { sendMessage(`task ${task.name} Modified`) })
-      } //else {
-      // Event will be sent twice, to be fixed  !!!!
-      // Must be sent even if cancel to reset once on the listener
+      }
       sendEvent(`taskModified`, { entity: taskEntity })
     })
     row.appendChild(this.tdElement({
       style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
       children: [
-        //createElement('span', {
-        //textContent: `${getPastille(task.is_open)} ${task.name}`
-        //  textContent: `${getPastille(task.is_open)}`
-        //}),
         ocButton,
         taskDialog]
     }))
 
     //------- NOTE
-    row.appendChild(this.td(`${task?.note ?? ""}`))
+    row.appendChild(this.td(`\u{1F4CC} ${task?.note ?? ""}`))
 
     //------- COMMENTS
+    const commentLinkId = Ref.getRef('commentLink', project.id, swimlane.id, task.id)
     row.appendChild(this.tdElement({
       children: [createElement("button", {
         id: commentLinkId,
@@ -307,8 +266,10 @@ class KanbearListPanel {
     let diffDue = diffWithNow(task.date_due)
     if (diffDue) {
       let klass = ""
+      let sign = "+"
       if (diffDue.diffMs > 0) {
         klass = "taskLate"
+        sign="-"
       } else if (-diffDue.diffMs / 1000 < 86400) {
         klass = "taskLateWarn"
       }
@@ -322,7 +283,7 @@ class KanbearListPanel {
           }),
           createElement("br", {}),
           createElement("span", {
-            textContent: `(${formatted})`
+            textContent: `${sign}(${formatted})`
           })
         ]
       })
@@ -361,13 +322,7 @@ class KanbearListPanel {
     const tbody = document.createElement('tbody')
 
     console.log("KanbearListPanel.createTable() <projects>", this.projects)
-    //Object.entries(this.projects).forEach(([projectId, project]) => {
-
-    //  const isOpenWorkspace = document.getElementById("workspacesOpenedCheckbox").checked;
-    // const isClosedWorkspace = document.getElementById("workspacesClosedCheckbox").checked
-    // const openClosedWorkspace = getOpenCloseParmBoolean('workspace', isOpenWorkspace, isClosedWorkspace)
     const openClosedWorkspace = this.kanboardFilter.openCloseFilter('workspace')
-
 
     for (let p of this.projects) {
       let projectM
