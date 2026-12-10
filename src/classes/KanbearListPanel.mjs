@@ -76,50 +76,31 @@ class KanbearListPanel {
   //-----------------------------------------------------------------------------------------
   async dueShiftTask(ref,parms) {
     console.log("KanbearListPanel dueShiftTask()", ref)
-    //let [name, projectId, swimlaneId, taskId] = ref.split(':')
-    //let columnId = this.projects[projectId].swimlanes[swimlaneId].tasks[taskId].column_id
-    //let task = this.projects[projectId].swimlanes[swimlaneId].tasks[taskId]
     const taskId = Ref.getTaskIdFromRef(ref)
     let taskEntity = new Task()
     taskEntity.setId(taskId)
     await taskEntity.get()
-
-    /*
-    // 1. Créer l'objet Date (remplacer l'espace par 'T' assure la compatibilité sur tous les navigateurs)
-    const d = taskEntity.fromDb.date_due ? new Date(taskEntity.fromDb.date_due.replace(' ', 'T')) : new Date();
-    console.log("KanbearListPanel dueShiftTask() date_due",taskEntity.data," d", d)
-    d.setDate(d.getDate() + 1);
-    // 3. Reformater en "YYYY-MM-DD HH:MM:SS"
-    const nextDay = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 19)
-      .replace('T', ' ');
-    console.log("KanbearListPanel dueShiftTask() date_due",taskEntity," nextDay", nextDay)
-    taskEntity.setData("date_due", nextDay)
-*/
-    //const offsetModal = new DateOffsetDialog('#offsetDialog');
     const offsetModal=parms.dueShift.offsetModal
     const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
     taskEntity.setData("date_due", newDate)
     await taskEntity.patch()
-    //console.log(projects[projectId].swimlanes)
-    //console.log(projects[projectId].swimlanes[swimlaneId].tasks)
-    //console.log(projects[projectId].swimlanes[swimlaneId].tasks[taskId])
-    //console.log(" columnId ", columnId)
-    //console.log(" columnId ", this.projects[projectId].columns[columnId])
-    //console.log(" task id ", this.projects[projectId].columns[columnId].name)
   }
 
   //-----------------------------------------------------------------------------------------
-  deleteTask(ref,parms) {
+  async deleteTask(ref,parms) {
     console.log("KanbearListPanel deleteTask()", ref)
     let [projectId, swimlaneId, taskId] = ref.split(':')
   }
 
   //-----------------------------------------------------------------------------------------
-  closeTask(ref,parms) {
+  async openCloseTask(ref,parms) {
     console.log("KanbearListPanel closeTask()", ref)
-    let [projectId, swimlaneId, taskId] = ref.split(':')
+    const taskId = Ref.getTaskIdFromRef(ref)
+    let taskEntity = new Task()
+    taskEntity.setId(taskId)
+    await taskEntity.get()
+    taskEntity.setOpen(taskEntity.getOpen()?0:1)
+    await taskEntity.patch()
   }
 
   //----------------------------------------------------------------
@@ -174,7 +155,7 @@ class KanbearListPanel {
     //  document.body.appendChild(dueShiftButton)
     //result.replaceChildren(this.buttons['dueShift'])
     result.appendChild(this.buttons['dueShift'])
-    result.appendChild(this.buttons['close'])
+    result.appendChild(this.buttons['openClose'])
     result.appendChild(this.buttons['delete'])
     result.appendChild(this.table)
 
@@ -184,7 +165,7 @@ class KanbearListPanel {
   //-----------------------------------------------------------------
   createButtons() {
     this.buttons['dueShift'] = this.createButton('dueShift', this.dueShiftTask.bind(this))
-    this.buttons['close'] = this.createButton('close', this.closeTask.bind(this))
+    this.buttons['openClose'] = this.createButton('openClose', this.openCloseTask.bind(this))
     this.buttons['delete'] = this.createButton('delete', this.deleteTask.bind(this))
   }
 
