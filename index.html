@@ -195,11 +195,19 @@
                     <option value="Toto">
                 </datalist>
                 <small style="display: block; color: #030303; font-size: 0.8em; margin-top: 4px;">
-                    <code>.*</code>=All,
-                    <code>^.+$</code>=Not Empty,
-                    <code>^$</code>=Empty,
-                    <code>toto</code>=toto
+                    <code>.*</code>:All,
+                    <code>^.+$</code>:Not Empty,
+                    <code>^$</code>:Empty,
+                    <code>toto</code>:Match toto
                 </small>
+            </div>
+            <div class="filter-group">
+                <label for="dueLimit">dueLimit</label>
+                <input type="text" id="dueLimit" placeholder="+1d">
+            </div>
+            <div class="filter-group">
+                <label for="late">late</label>
+                <input type="text" id="late" placeholder="+0d">
             </div>
         </div>
     </div>

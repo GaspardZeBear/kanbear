@@ -18,6 +18,7 @@ import { WRITE } from "./RightsDefs.mjs";
 import { sendMessage } from "../utils/sendMessage.mjs";
 import { sendEvent } from "../utils/sendEvent.mjs";
 import { DateOffsetDialog } from "./DateOffsetDialog.mjs";
+import { KanbearListPanelTable } from "./KanbearListPanelTable.mjs";
 
 //import { buildWorkspaceLink } from "../utils/linkBuilder.mjs";
 
@@ -147,6 +148,7 @@ class KanbearListPanel {
     return (jsonBulkData)
   }
 
+  /*
   //------------------------------------------------------------------------------------
   td(p) {
     return (createElement('td', {
@@ -298,9 +300,54 @@ class KanbearListPanel {
     row.appendChild(this.td(`${project.assignees[task.assignee_id]?.name || ""}`))
     return (row)
   }
+    */
 
-  //-----------------------------------------------------------------
   async createTable() {
+  const panelTable = new KanbearListPanelTable();
+  const openClosedWorkspace = this.kanboardFilter.openCloseFilter('workspace');
+
+  for (const p of this.projects) {
+    let projectM;
+    try {
+      projectM = await this.getJsonBulkData(p.id);
+    } catch (error) {
+      continue;
+    }
+
+    if (!projectM[p.id]) { continue; }
+    const project = projectM[p.id];
+
+    if (!this.kanboardFilter.keepProject(project.name)) { continue; }
+    if (!this.kanboardFilter.keepWorkspace(project.workspace.name)) { continue; }
+    if (openClosedWorkspace !== undefined) {
+      if (!((project.workspace.is_open === 1) === openClosedWorkspace)) {
+        continue;
+      }
+    }
+
+    Object.entries(project.swimlanes).forEach(([sKey, swimlane]) => {
+      if (!this.kanboardFilter.keepSwimlane(swimlane.name)) { return; }
+
+      Object.entries(swimlane.tasks).forEach(([tKey, task]) => {
+        if (!this.kanboardFilter.keepTask(task.name)) { return; }
+
+        const assigneeName = project?.assignees?.[task?.assignee_id]?.name ?? "";
+        if (!this.kanboardFilter.keepAssignee(assigneeName)) { return; }
+
+        if (!this.kanboardFilter.keepColumn(project.columns[task.column_id].name)) { return; }
+
+        // Délégation propre du rendu de la ligne
+        panelTable.addRow(project, swimlane, task);
+      });
+    });
+  }
+
+  this.table = panelTable.getElement();
+}
+
+/*
+  //-----------------------------------------------------------------
+  async XcreateTable() {
     this.table = document.createElement('table')
     const thead = document.createElement('thead')
     const hrow = document.createElement('tr')
@@ -363,6 +410,7 @@ class KanbearListPanel {
     };
     this.table.appendChild(tbody)
   }
-
+*/
 }
+  
 export { KanbearListPanel }
