@@ -148,269 +148,51 @@ class KanbearListPanel {
     return (jsonBulkData)
   }
 
-  /*
-  //------------------------------------------------------------------------------------
-  td(p) {
-    return (createElement('td', {
-      innerHTML: p
-    }))
-  }
-
-  //------------------------------------------------------------------------------------
-  tdElement(element = {}) {
-    return (createElement('td', element))
-  }
-
-  //-----------------------------------------------------------------------------------
-  getRow(project, swimlane, task) {
-    let taskEntity = new Task(task)
-    const row = document.createElement('tr');
-    const duration = formatDuration((Date.now() / 1000 - task.date_moved))
-    
-    
-
-    //------- SELECT BOX
-    const checkBoxId = Ref.getRef('checkbox', project.id, swimlane.id, task.id)
-    row.appendChild(this.tdElement({
-      children: [createElement("input", {
-        type: "checkbox",
-        id: checkBoxId,
-        classes: ['taskCheckbox']
-      })]
-    }))
-
-    //------- WORKSPACE
-    row.appendChild(this.td(`${getPastille(project.workspace.is_open)} ${project.workspace.name}`))
-
-    //------- PROJECT 
-    const kanban = createElement('a', {
-      href: "#",
-      textContent: project.name,
-      'onclick': async () => {
-        Kontext.setProject(project.id)
-        const k = await KanbanPanel.builder()
-        k.render()
-      }
-    });
-    row.appendChild(this.tdElement({
-      children: [
-        createElement('span', {
-          textContent: `${getPastille(project.is_open)}`
-        }),
-        kanban]
-    }))
-
-    //------- SWIMLANE 
-    row.appendChild(this.td(`${getPastille(swimlane.is_open)} ${swimlane.name}`))
-
-    //------- COLUMN 
-    row.appendChild(this.tdElement({
-      style: `background-color:${project.columns[task.column_id].color}`,
-      textContent: `${project.columns[task.column_id].name}`
-    }))
-
-    //------- TASK 
-    const taskDialog = createElement('a', {
-      href: "#",
-      textContent: task.name,
-      'onclick': async () => {
-        let dialog = new TaskDialog()
-        dialog.modify({ taskId: task.id })
-      }
-    });
-    const ocButton = buildOpenCloseButton(taskEntity, mustDisable(WRITE), (doIt) => {
-      if (doIt) {
-        taskEntity.patch({ is_open: taskEntity.getOpen() })
-          .then(() => { })
-          .catch(() => { })
-          .finally(() => { sendMessage(`task ${task.name} Modified`) })
-      }
-      sendEvent(`taskModified`, { entity: taskEntity })
-    })
-    row.appendChild(this.tdElement({
-      style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
-      children: [
-        ocButton,
-        taskDialog]
-    }))
-
-    //------- NOTE
-    row.appendChild(this.td(`\u{1F4CC} ${task?.note ?? ""}`))
-
-    //------- COMMENTS
-    const commentLinkId = Ref.getRef('commentLink', project.id, swimlane.id, task.id)
-    row.appendChild(this.tdElement({
-      children: [createElement("button", {
-        id: commentLinkId,
-        classes: ["comment-btn"],
-        innerHTML: "+📝",
-        onclick: () => {
-          new TasksCommentsModal(task.id)
-        }
-      })]
-    }))
-
-    //------- CHANGED
-    //row.appendChild(this.td(`${dateToString(task.date_moved)}`))
-
-    //------- MODIFIED
-    let diffModified = diffWithNow(task.date_modified)
-    row.appendChild(this.tdElement({
-      classes: ["tooltip", "dhm"],
-      "data-tip": task.date_modified,
-      innerHTML: diffModified?.formatted
-    })
-    )
-
-    //row.appendChild(this.td(`${getDurationFromNow(task.date_moved, true)}`))
-    //row.appendChild(this.td(`${dateToString(task.date_due)}`))
-    //------- DUE
-    let diffDue = diffWithNow(task.date_due)
-    if (diffDue) {
-      let klass = ""
-      let sign = "+"
-      if (diffDue.diffMs > 0) {
-        klass = "taskLate"
-        sign="-"
-      } else if (-diffDue.diffMs / 1000 < 86400) {
-        klass = "taskLateWarn"
-      }
-      const formatted = diffDue.formatted
-      row.appendChild(this.tdElement({
-        classes: [klass],
-        children: [
-          createElement("span", {
-            //textContent: `${task.date_due.substring(0,13)}h ${diff.diffMs}`
-            textContent: `${task.date_due.substring(0, 13)}h`
-          }),
-          createElement("br", {}),
-          createElement("span", {
-            textContent: `${sign}(${formatted})`
-          })
-        ]
-      })
-      )
-      //`${task.date_due}${formatted}`))
-    } else {
-      row.appendChild(this.td(task.date_due))
-    }
-    //row.appendChild(this.td(`${getDurationFromNow(task.date_due, true) ?? ''}`))
-
-    //------- ASSIGNEE
-    row.appendChild(this.td(`${project.assignees[task.assignee_id]?.name || ""}`))
-    return (row)
-  }
-    */
-
+  //-------------------------------------------------------------------------------------------------
   async createTable() {
-  const panelTable = new KanbearListPanelTable();
-  const openClosedWorkspace = this.kanboardFilter.openCloseFilter('workspace');
+    const panelTable = new KanbearListPanelTable();
+    const openClosedWorkspace = this.kanboardFilter.openCloseFilter('workspace');
 
-  for (const p of this.projects) {
-    let projectM;
-    try {
-      projectM = await this.getJsonBulkData(p.id);
-    } catch (error) {
-      continue;
-    }
-
-    if (!projectM[p.id]) { continue; }
-    const project = projectM[p.id];
-
-    if (!this.kanboardFilter.keepProject(project.name)) { continue; }
-    if (!this.kanboardFilter.keepWorkspace(project.workspace.name)) { continue; }
-    if (openClosedWorkspace !== undefined) {
-      if (!((project.workspace.is_open === 1) === openClosedWorkspace)) {
+    for (const p of this.projects) {
+      let projectM;
+      try {
+        projectM = await this.getJsonBulkData(p.id);
+      } catch (error) {
         continue;
       }
-    }
 
-    Object.entries(project.swimlanes).forEach(([sKey, swimlane]) => {
-      if (!this.kanboardFilter.keepSwimlane(swimlane.name)) { return; }
+      if (!projectM[p.id]) { continue; }
+      const project = projectM[p.id];
 
-      Object.entries(swimlane.tasks).forEach(([tKey, task]) => {
-        if (!this.kanboardFilter.keepTask(task.name)) { return; }
-
-        const assigneeName = project?.assignees?.[task?.assignee_id]?.name ?? "";
-        if (!this.kanboardFilter.keepAssignee(assigneeName)) { return; }
-
-        if (!this.kanboardFilter.keepColumn(project.columns[task.column_id].name)) { return; }
-
-        // Délégation propre du rendu de la ligne
-        panelTable.addRow(project, swimlane, task);
-      });
-    });
-  }
-
-  this.table = panelTable.getElement();
-}
-
-/*
-  //-----------------------------------------------------------------
-  async XcreateTable() {
-    this.table = document.createElement('table')
-    const thead = document.createElement('thead')
-    const hrow = document.createElement('tr')
-    hrow.innerHTML = `
-        <th>SelTask</th>
-        <th>Workspace</th>
-        <th>Project</th>
-        <th>Swimlane</th>
-        <th>Column</th>
-        <th>Task</th>
-        <th>Note</th>
-        <th>Comments</th>
-        <th>Modified</th>
-        <th>Due</th>
-        <th>Assignee</th>
-      `
-    thead.appendChild(hrow)
-    this.table.appendChild(thead)
-    const tbody = document.createElement('tbody')
-
-    console.log("KanbearListPanel.createTable() <projects>", this.projects)
-    const openClosedWorkspace = this.kanboardFilter.openCloseFilter('workspace')
-
-    for (let p of this.projects) {
-      let projectM
-      // maybe an existing project does not meet criterias (ex : open swimlane)
-      try {
-        projectM = await this.getJsonBulkData(p.id)
-      } catch (error) {
-        //alert(error)
-        continue
-      }
-      console.log("KanbearListPanel.createTable() <projectM>", projectM)
-      if (!projectM[p.id]) { continue }
-      const project = projectM[p.id]
-      console.log("KanbearListPanel.createTable() <project>", project)
-      if (!this.kanboardFilter.keepProject(project.name)) { continue }
-      if (!this.kanboardFilter.keepWorkspace(project.workspace.name)) { continue }
-      if (!(openClosedWorkspace === undefined)) {
-        //console.log("openClosed",openClosed,project.workspace.is_open)
+      if (!this.kanboardFilter.keepProject(project.name)) { continue; }
+      if (!this.kanboardFilter.keepWorkspace(project.workspace.name)) { continue; }
+      if (openClosedWorkspace !== undefined) {
         if (!((project.workspace.is_open === 1) === openClosedWorkspace)) {
-          continue
+          continue;
         }
       }
 
       Object.entries(project.swimlanes).forEach(([sKey, swimlane]) => {
-        if (!this.kanboardFilter.keepSwimlane(swimlane.name)) { return }
+        if (!this.kanboardFilter.keepSwimlane(swimlane.name)) { return; }
+
         Object.entries(swimlane.tasks).forEach(([tKey, task]) => {
-          if (!this.kanboardFilter.keepTask(task.name)) { return }
-          if (task.assignee_id) {
-            if (!this.kanboardFilter.keepAssignee(project.assignees[task.assignee_id].name)) { return }
-          } else {
-            if (!this.kanboardFilter.keepAssignee("")) { return }
-          }
-          if (!this.kanboardFilter.keepColumn(project.columns[task.column_id].name)) { return }
-          tbody.appendChild(this.getRow(project, swimlane, task));
-        })
+          if (!this.kanboardFilter.keepTask(task.name)) { return; }
+
+          const assigneeName = project?.assignees?.[task?.assignee_id]?.name ?? "";
+          if (!this.kanboardFilter.keepAssignee(assigneeName)) { return; }
+
+          if (!this.kanboardFilter.keepColumn(project.columns[task.column_id].name)) { return; }
+
+          // Délégation propre du rendu de la ligne
+          panelTable.addRow(project, swimlane, task);
+        });
       });
-      //this.table.appendChild(tbody)
-    };
-    this.table.appendChild(tbody)
+    }
+
+    this.table = panelTable.getElement();
   }
-*/
+
+
 }
-  
+
 export { KanbearListPanel }

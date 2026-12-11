@@ -19,6 +19,7 @@ export class KanbearListPanelTable {
     this.tbody = document.createElement('tbody');
     this._initHeader();
     this.table.appendChild(this.tbody);
+    this.taskEntity = null;
   }
 
   //------------------------------------------------------------------------------------
@@ -169,29 +170,26 @@ export class KanbearListPanelTable {
 
   //-----------------------------------------------------------------------------------
   getDueTd(task) {
-    const diffDue = diffWithNow(task.date_due);
-    if (!diffDue) {
-      return this.td(task.date_due ?? "");
+    console.log("KanbearListPanelTable this.getDueTd()",task,this.taskEntity)
+    const dueStatus = this.taskEntity.getDueStatus(0)
+    if (dueStatus.status === Task.NODUE) {
+      return this.td("");
     }
-
-    let klass = "";
-    let sign = "+";
-    if (diffDue.diffMs > 0) {
-      klass = "taskLate";
-      sign = "-";
-    } else if (-diffDue.diffMs / 1000 < 86400) {
-      klass = "taskLateWarn";
+    const statusVisu = {
+      [Task.DUE_OK] : { klass:"",mark:"+"},
+      [Task.DUE_WARNED] : { klass:"taskLateWarn",mark:"+"},
+      [Task.DUE_LATE] : { klass:"taskLate",mark:"-"},
     }
 
     return this.tdElement({
-      classes: [klass],
+      classes: [statusVisu[dueStatus.status].klass],
       children: [
         createElement("span", {
           textContent: `${task.date_due.substring(0, 13)}h`
         }),
         createElement("br", {}),
         createElement("span", {
-          textContent: `${sign}(${diffDue.formatted})`
+          textContent: `${statusVisu[dueStatus.status].mark}(${dueStatus.diffDue.formatted})`
         })
       ]
     });
@@ -205,6 +203,7 @@ export class KanbearListPanelTable {
 
   //-----------------------------------------------------------------------------------
   getRow(project, swimlane, task) {
+    
     const row = document.createElement('tr');
 
     row.appendChild(this.getSelectBoxTd(project, swimlane, task));
@@ -224,6 +223,7 @@ export class KanbearListPanelTable {
 
   //-----------------------------------------------------------------------------------
   addRow(project, swimlane, task) {
+    this.taskEntity = new Task(task);
     const row = this.getRow(project, swimlane, task);
     this.tbody.appendChild(row);
     return row;

@@ -17,8 +17,14 @@ import { sendEvent } from "../utils/sendEvent.mjs"
 import { getIdentityDiv, getDeleteEntityDiv } from "../utils/createHtml.mjs"
 import { createElement } from "../utils/createElement.mjs"
 //import { buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
+import { diffWithNow } from "../utils/dateAndTime.mjs";
 
 class Task extends KanbearEntity {
+
+    static NODUE = 0
+    static DUE_OK = 1
+    static DUE_WARNED = 2
+    static DUE_LATE = 4
 
     //------------------------------------------------------------------------
     constructor(task) {
@@ -177,6 +183,20 @@ class Task extends KanbearEntity {
             ev.target.classList.remove("dragging")
         })
         return (taskElement)
+    }
+
+    //------------------------------------------------------
+    getDueStatus(offset) {
+        const diffDue = diffWithNow(this.task.date_due);
+        if (!diffDue) {
+            return ({ status: Task.NODUE })
+        }
+        if (diffDue.diffMs > 0) {
+            return ({ status: Task.DUE_LATE, diffDue: diffDue })
+        } else if (-diffDue.diffMs / 1000 < 86400) {
+            return ({ status: Task.DUE_WARNED, diffDue: diffDue })
+        }
+        return ({ status: Task.DUE_OK, diffDue: diffDue })
     }
 
 }
