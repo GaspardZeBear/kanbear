@@ -440,7 +440,7 @@ th {
     position: absolute;
     top: 125%;
     left: 50%;
-    transform: translateX(-50%);
+    xtransform: translateX(-50%);
     background: yellow;
     color: blue;
     padding: 8px 12px;
@@ -482,45 +482,3 @@ th {
 }
 
 
-.xtooltip {
-    position: relative;
-    cursor: pointer;
-}
-
-/* L'infobulle, cachée par défaut */
-.xtooltip::after {
-    content: attr(data-tip);
-    position: absolute;
-    top: 125%;
-    /* au-dessus de l'élément */
-    left: 50%;
-    transform: translateX(-50%);
-    background: yellow;
-    color: blue;
-    padding: 6px 10px;
-    border-radius: 6px;
-    white-space: nowrap;
-    font-size: 13px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.15s ease;
-}
-
-/* Petite flèche */
-.xtooltip::before {
-    content: "";
-    position: absolute;
-    bottom: 115%;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 5px solid transparent;
-    border-top-color: #222;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-}
-
-/* Affichage au survol */
-.xtooltip:hover::after,
-.xtooltip:hover::before {
-    opacity: 1;
-}

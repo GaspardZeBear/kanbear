@@ -132,7 +132,7 @@ h1 {
 }
 
 .kanban-item-header {
-    xdisplay: flex;
+    display: flex;
     justify-content: space-between;
     margin-bottom: 8px;
     pointer-events: none;

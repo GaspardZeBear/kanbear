@@ -203,7 +203,7 @@ class Task extends KanbearEntity {
         } = {}) {
 
         if (!this.task.date_due) {
-            return ({ textContent: `${icon}` })
+            return ({ textContent: `${icon} noDue` })
         }
         console.log("Task this.getDueElement()", this.task)
         const offset = document.getElementById("dueWarning").value
@@ -212,14 +212,18 @@ class Task extends KanbearEntity {
             return ({ textContent: `${icon}` })
         }
         return ({
-            classes: [Task.statusVisual[dueStatus.status].klass],
+            
             children: [
                 //createElement("span", {
                 //    textContent: `${this.task.date_due.substring(0, 13)}h`
                 //}),
                 //createElement("br", {}),
                 createElement("span", {
-                    textContent: `${icon} ${Task.statusVisual[dueStatus.status].mark}(${dueStatus.diffDue.formatted})`
+                    classes: [Task.statusVisual[dueStatus.status].klass],
+                    textContent: `${icon}`
+                }),
+                createElement("span", {
+                    textContent: `${Task.statusVisual[dueStatus.status].mark}(${dueStatus.diffDue.formatted})`
                 })
             ]
         });
