@@ -10,6 +10,7 @@ import {
     buildDeleteEntityButton,
     buildOpenCloseButton
 } from "../utils/buttonBuilder.mjs"
+import { buildSelectEntityCheckbox } from "../utils/checkBoxBuilder.mjs"
 import { buildTasksCommentsLink } from "../utils/linkBuilder.mjs"
 import { getOpenCloseSymbol, getOpenCloseClass } from "../utils/openClose.mjs"
 import { mustDisable, REFERENCE, READ, WRITE, DELETE, ISADMIN } from "../utils/rights.mjs"
@@ -132,6 +133,27 @@ class Task extends KanbearEntity {
         )
     }
 
+    //-----------------------------------------------------------------------------------------
+    static async dueShiftTask(taskEntity, parms) {
+        console.log("Task dueShiftTask()")
+        const offsetModal = parms.dueShift.offsetModal
+        const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
+        taskEntity.setData("date_due", newDate)
+    }
+
+
+    //-----------------------------------------------------------------------------------------
+    static async deleteTask(taskEntity, parms) {
+        console.log("Task deleteTask()", taskEntity)
+    }
+
+    //-----------------------------------------------------------------------------------------
+    static async openCloseTask(taskEntity, parms) {
+        console.log("Task closeTask()", taskEntity)
+        taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
+    }
+
+
     //---------------------------------------------------------------------
     getTopLineDiv() {
         return (createElement("div", {
@@ -140,7 +162,15 @@ class Task extends KanbearEntity {
                 createElement("div", { children: [getIdentityDiv(this, new TaskDialog())] }),
                 createElement("div", { children: [buildTasksCommentsButton(this.task.id, 'Co')] }),
                 //getDeleteEntityDiv(this,buildDeleteEntityButton(this,mustDisable(DELETE),null))
-                buildDeleteEntityButton(this, mustDisable(DELETE), null)
+                //buildDeleteEntityButton(this, mustDisable(DELETE), null),
+                buildSelectEntityCheckbox({
+                    prefix: 'taskCheckbox',
+                    project: Kontext.getCurrentProject(),
+                    swimlane: Kontext.getCurrentProject().swimlanes[this.task.swimlane_id],
+                    task: this.task,
+                    column: Kontext.getCurrentProject().columns[this.task.column_id]
+                }),
+                //buildDeleteEntityButton(this, mustDisable(DELETE), null),
                 //this.getDeleteDiv()
             ]
         }))
@@ -200,7 +230,7 @@ class Task extends KanbearEntity {
         icon = '\u{25F7}',
         date = false,
         delta = true
-        } = {}) {
+    } = {}) {
 
         if (!this.task.date_due) {
             return ({ textContent: `${icon} noDue` })
@@ -212,7 +242,7 @@ class Task extends KanbearEntity {
             return ({ textContent: `${icon}` })
         }
         return ({
-            
+
             children: [
                 //createElement("span", {
                 //    textContent: `${this.task.date_due.substring(0, 13)}h`

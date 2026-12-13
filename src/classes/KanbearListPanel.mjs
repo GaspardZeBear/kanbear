@@ -19,6 +19,7 @@ import { sendMessage } from "../utils/sendMessage.mjs";
 import { sendEvent } from "../utils/sendEvent.mjs";
 import { DateOffsetDialog } from "./DateOffsetDialog.mjs";
 import { KanbearListPanelTable } from "./KanbearListPanelTable.mjs";
+import { buildTaskMassButton } from "../utils/buttonBuilder.mjs";
 
 //import { buildWorkspaceLink } from "../utils/linkBuilder.mjs";
 
@@ -63,7 +64,7 @@ class KanbearListPanel {
   }
 
   //-----------------------------------------------------------------------------------------
-  async dueShiftTask(taskEntity, parms) {
+  async XdueShiftTask(taskEntity, parms) {
     console.log("KanbearListPanel dueShiftTask()")
     const offsetModal = parms.dueShift.offsetModal
     const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
@@ -71,18 +72,18 @@ class KanbearListPanel {
   }
 
   //-----------------------------------------------------------------------------------------
-  async deleteTask(taskEntity, parms) {
+  async XdeleteTask(taskEntity, parms) {
     console.log("KanbearListPanel deleteTask()", taskEntity)
   }
 
   //-----------------------------------------------------------------------------------------
-  async openCloseTask(taskEntity, parms) {
+  async XopenCloseTask(taskEntity, parms) {
     console.log("KanbearListPanel closeTask()", taskEntity)
     taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
   }
 
   //----------------------------------------------------------------
-  createButton(name, func) {
+  XcreateButton(name, func) {
     const button = document.createElement('button')
     button.innerText = name
     button.id = `${name}Button`
@@ -137,9 +138,9 @@ class KanbearListPanel {
 
   //-----------------------------------------------------------------
   createButtons() {
-    this.buttons['dueShift'] = this.createButton('dueShift', this.dueShiftTask.bind(this))
-    this.buttons['openClose'] = this.createButton('openClose', this.openCloseTask.bind(this))
-    this.buttons['delete'] = this.createButton('delete', this.deleteTask.bind(this))
+    this.buttons['dueShift'] = buildTaskMassButton('dueShift', Task.dueShiftTask)
+    this.buttons['openClose'] = buildTaskMassButton('openClose', Task.openCloseTask)
+    this.buttons['delete'] = buildTaskMassButton('delete', Task.deleteTask)
   }
 
   //---------------------------------------------------------------------------------------

@@ -12,7 +12,14 @@ import { TaskDialog } from "./TaskDialog.mjs"
 import { buildProjectLink, buildSwimlaneLink, buildColumnLink } from "../utils/linkBuilder.mjs"
 import { getFiltersMap } from "../utils/filters.mjs"
 import { Ref } from "./Ref.mjs"
-import { buildAddColumnButton, buildCollapseSwimlanesButton, buildHighlightSwimlaneButton, buildCollapseSwimlaneButton, buildAddTaskButton, buildAddSwimlaneButton, buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
+import { buildAddColumnButton,
+   buildCollapseSwimlanesButton,
+   buildHighlightSwimlaneButton,
+   buildCollapseSwimlaneButton,
+   buildAddTaskButton,
+   buildAddSwimlaneButton,
+   buildDeleteEntityButton,
+   buildTaskMassButton } from "../utils/buttonBuilder.mjs"
 import { getOpenCloseSymbol } from "../utils/openClose.mjs"
 import { KanbearEntityFactory } from "./KanbearEntityFactory.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
@@ -139,6 +146,8 @@ class KanbanPanel {
         buildAddSwimlaneButton(this.project.id),
         buildAddColumnButton(this.project.id),
         buildCollapseSwimlanesButton(this.project.id),
+        buildTaskMassButton('dueShift',Task.dueShiftTask),
+        buildTaskMassButton('delete',Task.deleteTask),  
         createElement("span", { innerHTML: "Filtered by " }),
         this.kanboardFilter.toHtml(),
         buildDeleteEntityButton(this.projectEntity, mustDisable(DELETE), async () => {

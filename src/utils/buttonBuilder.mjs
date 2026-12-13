@@ -14,6 +14,8 @@ import { TasksCommentsModal } from "../classes/TasksCommentsModal.mjs"
 import { isAdmin, mustDisable, REFERENCE, READ, WRITE } from "../utils/rights.mjs"
 import { createElement } from "./createElement.mjs"
 import { getOpenCloseClass, getOpenCloseSymbol } from "./openClose.mjs"
+import { DateOffsetDialog } from "../classes/DateOffsetDialog.mjs"
+import { Ref } from '../classes/Ref.mjs'
 
 //------------------------------------------------------------------------
 function buildCollapseSwimlanesButton(projectId) {
@@ -352,6 +354,37 @@ function buildAddOpenCloseButton(id, value, callback) {
   return (addOpenCloseButton)
 }
 
+//----------------------------------------------------------------
+ function buildTaskMassButton(name, func) {
+    const button = document.createElement('button')
+    button.innerText = name
+    button.id = `${name}Button`
+    button.addEventListener('click', async () => {
+      const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
+      const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
+      let offsetModal
+      if (name === 'dueShift') {
+        offsetModal = new DateOffsetDialog('#offsetDialog');
+        if (!await offsetModal.prompt()) return;
+      }
+      if (name === 'delete') {
+        if (!confirm("Really delete " + checkedIds)) return;
+        if (!confirm("Really sure to delete " + checkedIds)) return;
+      }
+      for (let ref of checkedIds) {
+        const taskId = Ref.getTaskIdFromRef(ref)
+        let taskEntity = new Task()
+        taskEntity.setId(taskId)
+        await taskEntity.get()
+        await func(taskEntity, { dueShift: { offsetModal: offsetModal } })
+        await taskEntity.patch()
+      }
+      sendEvent("taskModified", {})
+    }
+    )
+    return (button)
+  }
+
 export {
   buildAddColumnButton,
   buildAddSwimlaneButton,
@@ -367,5 +400,6 @@ export {
   buildAddNoteButton,
   buildAddOpenCloseButton,
   buildTasksCommentsButton,
-  buildOpenCloseButton
+  buildOpenCloseButton,
+  buildTaskMassButton
 }
