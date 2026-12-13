@@ -2,12 +2,12 @@ const Filters = {
     bool: {
         All: true,
         Opened: true,
-        Close: false
+        Closed: false
     },
     filter: {
         All: "",
         Opened: "open=true",
-        Close: "open=false"
+        Closed: "open=false"
     }
 }
 
@@ -39,11 +39,12 @@ function getOpenCloseQueryParms(kinds = ['project', 'swimlane', 'task']) {
 
     let queries = []
     for (let kind of kinds) {
-         const selectValue = document.getElementById(`${kind}sOCSelect`).value
+        const selectValue = document.getElementById(`${kind}sOCSelect`).value
+        console.log("getOpenCloseQueryParms() Filter", selectValue, Filters.filter, Filters.filter[selectValue])
         const parm = Filters.filter[selectValue]
         if (parm.length > 0) queries.push(`${kind}.${parm}`)
     }
-
+    console.log("getOpenCloseQueryParms() queries", queries)
     let query = ""
     if (queries.length > 0) {
         query = "?" + queries.join("&")

@@ -158,7 +158,7 @@ class KanbearListPanel {
       let projectM;
        console.log("KanbearListPanel createTable() projectM id",p)
       try {
-        projectM = await this.getJsonBulkData(p.id);
+        projectM = await Kontext.loadKanbearJsonBulkData({useKontext:false,projectId:p.id});
       } catch (error) {
         console.log("KanbearListPanel createTable() projectM error",error)
         continue;
