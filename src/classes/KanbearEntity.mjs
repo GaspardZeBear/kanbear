@@ -93,10 +93,22 @@ class KanbearEntity {
             val ? data[key] = val : 1
         })
         console.log("KanbearEntity.create() kind ", this.kind, "<data>", data)
-        let datas = data.name.split(',').map(item => ({
-            ...data,
-            name: item.trim()
-        }));
+         
+        // Mayn name no in entity in SGBD (ex. task_comments
+        // to be reviewed ! )
+        const { name, ...rest } = data ?? {};
+        let datas = (name ?? "").split(',').map(item => {
+            const trimmed = item.trim();
+            return {
+                ...rest,
+                ...(trimmed && { name: trimmed })
+            };
+        });
+        //let datas = (data?.name ?? "").split(',').map(item => ({
+        //    ...data,
+        //    name: item.trim()
+        //}));
+
         for (let ndata of datas) {
             try {
                 const resp = await new ApiCaller().post(`/api/${this.kind}s`, ndata)

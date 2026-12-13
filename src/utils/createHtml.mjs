@@ -46,7 +46,7 @@ function getIdentityDiv(entity, dialog) {
       id: `${entity.kind}_href_${entity.id}`,
       href: "javascript:void(0)",
       classes :["kanban-identity-link","tooltip"],
-      "data-tip" : `${entity.getKind()} #${entity.id}`,
+      "data-tip" : `${entity.getKind()} #${entity.id}\n ${entity.description}`,
       //innerHTML: `${getPastille(entity.is_open)} ${entity.getName()}`,
       innerHTML: `${entity.getName()}`,
       onclick: [editFn, { once: true }]

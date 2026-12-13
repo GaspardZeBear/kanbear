@@ -18,6 +18,7 @@ import { getIdentityDiv, getDeleteEntityDiv } from "../utils/createHtml.mjs"
 import { createElement } from "../utils/createElement.mjs"
 //import { buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
 import { diffWithNow } from "../utils/dateAndTime.mjs";
+import { DateOffset } from "./DateOffset.mjs"
 
 class Task extends KanbearEntity {
 
@@ -25,6 +26,12 @@ class Task extends KanbearEntity {
     static DUE_OK = 1
     static DUE_WARNED = 2
     static DUE_LATE = 4
+    static statusVisual = {
+        [Task.NODUE]: { klass: "", mark: "" },
+        [Task.DUE_OK]: { klass: "", mark: "+" },
+        [Task.DUE_WARNED]: { klass: "taskLateWarn", mark: "+" },
+        [Task.DUE_LATE]: { klass: "taskLate", mark: "-" },
+    }
 
     //------------------------------------------------------------------------
     constructor(task) {
@@ -97,15 +104,17 @@ class Task extends KanbearEntity {
         return (createElement("div", {
             classes: ["kanban-item-header"],
             children: [
-                name,
-                createElement("div", {
-                    classes: ["kanban-item-description"],
-                    textContent: this.task.description ?? "noDescription"
-                }),
+                //name,
+                //createElement("div", {
+                //    classes: ["kanban-item-description"],
+                //    textContent: this.task.description ?? "noDescription"
+                //}),
+
                 createElement("div", {
                     classes: ["kanban-assignee-name"],
-                    textContent: Kontext.getCurrentProject().assignees[this.task.assignee_id]?.name || "noAssignee"
-                })
+                    textContent: `\u{c6c3} ${Kontext.getCurrentProject().assignees[this.task.assignee_id]?.name || ""}`
+                }),
+                createElement("div", this.getDueElement()),
             ]
         }))
 
@@ -186,14 +195,58 @@ class Task extends KanbearEntity {
     }
 
     //------------------------------------------------------
-    getDueStatus(offset) {
-        const diffDue = diffWithNow(this.task.date_due);
+    // destructuring input parms
+    getDueElement({
+        icon = '\u{25F7}',
+        date = false,
+        delta = true
+        } = {}) {
+
+        if (!this.task.date_due) {
+            return ({ textContent: `${icon}` })
+        }
+        console.log("Task this.getDueElement()", this.task)
+        const offset = document.getElementById("dueWarning").value
+        const dueStatus = this.getDueStatus(offset)
+        if (dueStatus.status === Task.NODUE) {
+            return ({ textContent: `${icon}` })
+        }
+        return ({
+            classes: [Task.statusVisual[dueStatus.status].klass],
+            children: [
+                //createElement("span", {
+                //    textContent: `${this.task.date_due.substring(0, 13)}h`
+                //}),
+                //createElement("br", {}),
+                createElement("span", {
+                    textContent: `${icon} ${Task.statusVisual[dueStatus.status].mark}(${dueStatus.diffDue.formatted})`
+                })
+            ]
+        });
+    }
+
+    //------------------------------------------------------
+    getDueStatus(offset = "") {
+        let diffDue = diffWithNow(this.task.date_due);
         if (!diffDue) {
             return ({ status: Task.NODUE })
         }
-        if (diffDue.diffMs > 0) {
+        let withOffset = this.task.date_due
+        let diffDue1 = diffDue
+        if (offset.length > 0) {
+            try {
+                const dateOffset = new DateOffset(offset)
+                withOffset = dateOffset.apply(this.task.date_due)
+                diffDue1 = diffWithNow(withOffset);
+            } catch (err) {
+                console.log("Task getDueStatus err", err, this.task.name, this.task.date_due, "invalid offset", offset)
+            }
+        }
+
+        console.log("Task getDueStatus", this.task.name, this.task.date_due, offset, withOffset)
+        if (diffDue1.diffMs > 0) {
             return ({ status: Task.DUE_LATE, diffDue: diffDue })
-        } else if (-diffDue.diffMs / 1000 < 86400) {
+        } else if (-diffDue1.diffMs / 1000 < 86400) {
             return ({ status: Task.DUE_WARNED, diffDue: diffDue })
         }
         return ({ status: Task.DUE_OK, diffDue: diffDue })

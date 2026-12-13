@@ -169,36 +169,42 @@ export class KanbearListPanelTable {
   }
 
   //-----------------------------------------------------------------------------------
-  getDueTd(task) {
+  XgetDueTd(task) {
     console.log("KanbearListPanelTable this.getDueTd()",task,this.taskEntity)
-    const dueStatus = this.taskEntity.getDueStatus(0)
+    const offset=document.getElementById("dueWarning").value
+    const dueStatus = this.taskEntity.getDueStatus(offset)
     if (dueStatus.status === Task.NODUE) {
       return this.td("");
     }
-    const statusVisu = {
-      [Task.DUE_OK] : { klass:"",mark:"+"},
-      [Task.DUE_WARNED] : { klass:"taskLateWarn",mark:"+"},
-      [Task.DUE_LATE] : { klass:"taskLate",mark:"-"},
-    }
-
     return this.tdElement({
-      classes: [statusVisu[dueStatus.status].klass],
+      classes: [Task.statusVisual[dueStatus.status].klass],
       children: [
         createElement("span", {
           textContent: `${task.date_due.substring(0, 13)}h`
         }),
         createElement("br", {}),
         createElement("span", {
-          textContent: `${statusVisu[dueStatus.status].mark}(${dueStatus.diffDue.formatted})`
+          textContent: `${Task.statusVisual[dueStatus.status].mark}(${dueStatus.diffDue.formatted})`
         })
       ]
     });
   }
 
   //-----------------------------------------------------------------------------------
+  getDueTd(task) {
+    console.log("KanbearListPanelTable this.getDueTd()",task,this.taskEntity)
+    const offset=document.getElementById("dueWarning").value
+    const dueStatus = this.taskEntity.getDueStatus(offset)
+    if (dueStatus.status === Task.NODUE) {
+      return this.td("");
+    }
+    return this.tdElement(this.taskEntity.getDueElement({}));
+  }
+
+  //-----------------------------------------------------------------------------------
   getAssigneeTd(project, task) {
     const assigneeName = project?.assignees?.[task?.assignee_id]?.name ?? "";
-    return this.td(assigneeName);
+    return this.td(`\u{c6c3} ${assigneeName}`);
   }
 
   //-----------------------------------------------------------------------------------
