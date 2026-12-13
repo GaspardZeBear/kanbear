@@ -149,8 +149,9 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------
     static async openCloseTask(taskEntity, parms) {
-        console.log("Task closeTask()", taskEntity)
+        console.log("Task closeTask() before", taskEntity, "get", taskEntity.getOpen())
         taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
+        console.log("Task closeTask() after", taskEntity, "get", taskEntity.getOpen())
     }
 
 

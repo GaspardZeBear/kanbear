@@ -69,7 +69,11 @@ export class KanbearListPanelTable {
 
   //-----------------------------------------------------------------------------------
   getWorkspaceTd(project) {
-    return this.td(`${getPastille(project.workspace.is_open)} ${project.workspace.name}`);
+    return this.tdElement({
+      textContent : `${getPastille(project.workspace.is_open)} ${project.workspace.name}`,
+      classes : ["tooltip"],
+      "data-tip" : `workspace #${project.workspace.id}\n ${project.workspace.description||""}`,
+  });
   }
 
   //-----------------------------------------------------------------------------------
@@ -77,6 +81,8 @@ export class KanbearListPanelTable {
     const kanban = createElement('a', {
       href: "#",
       textContent: project.name,
+      classes : ["tooltip"],
+      "data-tip" : `project #${project.id}\n ${project.description||""}`,
       onclick: async () => {
         Kontext.setProject(project.id);
         const k = await KanbanPanel.builder();
@@ -96,14 +102,20 @@ export class KanbearListPanelTable {
 
   //-----------------------------------------------------------------------------------
   getSwimlaneTd(swimlane) {
-    return this.td(`${getPastille(swimlane.is_open)} ${swimlane.name}`);
+    return this.tdElement( {
+      textContent : `${getPastille(swimlane.is_open)} ${swimlane.name}`,
+      classes : ["tooltip"],
+      "data-tip" : `swimlane #${swimlane.id}\n ${swimlane.description||""}`,
+  });
   }
 
   //-----------------------------------------------------------------------------------
   getColumnTd(project, task) {
     return this.tdElement({
       style: `background-color:${project.columns[task.column_id].color}`,
-      textContent: `${project.columns[task.column_id].name}`
+      textContent: `${project.columns[task.column_id].name}`,
+      classes : ["tooltip"],
+      "data-tip" : `columns #${project.columns[task.column_id].id}\n ${project.columns[task.column_id].description||""}`,
     });
   }
 
@@ -113,6 +125,8 @@ export class KanbearListPanelTable {
     const taskDialog = createElement('a', {
       href: "#",
       textContent: task.name,
+      classes : ["tooltip"],
+      "data-tip" : `task #${task.id}\n ${task.description||""}`,
       onclick: async () => {
         const dialog = new TaskDialog();
         dialog.modify({ taskId: task.id });
