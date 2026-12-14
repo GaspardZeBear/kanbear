@@ -19,11 +19,11 @@
 
 <body>
 
+    <!-- 
     <div class="topbar" id="workspaceAndProject">
         <div class="topbar-name">
             <h1 style="margin-top: 0;">Kanbear</h1>
         </div>
-        <!-- https://www.pierre-giraud.com/html-css-apprendre-coder-cours/creation-menu-deroulant/ -->
         <div id="dropdown">
             <nav>
                 <ul>
@@ -50,7 +50,7 @@
                     <li class="dropdown" id="Kanboard"><a href="#">Kanboard</a>
                         <ul class="under">
                             <li><a id="kanboard" target="kanboard">Open kanboard</a></li>
-                            <!-- <li><a href="#">Migrate</a></li> -->
+                        
                             <li><span id="migrateFromKanboard">Migrate</span></li>
                         </ul>
                     </li>
@@ -60,20 +60,71 @@
                             <li><a href="#">gaspardzebear@hotmail.fr</a></li>
                         </ul>
                     </li>
-                    <!--
-                    <li class="dropdown"><a href="#">About</a>
+                                        <li class="dropdown"><a href="#">About</a>
                         <ul class="under">
                             <li><a href="#">Kanbear, powered by Gzb Ltd.</a></li>
                         </ul>
                     </li>
-                -->
+                
                 </ul>
             </nav>
         </div>
     </div>
+-->
+
+<header class="topbar" id="workspaceAndProject">
+    <div class="topbar-brand">
+        <h1>Kanbear</h1>
+    </div>
+
+    <nav class="topbar-nav" aria-label="Menu principal">
+        <details class="nav-dropdown">
+            <summary>Login</summary>
+            <ul class="dropdown-menu">
+                <li><a href="#" id="loginPanel">Login</a></li>
+                <li><a href="#" id="logoutPanel">Logout</a></li>
+                <li><a href="#" id="refreshRightsPanel">Refresh Rights</a></li>
+            </ul>
+        </details>
+
+        <details class="nav-dropdown" id="Actors">
+            <summary>Actors</summary>
+            <ul class="dropdown-menu">
+                <li><a href="#" id="assigneePanel">Assignees</a></li>
+                <li><a href="#" id="groupPanel">Groups</a></li>
+                <li><a href="#" id="userPanel">Users</a></li>
+                <li><a href="#" id="rightPanel">Rights</a></li>
+            </ul>
+        </details>
+
+        <details class="nav-dropdown" id="Tags">
+            <summary>Tags</summary>
+            <ul class="dropdown-menu">
+                <li><a href="#">Tags management</a></li>
+            </ul>
+        </details>
+
+        <details class="nav-dropdown" id="Kanboard">
+            <summary>Kanboard</summary>
+            <ul class="dropdown-menu">
+                <li><a href="#" id="kanboard" target="kanboard">Open Kanboard</a></li>
+                <li><button type="button" id="migrateFromKanboard">Migrate</button></li>
+            </ul>
+        </details>
+
+        <details class="nav-dropdown">
+            <summary>Contact</summary>
+            <ul class="dropdown-menu">
+                <li><a href="mailto:totor@gmail.fr">totor@gmail.fr</a></li>
+            </ul>
+        </details>
+    </nav>
+</header>
+
+
 
     <!-- Working items -->
-    <div class="topbar" style="display:flex;flex-direction:row;">
+    <div class="topbar" >
         <div class="topbar-name">
             <h3 style="margin-top:0px">Context</h3>
         </div>

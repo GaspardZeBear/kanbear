@@ -341,6 +341,7 @@ th {
 .select-wrapper {
     position: relative;
     width: 250px;
+    z-index: 999;
     Xheight: 65px;
     /* Hauteur fixe pour l'input + le select fermé */
 }
@@ -357,7 +358,7 @@ th {
     top: 26px;
     /* À ajuster selon la hauteur de votre input */
     left: 0;
-    z-index: 1000;
+    z-index: 999;
     background-color: white;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }

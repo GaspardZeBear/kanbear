@@ -147,6 +147,7 @@ class KanbanPanel {
         buildAddColumnButton(this.project.id),
         buildCollapseSwimlanesButton(this.project.id),
         buildTaskMassButton('dueShift',Task.dueShiftTask),
+        buildTaskMassButton('openClose',Task.openCloseTask),
         buildTaskMassButton('delete',Task.deleteTask),  
         createElement("span", { innerHTML: "Filtered by " }),
         this.kanboardFilter.toHtml(),

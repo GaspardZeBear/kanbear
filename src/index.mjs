@@ -52,6 +52,12 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
+    document.querySelectorAll('.nav-dropdown').forEach((dropdown) => {
+        dropdown.addEventListener('mouseleave', () => {
+            dropdown.removeAttribute('open');
+        });
+    });
+
 let rightsTimer = null;
 
 Kontext.niveauZoom = 1;

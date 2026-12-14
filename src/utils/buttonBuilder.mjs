@@ -359,6 +359,7 @@ function buildAddOpenCloseButton(id, value, callback) {
     const button = document.createElement('button')
     button.innerText = name
     button.id = `${name}Button`
+    button.disabled = mustDisable(WRITE)
     button.addEventListener('click', async () => {
       const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
       const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
@@ -366,6 +367,9 @@ function buildAddOpenCloseButton(id, value, callback) {
       if (name === 'dueShift') {
         offsetModal = new DateOffsetDialog('#offsetDialog');
         if (!await offsetModal.prompt()) return;
+      }
+      if (name === 'openClose') {
+        if (!confirm("Really toggle " + checkedIds)) return;
       }
       if (name === 'delete') {
         if (!confirm("Really delete " + checkedIds)) return;
