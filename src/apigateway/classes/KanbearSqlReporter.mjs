@@ -27,10 +27,27 @@ class KanbearSqlReporter {
     await this.getJsonReport()
   }
 
+  //----------------------------------------------------
+  addBooleanFilter(filters,queryKey, sqlColumn, invert = false) {
+    const val = this.query[queryKey];
+    if (val === "true" || val === "false") {
+      const boolVal = invert ? val === "false" : val === "true";
+      filters.push(`${sqlColumn}=${boolVal}`);
+    }
+  }
+
   //-----------------------------------------------------
   async selectPST(projectId) {
-    Konsol.log("KanboardSqlReporter.selectPST() query",this.query)
-    let filters=[]
+    Konsol.log("KanboardSqlReporter.selectPST() query", this.query)
+    let filters = []
+    this.addBooleanFilter(filters,"project.open", "t.is_open");
+    this.addBooleanFilter(filters,"swimlane.open", "s.is_open");
+    this.addBooleanFilter(filters,"task.open", "t.is_open");
+    this.addBooleanFilter(filters,"project.closed", "t.is_open",true);
+    this.addBooleanFilter(filters,"swimlane.closed", "s.is_open",true);
+    this.addBooleanFilter(filters,"task.closed", "t.is_open",true);
+    
+    /*
     if  ( this.query["project.open"] ) {
       filters.push("p.is_open=true")
     }
@@ -49,11 +66,13 @@ class KanbearSqlReporter {
     if  ( this.query["task.closed"] ) {
       filters.push("t.is_open=false")
     }
-    let filter=""
-    if (filters.length > 0 ) {
-      filter=" AND " + filters.join(" AND ")
+      */
+    let filter = ""
+
+    if (filters.length > 0) {
+      filter = " AND " + filters.join(" AND ")
     }
-    Konsol.log("KanbearSqlReporter.selectPST(projectId) filter",filter)
+    Konsol.log("KanbearSqlReporter.selectPST(projectId) filter", filter)
     let reqPST = `
       select 
         w.id wId,
@@ -96,7 +115,7 @@ class KanbearSqlReporter {
     //console.log(queryStmt.all())
   }
 
-   //-----------------------------------------------------
+  //-----------------------------------------------------
   async selectC(projectId) {
     Konsol.log("KanboardSqlReporter.selectC()")
     let reqC = `
@@ -121,7 +140,7 @@ class KanbearSqlReporter {
 
   //--------------------------------------------------------
   callAfterPST(err, httpCode, params) {
-     Konsol.log("KanbearSqlReporter.callAfterPST() <PSTResp>", params)
+    Konsol.log("KanbearSqlReporter.callAfterPST() <PSTResp>", params)
     this.PSTResp = params
     //return (params)
   }
@@ -146,11 +165,11 @@ class KanbearSqlReporter {
   //--------------------------------------------------------
   callAfterUsers(err, httpCode, params) {
     for (let row of params) {
-      this.usersMap[row.uId] = { name: row.uName}
+      this.usersMap[row.uId] = { name: row.uName }
     }
     //return (usersMap)
   }
-  
+
   //-----------------------------------------------------
   async selectAssignees() {
     Konsol.log("KanbearSqlReporter.selectAssignees()")
@@ -169,28 +188,28 @@ class KanbearSqlReporter {
   }
 
   //-----------------------------------------------------
-  async getJsonReport(projectId,query={}) {
+  async getJsonReport(projectId, query = {}) {
     let report = []
     let projectsMap = {}
-    this.query=query
+    this.query = query
     const pstPromises = this.selectPST(projectId)
     const cPromises = this.selectC(projectId)
     //console.log("<pcstPromises>", pcstPromises)
     const usersPromise = this.selectUsers()
     const assigneesPromise = this.selectAssignees()
-    let [pst, pc, usersMap,assigneesMap] = await Promise.all([pstPromises, cPromises, usersPromise,assigneesPromise])
+    let [pst, pc, usersMap, assigneesMap] = await Promise.all([pstPromises, cPromises, usersPromise, assigneesPromise])
 
     Konsol.log("KanbearSqlReporter.getJsonReport <PSTResp>", this.PSTResp)
     //-- turn into table
-    if ( this.PSTResp.length == 0) {
-      return(projectsMap)
+    if (this.PSTResp.length == 0) {
+      return (projectsMap)
     }
-    
+
     for (let row of this.PSTResp) {
       //console.log(row)
       if (!projectsMap[row.pId]) {
         projectsMap[row.pId] = {}
-        projectsMap[row.pId].workspace = { name: row.wName, id: row.wId, is_open:row.wIsOpen }
+        projectsMap[row.pId].workspace = { name: row.wName, id: row.wId, is_open: row.wIsOpen }
         projectsMap[row.pId].name = row.pName
         projectsMap[row.pId].id = row.pId
         projectsMap[row.pId].is_open = row.pIsOpen
@@ -209,15 +228,15 @@ class KanbearSqlReporter {
         continue
       }
       if (!projectsMap[row.pId].swimlanes[row.sId]) {
-        projectsMap[row.pId].swimlanes[row.sId] = { 
-          id: row.sId, 
+        projectsMap[row.pId].swimlanes[row.sId] = {
+          id: row.sId,
           project_id: row.pId,
           is_open: row.sIsOpen,
-          name: row.sName, 
-          description: 
-          row.sDescription, 
+          name: row.sName,
+          description:
+            row.sDescription,
           tasks: {}
-         }
+        }
       }
       // Beware of left/righ join, task may be null 
       //console.log("row.tId",row.tId)
@@ -257,7 +276,7 @@ class KanbearSqlReporter {
     for (let p in projectsMap) {
       report.push(projectsMap[p])
     }
-    
+
     //console.log(report)
     //console.log(usersMap)
     //return (report)

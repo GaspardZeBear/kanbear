@@ -61,7 +61,7 @@ class Kontext {
         Kontext.currentUserId = null
         Kontext.currentUserName = null
         Kontext.collapseSwimlanes = { all: false, collapsed: new Set(), expanded: new Set() }
-        Kontext.highlightedSwimlane = 0 
+        Kontext.highlightedSwimlane = 0
         console.log("Kontext init() ends")
     }
 
@@ -138,15 +138,15 @@ class Kontext {
         return (Kontext.collapseSwimlanes.all)
     }
 
-    
+
     //--------------------------------------------------------------
     static setHighlightedSwimlane(swimlaneId) {
         Kontext.highlightedSwimlane = swimlaneId
     }
-    
+
     //--------------------------------------------------------------
     static getHighlightedSwimlane() {
-        return(Kontext.highlightedSwimlane)
+        return (Kontext.highlightedSwimlane)
     }
 
     //--------------------------------------------------------------
@@ -329,10 +329,12 @@ class Kontext {
 
     //--------------------------------------------------------------
     static async loadKanbearJsonBulkData(parms = { useKontext: true, projectId: null }) {
+        console.log("Kontext.loadKanbearJsonBulkData() from kanbear parms ", parms)
         try {
-
+            console.log("Kontext.loadKanbearJsonBulkData() from kanbear try")
             // Do not take in account project open or closed !!!!
             let query = getOpenCloseQueryParms(['swimlane', 'task'])
+            console.log("Kontext.loadKanbearJsonBulkData() from kanbear query ", query)
             let projectId = parms.useKontext ? Kontext.currentProjectId : parms.projectId
             console.log("Kontext.loadKanbearJsonBulkData() from kanbear projectId ", projectId)
             if (!projectId) {
