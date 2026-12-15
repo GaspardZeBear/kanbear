@@ -124,6 +124,7 @@
 
 
     <!-- Working items -->
+     <!--
     <div class="topbar" >
         <div class="topbar-name">
             <h3 style="margin-top:0px">Context</h3>
@@ -175,6 +176,40 @@
             </div>
         </div>
     </div>
+-->
+    <div class="topbar context-bar">
+    <div class="topbar-name">
+        <h3>Context</h3>
+    </div>
+    <div id="kanbearWorkspacesDiv"></div>
+    <div id="kanbearProjectsDiv"></div>
+    
+    <div>
+        <div class="infos"><b>Workspace</b></div>
+        <div class="infos" id="workspace"><p>No selection</p></div>
+    </div>
+
+    <div>
+        <div class="infos"><b>Project</b></div>
+        <div class="infos" id="project"><p>No selection</p></div>
+    </div>
+
+    <div>
+        <div class="infos"><b>User</b></div>
+        <div class="infos" id="user"><p>No User</p></div>
+    </div>
+
+    <div>
+        <div class="infos"><b>isAdmin</b></div>
+        <div class="infos" id="isAdmin"><p>?</p></div>
+    </div>
+
+    <div>
+        <div class="infos"><b>Message</b></div>
+        <div class="infos" id="message"></div>
+    </div>
+</div>
+
 
     <!-- Filtres OC -->
     <div class="topbar">
@@ -236,7 +271,7 @@
                 <label for="columnFilter">Column</label>
                 <input type="text" id="columnFilter" placeholder=".*">
             </div>
-            <div class="filter-group">
+            <div class="filter-group tooltip" data-tip=".* : All,^.+$ : Not empty,^$ : Empty,toto : match toto">
                 <label for="assigneeFilter">Assignee</label>
                 <input list="assigneeList" type="text" id="assigneeFilter">
                 <datalist id="assigneeList">
@@ -245,12 +280,14 @@
                     <option value="^$">
                     <option value="Toto">
                 </datalist>
+                <!--
                 <small style="display: block; color: #030303; font-size: 0.8em; margin-top: 4px;">
                     <code>.*</code>:All,
                     <code>^.+$</code>:Not Empty,
                     <code>^$</code>:Empty,
                     <code>toto</code>:Match toto
                 </small>
+                -->
             </div>
             <div class="filter-group">
                 <label for="dueWarning">DueWarning</label>

@@ -12,6 +12,7 @@ function getFiltersMap() {
         taskFilter: document.getElementById('taskFilter').value,
         columnFilter: document.getElementById('columnFilter').value,
         assigneeFilter: document.getElementById('assigneeFilter').value,
+        dueWarning: document.getElementById('dueWarning').value,
         OCFilter: {
             workspace: {
                 val: document.getElementById("workspacesOCSelect").value,

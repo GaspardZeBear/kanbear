@@ -48,7 +48,7 @@ async function selectBoxBuilder(params) {
   fakeOption.innerHTML = '- No selection  -'
   select.appendChild(fakeOption)
 
-  items.forEach((item, idx) => {
+  items.sort((a, b) => a.name.localeCompare(b.name)).forEach((item, idx) => {
     //console.log(item)
     const option = document.createElement('option')
     option.setAttribute("value", item.id)
@@ -77,7 +77,7 @@ async function selectBoxBuilder(params) {
   // Ouvre sur 5 lignes quand on interagit avec le champ ou le select
 
   
-  const ouvrirListe = () => select.size = 5;
+  const ouvrirListe = () => select.size = items.length+1;
   const fermerListe = () => select.size = 1;
 
   filter.addEventListener('focus', ouvrirListe);

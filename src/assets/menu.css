@@ -100,6 +100,102 @@
     background-color: #f1f5f9;
 }
 
+/* Barre de contexte alignée en haut et à gauche */
+.context-bar {
+    display: flex;
+    align-items: flex-start;    /* Aligne tous les blocs enfants tout en haut */
+    justify-content: flex-start;/* Aligne tout le contenu à gauche (comme demandé précédemment) */
+    gap: 2rem;                  /* Espace propre entre chaque colonne */
+    padding: 0.75rem 1.5rem;
+}
+
+/* Supprime les marges par défaut des titres et paragraphes pour un alignement parfait */
+.context-bar h3,
+.context-bar p {
+    margin: 0;
+}
+
+.context-bar .infos {
+    margin-bottom: 0.25rem;
+}
+
+/* ==========================================================================
+   BLOCS DE SÉLECTION AVEC RECHERCHE (WORKSPACE & PROJECT)
+   ========================================================================== */
+
+/* 1. Le conteneur principal réserve la place pour le label + le champ de recherche */
+#kanbearWorkspacesDiv,
+#kanbearProjectsDiv {
+    position: relative;
+    min-width: 220px;
+    padding-bottom: 38px; /* Réserve la hauteur exacte du <select> fermé en dessous */
+}
+
+/* 2. Organisation verticale propre du label et du champ de recherche */
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.filter-group label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Bouton +W / +P */
+.add-item-btn {
+    padding: 2px 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    background-color: #1fa208;
+}
+
+.add-item-btn:hover {
+    xbackground-color: #9df96c;
+}
+
+/* Champ de recherche "Search ..." */
+.filter-group input[type="text"] {
+    width: 100%;
+    padding: 5px 8px;
+    font-size: 0.85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+/* 3. La select box se place juste SOUS le champ de recherche et flotte au dépliage */
+#kanbearWorkspacesDiv select,
+#kanbearProjectsDiv select {
+    position: absolute;
+    top: calc(100% - 34px); /* Se cale exactement sous le champ Search */
+    left: 0;
+    width: 100%;
+    z-index: 500;
+
+    padding: 6px 8px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    color: #1e293b;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+}
+
+#kanbearWorkspacesDiv select:focus,
+#kanbearProjectsDiv select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+}
 
 /*
 *{
