@@ -133,8 +133,8 @@
 
 /* 2. Organisation verticale propre du label et du champ de recherche */
 .filter-group {
-    display: flex;
-    flex-direction: column;
+    xdisplay: flex;
+    flex-direction: row;
     gap: 4px;
 }
 

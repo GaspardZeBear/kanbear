@@ -27,6 +27,11 @@ body {
     gap: 5px;
 }
 
+.infoRow {
+    display: flex;
+    align-items: center; /* Aligne verticalement les deux blocs */
+    gap: 8px;            /* Ajoute un espace propre entre le label et la valeur */
+}
 
 .topbar {
     background: pink;

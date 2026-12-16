@@ -72,59 +72,59 @@
     </div>
 -->
 
-<header class="topbar" id="workspaceAndProject">
-    <div class="topbar-brand">
-        <h1>Kanbear</h1>
-    </div>
+    <header class="topbar" id="workspaceAndProject">
+        <div class="topbar-brand">
+            <h1>Kanbear</h1>
+        </div>
 
-    <nav class="topbar-nav" aria-label="Menu principal">
-        <details class="nav-dropdown">
-            <summary>Login</summary>
-            <ul class="dropdown-menu">
-                <li><a href="#" id="loginPanel">Login</a></li>
-                <li><a href="#" id="logoutPanel">Logout</a></li>
-                <li><a href="#" id="refreshRightsPanel">Refresh Rights</a></li>
-            </ul>
-        </details>
+        <nav class="topbar-nav" aria-label="Menu principal">
+            <details class="nav-dropdown">
+                <summary>Login</summary>
+                <ul class="dropdown-menu">
+                    <li><a href="#" id="loginPanel">Login</a></li>
+                    <li><a href="#" id="logoutPanel">Logout</a></li>
+                    <li><a href="#" id="refreshRightsPanel">Refresh Rights</a></li>
+                </ul>
+            </details>
 
-        <details class="nav-dropdown" id="Actors">
-            <summary>Actors</summary>
-            <ul class="dropdown-menu">
-                <li><a href="#" id="assigneePanel">Assignees</a></li>
-                <li><a href="#" id="groupPanel">Groups</a></li>
-                <li><a href="#" id="userPanel">Users</a></li>
-                <li><a href="#" id="rightPanel">Rights</a></li>
-            </ul>
-        </details>
+            <details class="nav-dropdown" id="Actors">
+                <summary>Actors</summary>
+                <ul class="dropdown-menu">
+                    <li><a href="#" id="assigneePanel">Assignees</a></li>
+                    <li><a href="#" id="groupPanel">Groups</a></li>
+                    <li><a href="#" id="userPanel">Users</a></li>
+                    <li><a href="#" id="rightPanel">Rights</a></li>
+                </ul>
+            </details>
 
-        <details class="nav-dropdown" id="Tags">
-            <summary>Tags</summary>
-            <ul class="dropdown-menu">
-                <li><a href="#">Tags management</a></li>
-            </ul>
-        </details>
+            <details class="nav-dropdown" id="Tags">
+                <summary>Tags</summary>
+                <ul class="dropdown-menu">
+                    <li><a href="#">Tags management</a></li>
+                </ul>
+            </details>
 
-        <details class="nav-dropdown" id="Kanboard">
-            <summary>Kanboard</summary>
-            <ul class="dropdown-menu">
-                <li><a href="#" id="kanboard" target="kanboard">Open Kanboard</a></li>
-                <li><button type="button" id="migrateFromKanboard">Migrate</button></li>
-            </ul>
-        </details>
+            <details class="nav-dropdown" id="Kanboard">
+                <summary>Kanboard</summary>
+                <ul class="dropdown-menu">
+                    <li><a href="#" id="kanboard" target="kanboard">Open Kanboard</a></li>
+                    <li><button type="button" id="migrateFromKanboard">Migrate</button></li>
+                </ul>
+            </details>
 
-        <details class="nav-dropdown">
-            <summary>Contact</summary>
-            <ul class="dropdown-menu">
-                <li><a href="mailto:totor@gmail.fr">totor@gmail.fr</a></li>
-            </ul>
-        </details>
-    </nav>
-</header>
+            <details class="nav-dropdown">
+                <summary>Contact</summary>
+                <ul class="dropdown-menu">
+                    <li><a href="mailto:totor@gmail.fr">totor@gmail.fr</a></li>
+                </ul>
+            </details>
+        </nav>
+    </header>
 
 
 
     <!-- Working items -->
-     <!--
+    <!--
     <div class="topbar" >
         <div class="topbar-name">
             <h3 style="margin-top:0px">Context</h3>
@@ -178,37 +178,48 @@
     </div>
 -->
     <div class="topbar context-bar">
-    <div class="topbar-name">
-        <h3>Context</h3>
-    </div>
-    <div id="kanbearWorkspacesDiv"></div>
-    <div id="kanbearProjectsDiv"></div>
+        <div class="topbar-name">
+            <h3>Context</h3>
+        </div>
+
+        
+        <div id="kanbearWorkspacesDiv"></div>
+        <div id="kanbearProjectsDiv"></div>
+   
+            
+        <div class="infoRow">
+            <div class="infos"><b>Workspace</b></div>
+            <div class="infos" id="workspace">
+                <p>No selection</p>
+            </div>
+        </div>
     
-    <div>
-        <div class="infos"><b>Workspace</b></div>
-        <div class="infos" id="workspace"><p>No selection</p></div>
-    </div>
+        <div class="infoRow">
+            <div class="infos"><b>Project</b></div>
+            <div class="infos" id="project">
+                <p>No selection</p>
+            </div>
+        </div>
 
-    <div>
-        <div class="infos"><b>Project</b></div>
-        <div class="infos" id="project"><p>No selection</p></div>
-    </div>
+        <div>
+            <div class="infos"><b>User</b></div>
+            <div class="infos" id="user">
+                <p>No User</p>
+            </div>
+        </div>
 
-    <div>
-        <div class="infos"><b>User</b></div>
-        <div class="infos" id="user"><p>No User</p></div>
-    </div>
+        <div>
+            <div class="infos"><b>isAdmin</b></div>
+            <div class="infos" id="isAdmin">
+                <p>?</p>
+            </div>
+        </div>
 
-    <div>
-        <div class="infos"><b>isAdmin</b></div>
-        <div class="infos" id="isAdmin"><p>?</p></div>
+        <div>
+            <div class="infos"><b>Message</b></div>
+            <div class="infos" id="message"></div>
+        </div>
     </div>
-
-    <div>
-        <div class="infos"><b>Message</b></div>
-        <div class="infos" id="message"></div>
-    </div>
-</div>
 
 
     <!-- Filtres OC -->
