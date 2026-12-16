@@ -8,7 +8,8 @@ import {
     buildAddOpenCloseButton,
     buildTasksCommentsButton,
     buildDeleteEntityButton,
-    buildOpenCloseButton
+    buildOpenCloseButton,
+    buildTaskMassActionButton,
 } from "../utils/buttonBuilder.mjs"
 import { buildSelectEntityCheckbox } from "../utils/checkBoxBuilder.mjs"
 import { buildTasksCommentsLink } from "../utils/linkBuilder.mjs"
@@ -20,6 +21,7 @@ import { createElement } from "../utils/createElement.mjs"
 //import { buildDeleteEntityButton } from "../utils/buttonBuilder.mjs"
 import { diffWithNow } from "../utils/dateAndTime.mjs";
 import { DateOffset } from "./DateOffset.mjs"
+import { selectBoxBuilder } from "../utils/selectBoxBuilder.mjs"
 
 class Task extends KanbearEntity {
 
@@ -141,7 +143,6 @@ class Task extends KanbearEntity {
         taskEntity.setData("date_due", newDate)
     }
 
-
     //-----------------------------------------------------------------------------------------
     static async deleteTask(taskEntity, parms) {
         console.log("Task deleteTask()", taskEntity)
@@ -154,6 +155,27 @@ class Task extends KanbearEntity {
         console.log("Task closeTask() after", taskEntity, "get", taskEntity.getOpen())
     }
 
+    //---------------------------------------------------------------------------------------
+    static buildTaskMassSelectBox() {
+        let sb=selectBoxBuilder({
+            domId:'taskMaskSelectBox',
+            //boxLabel : 'taskMassAction',
+            klass:"filter-group",
+            items: [
+                {id:'dueShift',name:'dueShift'},
+                {id:'openClose',name:'openClose'},
+                {id:'delete',name:'delete'}
+            ],
+            buttons: [buildTaskMassActionButton("taskMassAction",{
+                'dueShift' : Task.dueShiftTask,
+                'openClose' : Task.openCloseTask,
+                'delete' : Task.deleteTask
+            })],
+            filter : false,
+            labelText: "",
+        })
+        return(sb)
+    }
 
     //---------------------------------------------------------------------
     getTopLineDiv() {

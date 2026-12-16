@@ -389,6 +389,44 @@ function buildAddOpenCloseButton(id, value, callback) {
     return (button)
   }
 
+  //----------------------------------------------------------------
+ function buildTaskMassActionButton(name, func) {
+    const button = document.createElement('button')
+    
+    button.innerText = name
+    button.id = `${name}Button`
+    button.disabled = mustDisable(WRITE)
+    button.addEventListener('click', async () => {
+      const action=document.getElementById('taskMaskSelectBox').value
+      alert(action)
+      const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
+      const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
+      let offsetModal
+      if (name === 'dueShift') {
+        offsetModal = new DateOffsetDialog('#offsetDialog');
+        if (!await offsetModal.prompt()) return;
+      }
+      if (name === 'openClose') {
+        if (!confirm("Really toggle " + checkedIds)) return;
+      }
+      if (name === 'delete') {
+        if (!confirm("Really delete " + checkedIds)) return;
+        if (!confirm("Really sure to delete " + checkedIds)) return;
+      }
+      for (let ref of checkedIds) {
+        const taskId = Ref.getTaskIdFromRef(ref)
+        let taskEntity = new Task()
+        taskEntity.setId(taskId)
+        await taskEntity.get()
+        await func[action](taskEntity, { dueShift: { offsetModal: offsetModal } })
+        await taskEntity.patch()
+      }
+      sendEvent("taskModified", {})
+    }
+    )
+    return (button)
+  }
+
 export {
   buildAddColumnButton,
   buildAddSwimlaneButton,
@@ -405,5 +443,6 @@ export {
   buildAddOpenCloseButton,
   buildTasksCommentsButton,
   buildOpenCloseButton,
-  buildTaskMassButton
+  buildTaskMassButton,
+  buildTaskMassActionButton
 }

@@ -267,24 +267,24 @@
 
         <div class="regExpFilter" style="display:flex;flex-direction:row;">
             <div class="filter-group">Workspace
-                <input type="text" id="workspaceFilter" placeholder=".*">
+                <input type="text" id="workspaceFilter" placeholder=".*" size="10">
             </div>
             <div class="filter-group">Project
-                <input type="text" id="projectFilter" placeholder=".*">
+                <input type="text" id="projectFilter" placeholder=".*" size="10">
             </div>
             <div class="filter-group">Swimlane
-                <input type="text" id="swimlaneFilter" placeholder=".*">
+                <input type="text" id="swimlaneFilter" placeholder=".*" size="10">
             </div>
             <div class="filter-group">Task
-                <input type="text" id="taskFilter" placeholder=".*">
+                <input type="text" id="taskFilter" placeholder=".*" size="10">
             </div>
             <div class="filter-group">
                 <label for="columnFilter">Column</label>
-                <input type="text" id="columnFilter" placeholder=".*">
+                <input type="text" id="columnFilter" placeholder=".*" size="10">
             </div>
             <div class="filter-group tooltip" data-tip=".* : All,^.+$ : Not empty,^$ : Empty,toto : match toto">
                 <label for="assigneeFilter">Assignee</label>
-                <input list="assigneeList" type="text" id="assigneeFilter">
+                <input list="assigneeList" type="text" id="assigneeFilter"  size="10">
                 <datalist id="assigneeList">
                     <option value=".*">
                     <option value="^.+$">
@@ -302,7 +302,7 @@
             </div>
             <div class="filter-group">
                 <label for="dueWarning">DueWarning</label>
-                <input type="text" id="dueWarning" placeholder="+1d">
+                <input type="text" id="dueWarning" placeholder="+1d"  size="10">
             </div>
             <div class="filter-group">
                 <label for="dueWarned">DueWarned</label>

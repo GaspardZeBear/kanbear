@@ -127,7 +127,7 @@ class KanbanPanel {
       document.getElementById(this.htmlElement).innerHTML = `Project not displayable ${cause}`
       return
     }
-    document.getElementById(`${this.htmlElement}Header`).replaceChildren(this.buildTitleLine())
+    document.getElementById(`${this.htmlElement}Header`).replaceChildren(await this.buildTitleLine())
     document.getElementById(this.htmlElement).replaceChildren()
     this.buildKanbanDivsForProject(this.project)
     //this.buildkColumnsQuerySelectors(this.projects[0])
@@ -138,7 +138,8 @@ class KanbanPanel {
   }
 
   //-----------------------------------------------------------------------------
-  buildTitleLine() {
+  async buildTitleLine() {
+    const taskMassSelectBox=await Task.buildTaskMassSelectBox()
     return createElement('div', {
       classes: ["kanban-item-topline"],
       children: [
@@ -146,9 +147,10 @@ class KanbanPanel {
         buildAddSwimlaneButton(this.project.id),
         buildAddColumnButton(this.project.id),
         buildCollapseSwimlanesButton(this.project.id),
-        buildTaskMassButton('dueShift',Task.dueShiftTask),
-        buildTaskMassButton('openClose',Task.openCloseTask),
-        buildTaskMassButton('delete',Task.deleteTask),  
+        taskMassSelectBox,
+        //buildTaskMassButton('dueShift',Task.dueShiftTask),
+        //buildTaskMassButton('openClose',Task.openCloseTask),
+        //buildTaskMassButton('delete',Task.deleteTask),  
         createElement("span", { innerHTML: "Filtered by " }),
         this.kanboardFilter.toHtml(),
         buildDeleteEntityButton(this.projectEntity, mustDisable(DELETE), async () => {

@@ -9,12 +9,13 @@ async function selectBoxBuilder(params) {
   let buttons = params.buttons ? params.buttons : []
   let klass = params.klass
   let selected = params.selected
+  let filter = params.filter ?? true
   let selectedOption = params.selectedOption
   ////"filter-group") {
 
   //console.log("selectBoxBuilder", items)
-  const itemDiv = document.createElement("div",{
-    
+  const itemDiv = document.createElement("div", {
+
   })
   const classes = klass.split(" ")
   for (let c of classes) {
@@ -30,11 +31,9 @@ async function selectBoxBuilder(params) {
   for (let button of buttons) {
     label.appendChild(button)
   }
-  // label.innerHTML = labelText
-
-
-  const select = createElement("select",{
-    classes:["select-wrapper"]
+  
+  const select = createElement("select", {
+    classes: ["select-wrapper"]
   })
 
   select.setAttribute("name", boxLabel)
@@ -66,41 +65,37 @@ async function selectBoxBuilder(params) {
     }
     select.appendChild(option)
   })
-  
-  const filterId = `${domId}Filter`
-  const filter = createElement("input", {
-    id: filterId,
-    type: 'text',
-    placeholder: 'Search ...'
-  })
-  //const select = document.getElementById('mon-select');
-  // Ouvre sur 5 lignes quand on interagit avec le champ ou le select
 
-  
-  const ouvrirListe = () => select.size = items.length+1;
+  const ouvrirListe = () => select.size = items.length + 1;
   const fermerListe = () => select.size = 1;
-
-  filter.addEventListener('focus', ouvrirListe);
   select.addEventListener('focus', ouvrirListe);
 
   // Referme quand on quitte les deux éléments ou après un choix
   select.addEventListener('change', fermerListe);
   select.addEventListener('blur', fermerListe);
-  filter.addEventListener('blur', (e) => {
-    if (e.relatedTarget !== select) fermerListe();
-  });
-  
 
-
-  const options = Array.from(select.options); 
-  filter.addEventListener('input', () => {
-    const search = filter.value.toLowerCase();
-    options.forEach(opt => {
-      opt.hidden = !opt.text.toLowerCase().includes(search);
-    });
-  });
   itemDiv.appendChild(label)
-  itemDiv.appendChild(filter)
+  if (filter) {
+    const options = Array.from(select.options);
+    const filterId = `${domId}Filter`
+    const filterInput = createElement("input", {
+      id: filterId,
+      type: 'text',
+      placeholder: 'Search ...'
+    })
+    filterInput.addEventListener('focus', ouvrirListe); 
+    filterInput.addEventListener('blur', (e) => {
+      if (e.relatedTarget !== select) fermerListe();
+    });
+
+    filterInput.addEventListener('input', () => {
+      const search = filterInput.value.toLowerCase();
+      options.forEach(opt => {
+        opt.hidden = !opt.text.toLowerCase().includes(search);
+      });
+    });
+    itemDiv.appendChild(filterInput)
+  }
   itemDiv.appendChild(select)
 
   //console.log("selectBoxBuilder() <itemDiv>",itemDiv)
