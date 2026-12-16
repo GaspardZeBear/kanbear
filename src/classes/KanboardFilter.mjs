@@ -31,10 +31,10 @@ class KanboardFilter {
     const regexp = (filter.toString() === '/(?:)/' || filter.toString() === '/.*/') ? null : filter.source
     const oc = this.OCFilter[label]?.val ?? null
     if (regexp === null && oc === null) return null
-    let ocSpan
-    let button
+    //let ocSpan
+    let regExpbutton = null
     if (regexp) {
-      button = createElement('button', {
+        regExpbutton = createElement('button', {
         classes: ["filterNameButton"],
         innerHTML: ` ${regexp}`,
         onclick: () => {
@@ -43,20 +43,31 @@ class KanboardFilter {
         }
       })
     }
-    if (oc) {
-      ocSpan = createElement('span', {
+    //if (oc) {
+      //ocSpan = createElement('span', {
+      //  innerHTML: ` ${oc}`,
+      //})
+    let ocButton = createElement('button', {
+        classes: ["filterOCButton"],
         innerHTML: ` ${oc}`,
+        onclick: () => {
+          let val = document.getElementById(`${label}sOCSelect`).value
+          const nextVal = { All: "Opened", Opened: "Closed", Closed: "All" };
+          document.getElementById(`${label}sOCSelect`).value = nextVal[val] ?? "All";
+          sendEvent("filterReset", {})
+        }
       })
-    }
+    //}
 
     return (createElement('span', {
+      style : "border : 1px solid black;margin:2px;padding : 2px",
       children: [
         createElement('span', {
           classes: ["filterName"],
           innerHTML: ` ${label}`
         }),
-        ocSpan,
-        button
+        ocButton,
+        regExpbutton
       ]
     }))
   }
