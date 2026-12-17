@@ -523,3 +523,56 @@ th {
     z-index: 9999;
     opacity: 1;
 }
+
+      .dp-modal {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 20px;
+        min-width: 280px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        font-family: sans-serif;
+      }
+      .dp-modal::backdrop {
+        background: rgba(0, 0, 0, 0.45);
+      }
+      .dp-content {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .dp-title {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+      .dp-input {
+        padding: 8px;
+        font-size: 1rem;
+        border: 1px solid #aaa;
+        border-radius: 4px;
+      }
+      .dp-hint {
+        color: #666;
+        font-size: 0.8rem;
+      }
+      .dp-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .dp-btn {
+        padding: 6px 14px;
+        border-radius: 4px;
+        cursor: pointer;
+        border: 1px solid #ccc;
+        font-size: 0.95rem;
+      }
+      .dp-btn-cancel {
+        background: #f3f3f3;
+        color: #333;
+      }
+      .dp-btn-confirm {
+        background: #0066cc;
+        color: white;
+        border-color: #0055aa;
+      }

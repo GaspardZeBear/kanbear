@@ -182,18 +182,18 @@
             <h3>Context</h3>
         </div>
 
-        
+
         <div id="kanbearWorkspacesDiv"></div>
         <div id="kanbearProjectsDiv"></div>
-   
-            
+
+
         <div class="infoRow">
             <div class="infos"><b>Workspace</b></div>
             <div class="infos" id="workspace">
                 <p>No selection</p>
             </div>
         </div>
-    
+
         <div class="infoRow">
             <div class="infos"><b>Project</b></div>
             <div class="infos" id="project">
@@ -284,7 +284,7 @@
             </div>
             <div class="filter-group tooltip" data-tip=".* : All,^.+$ : Not empty,^$ : Empty,toto : match toto">
                 <label for="assigneeFilter">Assignee</label>
-                <input list="assigneeList" type="text" id="assigneeFilter"  size="10">
+                <input list="assigneeList" type="text" id="assigneeFilter" size="10">
                 <datalist id="assigneeList">
                     <option value=".*">
                     <option value="^.+$">
@@ -302,7 +302,7 @@
             </div>
             <div class="filter-group">
                 <label for="dueWarning">DueWarning</label>
-                <input type="text" id="dueWarning" placeholder="+1d"  size="10">
+                <input type="text" id="dueWarning" placeholder="+1d" size="10">
             </div>
             <div class="filter-group">
                 <label for="dueWarned">DueWarned</label>
@@ -344,7 +344,7 @@
 
     <dialog id="offsetDialog">
         <form method="dialog" id="offsetForm">
-            <h3>Décaler la date</h3>
+            <h3>shift date</h3>
             <label for="offsetInput">
                 Offset (ex: <code>+1m2d4h</code>, <code>3d</code>, <code>-2h</code>) :
             </label>
@@ -354,6 +354,19 @@
             <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end;">
                 <button type="button" id="cancelOffset">Annuler</button>
                 <button type="submit">Appliquer</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="dateDialog">
+        <form method="dialog" class="modal-content">
+            <h3>Choose date and time</h3>
+
+            <input type="datetime-local" id="dateTimeInput" required>
+
+            <div class="modal-actions">
+                <button type="button" id="cancelDateBtn">Annuler</button>
+                <button type="submit" id="confirmDateBtn">Valider</button>
             </div>
         </form>
     </dialog>

@@ -144,6 +144,15 @@ class Task extends KanbearEntity {
     }
 
     //-----------------------------------------------------------------------------------------
+    static async dueChangeTask(taskEntity, parms) {
+        console.log("Task dueChangeTask()",parms)
+        //const offsetModal = parms.dueShift.offsetModal
+        //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
+        //taskEntity.setData("date_due", newDate)
+        taskEntity.setData("date_due", parms.dueChange)
+    }
+
+    //-----------------------------------------------------------------------------------------
     static async deleteTask(taskEntity, parms) {
         console.log("Task deleteTask()", taskEntity)
     }
@@ -163,11 +172,13 @@ class Task extends KanbearEntity {
             klass:"filter-group",
             items: [
                 {id:'dueShift',name:'dueShift'},
+                {id:'dueChange',name:'dueChange'},
                 {id:'openClose',name:'openClose'},
                 {id:'delete',name:'delete'}
             ],
             buttons: [buildTaskMassActionButton("taskMassAction",{
                 'dueShift' : Task.dueShiftTask,
+                'dueChange' : Task.dueChangeTask,
                 'openClose' : Task.openCloseTask,
                 'delete' : Task.deleteTask
             })],

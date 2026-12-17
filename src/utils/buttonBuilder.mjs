@@ -15,12 +15,13 @@ import { isAdmin, mustDisable, REFERENCE, READ, WRITE } from "../utils/rights.mj
 import { createElement } from "./createElement.mjs"
 import { getOpenCloseClass, getOpenCloseSymbol } from "./openClose.mjs"
 import { DateOffsetDialog } from "../classes/DateOffsetDialog.mjs"
+import { DatePickerDialog } from "../classes/DatePickerDialog.mjs"
 import { Ref } from '../classes/Ref.mjs'
 
 //------------------------------------------------------------------------
 function buildCollapseSwimlanesButton(projectId) {
   //let projectId = this.project.id
-  const action=Kontext.getCollapseSwimlanes() ? 'expandSwimlanes':'collapseSwimlanes'
+  const action = Kontext.getCollapseSwimlanes() ? 'expandSwimlanes' : 'collapseSwimlanes'
   let collapseButton = createElement('button', {
     id: "collapseSwimlanesButton",
     innerHTML: action,
@@ -30,9 +31,9 @@ function buildCollapseSwimlanesButton(projectId) {
   //collapseButton.setAttribute("data-project-id", projectId)
   //collapseButton.innerHTML = "Collapse"
   let collapseFn = function (ev) {
-    console.log("collapseButton event Listener fired collapse",Kontext.getCollapseSwimlanes())
+    console.log("collapseButton event Listener fired collapse", Kontext.getCollapseSwimlanes())
     ev.stopPropagation();
-    Kontext.setCollapseSwimlanes( !Kontext.getCollapseSwimlanes())
+    Kontext.setCollapseSwimlanes(!Kontext.getCollapseSwimlanes())
     sendEvent("collapseSwimlanes", { detail: Kontext.getCollapseSwimlanes() })
   }
   //removeEventListener("click", addSwimlaneFn)
@@ -42,16 +43,16 @@ function buildCollapseSwimlanesButton(projectId) {
 
 //------------------------------------------------------------------------
 function buildCollapseSwimlaneButton(swimlaneId) {
-  const action=Kontext.isSwimlaneCollapsed(swimlaneId) ? 'expandSwimlane':'collapseSwimlane'
+  const action = Kontext.isSwimlaneCollapsed(swimlaneId) ? 'expandSwimlane' : 'collapseSwimlane'
   let collapseButton = createElement('button', {
     id: "collapseSwimlaneButton",
     innerHTML: action,
   })
   let collapseFn = function (ev) {
-    console.log("collapseButton event Listener fired collapse",Kontext.getCollapseSwimlanes())
+    console.log("collapseButton event Listener fired collapse", Kontext.getCollapseSwimlanes())
     ev.stopPropagation();
     //Kontext.setCollapseSwimlanes( !Kontext.getCollapseSwimlanes())
-    Kontext.setCollapseSwimlane(swimlaneId,!Kontext.isSwimlaneCollapsed(swimlaneId))
+    Kontext.setCollapseSwimlane(swimlaneId, !Kontext.isSwimlaneCollapsed(swimlaneId))
     sendEvent("collapseSwimlane", { detail: swimlaneId })
   }
   //removeEventListener("click", addSwimlaneFn)
@@ -60,10 +61,10 @@ function buildCollapseSwimlaneButton(swimlaneId) {
 }
 
 //------------------------------------------------------------------------
-function buildHighlightSwimlaneButton(swimlaneId,swimlaneName) {
+function buildHighlightSwimlaneButton(swimlaneId, swimlaneName) {
   //let projectId = this.project.id
   let action = "highlight"
-  if ( document.getElementById('swimlaneFilter').value === swimlaneName ) {
+  if (document.getElementById('swimlaneFilter').value === swimlaneName) {
     action = "lowlight"
   }
   //const action=Kontext.isSwimlaneHighligthted(swimlaneId) ? 'highlight':'lowlight'
@@ -75,10 +76,10 @@ function buildHighlightSwimlaneButton(swimlaneId,swimlaneName) {
     //console.log("highlightButton event Listener fired collapse",Kontext.getCollapseSwimlanes())
     ev.stopPropagation();
     //Kontext.setCollapseSwimlanes( !Kontext.getCollapseSwimlanes())
-    if ( action === "highlight" ) {
-    document.getElementById('swimlaneFilter').value=swimlaneName
+    if (action === "highlight") {
+      document.getElementById('swimlaneFilter').value = swimlaneName
     } else {
-      document.getElementById('swimlaneFilter').value='.*'
+      document.getElementById('swimlaneFilter').value = '.*'
     }
     sendEvent("highlightSwimlane", { detail: swimlaneId })
   }
@@ -147,7 +148,7 @@ function buildAddTaskButton(swimlaneId, columnId) {
     ev.stopPropagation();
     const task = new TaskDialog('task')
     task.create({ swimlaneId: swimlaneId, columnId: columnId });
-    Kontext.setCollapseSwimlane(swimlaneId,false)
+    Kontext.setCollapseSwimlane(swimlaneId, false)
   }
   addTaskButton.addEventListener('click', addTaskFn, { once: true });
   return (addTaskButton)
@@ -355,77 +356,88 @@ function buildAddOpenCloseButton(id, value, callback) {
 }
 
 //----------------------------------------------------------------
- function buildTaskMassButton(name, func) {
-    const button = document.createElement('button')
-    button.innerText = name
-    button.id = `${name}Button`
-    button.disabled = mustDisable(WRITE)
-    button.addEventListener('click', async () => {
-      const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
-      const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
-      let offsetModal
-      if (name === 'dueShift') {
-        offsetModal = new DateOffsetDialog('#offsetDialog');
-        if (!await offsetModal.prompt()) return;
-      }
-      if (name === 'openClose') {
-        if (!confirm("Really toggle " + checkedIds)) return;
-      }
-      if (name === 'delete') {
-        if (!confirm("Really delete " + checkedIds)) return;
-        if (!confirm("Really sure to delete " + checkedIds)) return;
-      }
-      for (let ref of checkedIds) {
-        const taskId = Ref.getTaskIdFromRef(ref)
-        let taskEntity = new Task()
-        taskEntity.setId(taskId)
-        await taskEntity.get()
-        await func(taskEntity, { dueShift: { offsetModal: offsetModal } })
-        await taskEntity.patch()
-      }
-      sendEvent("taskModified", {})
+function buildTaskMassButton(name, func) {
+  const button = document.createElement('button')
+  button.innerText = name
+  button.id = `${name}Button`
+  button.disabled = mustDisable(WRITE)
+  button.addEventListener('click', async () => {
+    const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
+    const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
+    let offsetModal
+    if (name === 'dueShift') {
+      offsetModal = new DateOffsetDialog('#offsetDialog');
+      if (!await offsetModal.prompt()) return;
     }
-    )
-    return (button)
+    if (name === 'openClose') {
+      if (!confirm("Really toggle " + checkedIds)) return;
+    }
+    if (name === 'delete') {
+      if (!confirm("Really delete " + checkedIds)) return;
+      if (!confirm("Really sure to delete " + checkedIds)) return;
+    }
+    for (let ref of checkedIds) {
+      const taskId = Ref.getTaskIdFromRef(ref)
+      let taskEntity = new Task()
+      taskEntity.setId(taskId)
+      await taskEntity.get()
+      await func(taskEntity, { dueShift: { offsetModal: offsetModal } })
+      await taskEntity.patch()
+    }
+    sendEvent("taskModified", {})
   }
+  )
+  return (button)
+}
 
-  //----------------------------------------------------------------
- function buildTaskMassActionButton(name, func) {
-    const button = document.createElement('button')
-    
-    button.innerText = name
-    button.id = `${name}Button`
-    button.disabled = mustDisable(WRITE)
-    button.addEventListener('click', async () => {
-      const action=document.getElementById('taskMaskSelectBox').value
-      alert(action)
-      const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
-      const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
-      let offsetModal
-      if (name === 'dueShift') {
-        offsetModal = new DateOffsetDialog('#offsetDialog');
-        if (!await offsetModal.prompt()) return;
-      }
-      if (name === 'openClose') {
-        if (!confirm("Really toggle " + checkedIds)) return;
-      }
-      if (name === 'delete') {
-        if (!confirm("Really delete " + checkedIds)) return;
-        if (!confirm("Really sure to delete " + checkedIds)) return;
-      }
-      for (let ref of checkedIds) {
-        const taskId = Ref.getTaskIdFromRef(ref)
-        let taskEntity = new Task()
-        taskEntity.setId(taskId)
-        await taskEntity.get()
-        await func[action](taskEntity, { dueShift: { offsetModal: offsetModal } })
-        await taskEntity.patch()
-      }
-      sendEvent("taskModified", {})
+//----------------------------------------------------------------
+function buildTaskMassActionButton(name, func) {
+  const button = document.createElement('button')
+
+  button.innerText = name
+  button.id = `${name}Button`
+  button.disabled = mustDisable(WRITE)
+  button.addEventListener('click', async () => {
+    const action = document.getElementById('taskMaskSelectBox').value
+    //alert(action)
+    const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
+    const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
+    let offsetModal
+    if (action === 'dueShift') {
+      offsetModal = new DateOffsetDialog('#offsetDialog');
+      if (!await offsetModal.prompt()) return;
     }
-    )
-    return (button)
+    let dueChanged
+    if (action === 'dueChange') {
+      //alert("changeModal")
+      const datePicker = new DatePickerDialog();
+      dueChanged=await datePicker.prompt()
+      //alert("changeModal after",changeModal)
+      if (!dueChanged) return;
+    }
+    if (action === 'openClose') {
+      if (!confirm("Really toggle " + checkedIds)) return;
+    }
+    if (action === 'delete') {
+      if (!confirm("Really delete " + checkedIds)) return;
+      if (!confirm("Really sure to delete " + checkedIds)) return;
+    }
+    for (let ref of checkedIds) {
+      const taskId = Ref.getTaskIdFromRef(ref)
+      let taskEntity = new Task()
+      taskEntity.setId(taskId)
+      await taskEntity.get()
+      await func[action](taskEntity, {
+        dueShift: { offsetModal: offsetModal },
+        dueChange: dueChanged
+      })
+      await taskEntity.patch()
+    }
+    sendEvent("taskModified", {})
   }
+  )
+  return (button)
+}
 
 export {
   buildAddColumnButton,

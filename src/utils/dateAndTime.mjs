@@ -131,5 +131,26 @@ function fromDateTime(yyyymmddhhmm) {
   return ({ date: t[0], time: t[1] })
 }
 
+function pickDateTime(defaultValue = "") {
+  return new Promise((resolve) => {
+    const dialog = document.getElementById("dateModal");
+    const input = document.getElementById("dateTimeInput");
+    const cancelBtn = document.getElementById("cancelDateBtn");
 
-export { diffWithNow, formatDuration, dateToString, getDurationFromNow, toDateTime, fromDateTime }
+    input.value = defaultValue; // Format attendu : "YYYY-MM-DDTHH:MM"
+    dialog.showModal();
+
+    // Si l'utilisateur clique sur Annuler
+    cancelBtn.onclick = () => {
+      dialog.close("");
+    };
+
+    // À la fermeture (validation, bouton Annuler ou touche Échap)
+    dialog.onclose = () => {
+      // dialog.returnValue vaut "default" si validé via submit, sinon ""
+      resolve(dialog.returnValue ? input.value : null);
+    };
+  });
+}
+
+export { diffWithNow, formatDuration, dateToString, getDurationFromNow, toDateTime, fromDateTime, pickDateTime }
