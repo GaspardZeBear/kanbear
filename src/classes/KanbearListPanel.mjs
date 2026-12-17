@@ -63,56 +63,6 @@ class KanbearListPanel {
     return new KanbearListPanel(projects)
   }
 
-  //-----------------------------------------------------------------------------------------
-  async XdueShiftTask(taskEntity, parms) {
-    console.log("KanbearListPanel dueShiftTask()")
-    const offsetModal = parms.dueShift.offsetModal
-    const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
-    taskEntity.setData("date_due", newDate)
-  }
-
-  //-----------------------------------------------------------------------------------------
-  async XdeleteTask(taskEntity, parms) {
-    console.log("KanbearListPanel deleteTask()", taskEntity)
-  }
-
-  //-----------------------------------------------------------------------------------------
-  async XopenCloseTask(taskEntity, parms) {
-    console.log("KanbearListPanel closeTask()", taskEntity)
-    taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
-  }
-
-  //----------------------------------------------------------------
-  XcreateButton(name, func) {
-    const button = document.createElement('button')
-    button.innerText = name
-    button.id = `${name}Button`
-    button.addEventListener('click', async () => {
-      const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
-      const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
-      let offsetModal
-      if (name === 'dueShift') {
-        offsetModal = new DateOffsetDialog('#offsetDialog');
-        if (!await offsetModal.prompt()) return;
-      }
-      if (name === 'delete') {
-        if (!confirm("Really delete " + checkedIds)) return;
-        if (!confirm("Really sure to delete " + checkedIds)) return;
-      }
-      for (let ref of checkedIds) {
-        const taskId = Ref.getTaskIdFromRef(ref)
-        let taskEntity = new Task()
-        taskEntity.setId(taskId)
-        await taskEntity.get()
-        await func(taskEntity, { dueShift: { offsetModal: offsetModal } })
-        await taskEntity.patch()
-      }
-      sendEvent("taskModified", {})
-    }
-    )
-    return (button)
-  }
-
   //-----------------------------------------------------------------
   async render() {
     this.createButtons()
@@ -128,11 +78,14 @@ class KanbearListPanel {
     })
 
     const elementHeader = `${this.htmlElement}Header`
+    const taskMassSelectBox=await Task.buildTaskMassSelectBox()
+    console.log("KanbearListPanel taskMassSelectBox",taskMassSelectBox)
     document.getElementById(this.htmlElement).replaceChildren()
     document.getElementById(elementHeader).replaceChildren(resultTitle)
-    result.appendChild(this.buttons['dueShift'])
-    result.appendChild(this.buttons['openClose'])
-    result.appendChild(this.buttons['delete'])
+    result.appendChild(taskMassSelectBox),
+    //result.appendChild(this.buttons['dueShift'])
+    //result.appendChild(this.buttons['openClose'])
+    //result.appendChild(this.buttons['delete'])
     result.appendChild(this.table)
   }
 

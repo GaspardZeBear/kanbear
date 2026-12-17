@@ -27,7 +27,7 @@ export class KanbearListPanelTable {
     const thead = document.createElement('thead');
     const hrow = document.createElement('tr');
     hrow.innerHTML = `
-      <th>SelTask</th>
+      
       <th>Workspace</th>
       <th>Project</th>
       <th>Swimlane</th>
@@ -68,12 +68,22 @@ export class KanbearListPanelTable {
   }
 
   //-----------------------------------------------------------------------------------
+  getTaskSelectBox(project, swimlane, task) {
+    const checkBoxId = Ref.getRef('checkbox', project.id, swimlane.id, task.id);
+    return (createElement("input", {
+      type: "checkbox",
+      id: checkBoxId,
+      classes: ['taskCheckbox']
+    }))
+  }
+
+  //-----------------------------------------------------------------------------------
   getWorkspaceTd(project) {
     return this.tdElement({
-      textContent : `${getPastille(project.workspace.is_open)} ${project.workspace.name}`,
-      classes : ["tooltip"],
-      "data-tip" : `workspace #${project.workspace.id}\n ${project.workspace.description||""}`,
-  });
+      textContent: `${getPastille(project.workspace.is_open)} ${project.workspace.name}`,
+      classes: ["tooltip"],
+      "data-tip": `workspace #${project.workspace.id}\n ${project.workspace.description || ""}`,
+    });
   }
 
   //-----------------------------------------------------------------------------------
@@ -81,8 +91,8 @@ export class KanbearListPanelTable {
     const kanban = createElement('a', {
       href: "#",
       textContent: project.name,
-      classes : ["tooltip"],
-      "data-tip" : `project #${project.id}\n ${project.description||""}`,
+      classes: ["tooltip"],
+      "data-tip": `project #${project.id}\n ${project.description || ""}`,
       onclick: async () => {
         Kontext.setProject(project.id);
         const k = await KanbanPanel.builder();
@@ -102,11 +112,11 @@ export class KanbearListPanelTable {
 
   //-----------------------------------------------------------------------------------
   getSwimlaneTd(swimlane) {
-    return this.tdElement( {
-      textContent : `${getPastille(swimlane.is_open)} ${swimlane.name}`,
-      classes : ["tooltip"],
-      "data-tip" : `swimlane #${swimlane.id}\n ${swimlane.description||""}`,
-  });
+    return this.tdElement({
+      textContent: `${getPastille(swimlane.is_open)} ${swimlane.name}`,
+      classes: ["tooltip"],
+      "data-tip": `swimlane #${swimlane.id}\n ${swimlane.description || ""}`,
+    });
   }
 
   //-----------------------------------------------------------------------------------
@@ -114,19 +124,19 @@ export class KanbearListPanelTable {
     return this.tdElement({
       style: `background-color:${project.columns[task.column_id].color}`,
       textContent: `${project.columns[task.column_id].name}`,
-      classes : ["tooltip"],
-      "data-tip" : `columns #${project.columns[task.column_id].id}\n ${project.columns[task.column_id].description||""}`,
+      classes: ["tooltip"],
+      "data-tip": `columns #${project.columns[task.column_id].id}\n ${project.columns[task.column_id].description || ""}`,
     });
   }
 
   //-----------------------------------------------------------------------------------
-  getTaskTd(project, task) {
+  getTaskTd(project, swimlane, task) {
     const taskEntity = new Task(task);
     const taskDialog = createElement('a', {
       href: "#",
       textContent: task.name,
-      classes : ["tooltip"],
-      "data-tip" : `task #${task.id}\n ${task.description||""}`,
+      classes: ["tooltip"],
+      "data-tip": `task #${task.id}\n ${task.description || ""}`,
       onclick: async () => {
         const dialog = new TaskDialog();
         dialog.modify({ taskId: task.id });
@@ -143,16 +153,36 @@ export class KanbearListPanelTable {
       sendEvent(`taskModified`, { entity: taskEntity });
     });
 
-    return this.tdElement({
-      style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
-      children: [
-        ocButton,
-        taskDialog
-      ]
-    });
+    /*
+    return (createElement('div', {
+      classes :[ "taskCell"],
+      children: [this.tdElement({
+        style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
+        children: [
+          ocButton,
+          taskDialog,
+          this.getTaskSelectBox(project, swimlane, task)
+        ]
+      })]
+    }))
+      */
+    //const taskElement=createElement('div', {
+      const taskElement= {
+          classes: ["taskCell"],
+          style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
+          children: [
+            ocButton,
+            taskDialog,
+            this.getTaskSelectBox(project, swimlane, task)
+          ]
+        }
+
+    return (
+      this.tdElement(taskElement)
+      )
   }
 
-  //-----------------------------------------------------------------------------------
+  //----------------------------------------------------------------------------------
   getNoteTd(task) {
     return this.td(`\u{1F4CC} ${task?.note ?? ""}`);
   }
@@ -183,31 +213,9 @@ export class KanbearListPanelTable {
   }
 
   //-----------------------------------------------------------------------------------
-  XgetDueTd(task) {
-    console.log("KanbearListPanelTable this.getDueTd()",task,this.taskEntity)
-    const offset=document.getElementById("dueWarning").value
-    const dueStatus = this.taskEntity.getDueStatus(offset)
-    if (dueStatus.status === Task.NODUE) {
-      return this.td("");
-    }
-    return this.tdElement({
-      classes: [Task.statusVisual[dueStatus.status].klass],
-      children: [
-        createElement("span", {
-          textContent: `${task.date_due.substring(0, 13)}h`
-        }),
-        createElement("br", {}),
-        createElement("span", {
-          textContent: `${Task.statusVisual[dueStatus.status].mark}(${dueStatus.diffDue.formatted})`
-        })
-      ]
-    });
-  }
-
-  //-----------------------------------------------------------------------------------
   getDueTd(task) {
-    console.log("KanbearListPanelTable this.getDueTd()",task,this.taskEntity)
-    const offset=document.getElementById("dueWarning").value
+    console.log("KanbearListPanelTable this.getDueTd()", task, this.taskEntity)
+    const offset = document.getElementById("dueWarning").value
     const dueStatus = this.taskEntity.getDueStatus(offset)
     if (dueStatus.status === Task.NODUE) {
       return this.td("");
@@ -223,15 +231,13 @@ export class KanbearListPanelTable {
 
   //-----------------------------------------------------------------------------------
   getRow(project, swimlane, task) {
-    
     const row = document.createElement('tr');
-
-    row.appendChild(this.getSelectBoxTd(project, swimlane, task));
     row.appendChild(this.getWorkspaceTd(project));
     row.appendChild(this.getProjectTd(project));
     row.appendChild(this.getSwimlaneTd(swimlane));
     row.appendChild(this.getColumnTd(project, task));
-    row.appendChild(this.getTaskTd(project, task));
+    //row.appendChild(this.getSelectBoxTd(project, swimlane, task));
+    row.appendChild(this.getTaskTd(project, swimlane, task));
     row.appendChild(this.getNoteTd(task));
     row.appendChild(this.getCommentsTd(project, swimlane, task));
     row.appendChild(this.getModifiedTd(task));

@@ -242,6 +242,16 @@ th {
     color: red;
 }
 
+.taskCell {
+  display: flex;
+  align-items: center; /* Centre verticalement le bouton, le lien et la case */
+  gap: 6px;            /* Espace propre entre le bouton et le lien */
+}
+
+.taskCheckbox {
+  margin-left: auto;   /* Pousse uniquement la checkbox tout à droite */
+}
+
 #taskComment {
     width: 100%;
     margin: 10px 0;
