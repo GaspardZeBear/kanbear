@@ -119,17 +119,18 @@ export class KanbearListPanelTable {
   }
 
   //-----------------------------------------------------------------------------------
-  getColumnTd(project, task) {
+  getColumnTd(project, column) {
     return this.tdElement({
-      style: `background-color:${project.columns[task.column_id].color}`,
-      textContent: `${project.columns[task.column_id].name}`,
+      style: `background-color:${column.color}`,
+      textContent: `${column.name}`,
       classes: ["tooltip"],
-      "data-tip": `columns #${project.columns[task.column_id].id}\n ${project.columns[task.column_id].description || ""}`,
+      //"data-tip": `columns #${project.columns[task.column_id].id}\n ${project.columns[task.column_id].description || ""}`,
+      "data-tip": `columns #${column.id}\n ${column.description || ""}`,
     });
   }
 
   //-----------------------------------------------------------------------------------
-  getTaskTd(project, swimlane, task) {
+  getTaskTd(project, swimlane, column, task) {
     const taskEntity = new Task(task);
     const taskDialog = createElement('a', {
       href: "#",
@@ -152,34 +153,18 @@ export class KanbearListPanelTable {
       sendEvent(`taskModified`, { entity: taskEntity });
     });
 
-    /*
-    return (createElement('div', {
-      classes :[ "taskCell"],
-      children: [this.tdElement({
-        style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
-        children: [
-          ocButton,
-          taskDialog,
-          this.getTaskSelectBox(project, swimlane, task)
-        ]
-      })]
-    }))
-      */
-    //const taskElement=createElement('div', {
-      const taskElement= {
-          classes: ["taskCell"],
-          style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
-          children: [
-            ocButton,
-            taskDialog,
-            this.getCommentsButton(project, swimlane, task),
-            this.getTaskSelectBox(project, swimlane, task)
-          ]
-        }
+    const taskElement = {
+      classes: ["taskCell"],
+      style: `background-color:${taskEntity.getTaskDisplayColor(project.columns[task.column_id])}`,
+      children: [
+        ocButton,
+        taskDialog,
+        this.getCommentsButton(project, swimlane, task),
+        this.getTaskSelectBox(project, swimlane, task)
+      ]
+    }
 
-    return (
-      this.tdElement(taskElement)
-      )
+    return(this.tdElement(taskElement))
   }
 
   //----------------------------------------------------------------------------------
@@ -205,14 +190,14 @@ export class KanbearListPanelTable {
   //-----------------------------------------------------------------------------------
   getCommentsButton(project, swimlane, task) {
     const commentLinkId = Ref.getRef('commentLink', project.id, swimlane.id, task.id);
-    return(createElement("button", {
-        id: commentLinkId,
-        classes: ["comment-btn"],
-        innerHTML: "+📝",
-        onclick: () => {
-          new TasksCommentsModal(task.id);
-        }
-      })
+    return (createElement("button", {
+      id: commentLinkId,
+      classes: ["comment-btn"],
+      innerHTML: "+📝",
+      onclick: () => {
+        new TasksCommentsModal(task.id);
+      }
+    })
     );
   }
 
@@ -244,14 +229,14 @@ export class KanbearListPanelTable {
   }
 
   //-----------------------------------------------------------------------------------
-  getRow(project, swimlane, task) {
+  getRow(project, swimlane, column, task) {
     const row = document.createElement('tr');
     row.appendChild(this.getWorkspaceTd(project));
     row.appendChild(this.getProjectTd(project));
     row.appendChild(this.getSwimlaneTd(swimlane));
     row.appendChild(this.getColumnTd(project, task));
     //row.appendChild(this.getSelectBoxTd(project, swimlane, task));
-    row.appendChild(this.getTaskTd(project, swimlane, task));
+    row.appendChild(this.getTaskTd(project, swimlane, column, task));
     row.appendChild(this.getNoteTd(task));
     //row.appendChild(this.getCommentsTd(project, swimlane, task));
     row.appendChild(this.getModifiedTd(task));
@@ -262,9 +247,9 @@ export class KanbearListPanelTable {
   }
 
   //-----------------------------------------------------------------------------------
-  addRow(project, swimlane, task) {
+  addRow(project, swimlane, column, task) {
     this.taskEntity = new Task(task);
-    const row = this.getRow(project, swimlane, task);
+    const row = this.getRow(project, swimlane, column, task);
     this.tbody.appendChild(row);
     return row;
   }

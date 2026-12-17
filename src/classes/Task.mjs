@@ -9,7 +9,6 @@ import {
     buildTasksCommentsButton,
     buildDeleteEntityButton,
     buildOpenCloseButton,
-    buildTaskMassActionButton,
 } from "../utils/buttonBuilder.mjs"
 import { buildSelectEntityCheckbox } from "../utils/checkBoxBuilder.mjs"
 import { buildTasksCommentsLink } from "../utils/linkBuilder.mjs"
@@ -22,6 +21,8 @@ import { createElement } from "../utils/createElement.mjs"
 import { diffWithNow } from "../utils/dateAndTime.mjs";
 import { DateOffset } from "./DateOffset.mjs"
 import { selectBoxBuilder } from "../utils/selectBoxBuilder.mjs"
+import { DatePickerDialog } from "./DatePickerDialog.mjs"
+import { DateOffsetDialog } from "./DateOffsetDialog.mjs"
 
 class Task extends KanbearEntity {
 
@@ -145,7 +146,7 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------
     static async dueChangeTask(taskEntity, parms) {
-        console.log("Task dueChangeTask()",parms)
+        console.log("Task dueChangeTask()", parms)
         //const offsetModal = parms.dueShift.offsetModal
         //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
         //taskEntity.setData("date_due", newDate)
@@ -154,7 +155,7 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------
     static async noteTask(taskEntity, parms) {
-        console.log("Task noteTask()",parms)
+        console.log("Task noteTask()", parms)
         //const offsetModal = parms.dueShift.offsetModal
         //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
         //taskEntity.setData("date_due", newDate)
@@ -175,28 +176,85 @@ class Task extends KanbearEntity {
 
     //---------------------------------------------------------------------------------------
     static buildTaskMassSelectBox() {
-        let sb=selectBoxBuilder({
-            domId:'taskMaskSelectBox',
+        let sb = selectBoxBuilder({
+            domId: 'taskMaskSelectBox',
             //boxLabel : 'taskMassAction',
-            klass:"filter-group",
+            klass: "filter-group",
             items: [
-                {id:'dueShift',name:'dueShift'},
-                {id:'dueChange',name:'dueChange'},
-                {id:'openClose',name:'openClose'},
-                {id:'note',name:'note'},
-                {id:'delete',name:'delete'}
+                { id: 'dueShift', name: 'dueShift' },
+                { id: 'dueChange', name: 'dueChange' },
+                { id: 'openClose', name: 'openClose' },
+                { id: 'note', name: 'note' },
+                { id: 'delete', name: 'delete' }
             ],
-            buttons: [buildTaskMassActionButton("taskMassAction",{
-                'dueShift' : Task.dueShiftTask,
-                'dueChange' : Task.dueChangeTask,
-                'openClose' : Task.openCloseTask,
-                'note' : Task.noteTask,
-                'delete' : Task.deleteTask
-            })],
-            filter : false,
-            labelText: "",
+            filter: false,
+            labelText: "taskMassAction",
+            onselect: async (action) => {
+                const actions = {
+                    dueShift: Task.dueShiftTask,
+                    dueChange: Task.dueChangeTask,
+                    openClose: Task.openCloseTask,
+                    note: Task.noteTask,
+                    delete: Task.deleteTask
+                };
+                if (!actions[action]) {
+                    console.warn("Action inconnue :", action);
+                    return
+                }
+                const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
+                const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
+                let offsetModal
+                if (action === 'dueShift') {
+                    offsetModal = new DateOffsetDialog('#offsetDialog');
+                    if (!await offsetModal.prompt()) return;
+                }
+                let dueChanged
+                if (action === 'dueChange') {
+                    //alert("changeModal")
+                    const datePicker = new DatePickerDialog();
+                    dueChanged = await datePicker.prompt()
+                    //alert("changeModal after",changeModal)
+                    if (!dueChanged) return;
+                }
+                if (action === 'openClose') {
+                    if (!confirm("Really toggle " + checkedIds)) return;
+                }
+                let note
+                if (action === 'note') {
+                    note = prompt("Note : ")
+                    if (!note) return;
+                }
+
+                if (action === 'delete') {
+                    if (!confirm("Really delete " + checkedIds)) return;
+                    if (!confirm("Really sure to delete " + checkedIds)) return;
+                }
+
+                const results = await Promise.allSettled(
+                    checkedIds.map(async (ref) => {
+                        const taskId = Ref.getTaskIdFromRef(ref);
+                        const taskEntity = new Task();
+                        taskEntity.setId(taskId);
+
+                        await taskEntity.get();
+                        await actions[action](taskEntity, {
+                            dueShift: { offsetModal },
+                            dueChange: dueChanged,
+                            note
+                        });
+                        await taskEntity.patch();
+                    })
+                );
+
+                // Optionnel : vérifier s'il y a eu des erreurs
+                const errors = results.filter((r) => r.status === "rejected");
+                if (errors.length > 0) {
+                    console.error(`${errors.length} tâche(s) en erreur`, errors);
+                }
+                 sendEvent("taskModified", {})
+            }
         })
-        return(sb)
+        return (sb)
     }
 
     //---------------------------------------------------------------------
@@ -206,8 +264,6 @@ class Task extends KanbearEntity {
             children: [
                 createElement("div", { children: [getIdentityDiv(this, new TaskDialog())] }),
                 createElement("div", { children: [buildTasksCommentsButton(this.task.id, 'Co')] }),
-                //getDeleteEntityDiv(this,buildDeleteEntityButton(this,mustDisable(DELETE),null))
-                //buildDeleteEntityButton(this, mustDisable(DELETE), null),
                 buildSelectEntityCheckbox({
                     prefix: 'taskCheckbox',
                     project: Kontext.getCurrentProject(),
@@ -215,8 +271,6 @@ class Task extends KanbearEntity {
                     task: this.task,
                     column: Kontext.getCurrentProject().columns[this.task.column_id]
                 }),
-                //buildDeleteEntityButton(this, mustDisable(DELETE), null),
-                //this.getDeleteDiv()
             ]
         }))
     }

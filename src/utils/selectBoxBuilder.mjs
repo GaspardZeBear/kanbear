@@ -7,6 +7,7 @@ async function selectBoxBuilder(params) {
   let items = params.items
   let labelText = params.labelText
   let buttons = params.buttons ? params.buttons : []
+  let onselect = params.onselect ? params.onselect : ()=>{}
   let klass = params.klass
   let selected = params.selected
   let filter = params.filter ?? true
@@ -67,11 +68,19 @@ async function selectBoxBuilder(params) {
   })
 
   const ouvrirListe = () => select.size = items.length + 1;
-  const fermerListe = () => select.size = 1;
+  const fermerListe = () => {
+        select.size = 1;
+        
+  }
   select.addEventListener('focus', ouvrirListe);
 
   // Referme quand on quitte les deux éléments ou après un choix
-  select.addEventListener('change', fermerListe);
+  select.addEventListener('change', async (event) => {
+    fermerListe
+    //alert(event.target.value)
+    await onselect(event.target.value)
+  })
+
   select.addEventListener('blur', fermerListe);
 
   itemDiv.appendChild(label)
