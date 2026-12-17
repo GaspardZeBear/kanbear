@@ -411,17 +411,24 @@ function buildTaskMassActionButton(name, func) {
     if (action === 'dueChange') {
       //alert("changeModal")
       const datePicker = new DatePickerDialog();
-      dueChanged=await datePicker.prompt()
+      dueChanged = await datePicker.prompt()
       //alert("changeModal after",changeModal)
       if (!dueChanged) return;
     }
     if (action === 'openClose') {
       if (!confirm("Really toggle " + checkedIds)) return;
     }
+    let note
+    if (action === 'note') {
+      note = prompt("Note : ")
+      if (!note) return;
+    }
+
     if (action === 'delete') {
       if (!confirm("Really delete " + checkedIds)) return;
       if (!confirm("Really sure to delete " + checkedIds)) return;
     }
+    /*
     for (let ref of checkedIds) {
       const taskId = Ref.getTaskIdFromRef(ref)
       let taskEntity = new Task()
@@ -429,10 +436,36 @@ function buildTaskMassActionButton(name, func) {
       await taskEntity.get()
       await func[action](taskEntity, {
         dueShift: { offsetModal: offsetModal },
-        dueChange: dueChanged
+        dueChange: dueChanged,
+        note : note
       })
       await taskEntity.patch()
     }
+      */
+
+    const results = await Promise.allSettled(
+      checkedIds.map(async (ref) => {
+        const taskId = Ref.getTaskIdFromRef(ref);
+        const taskEntity = new Task();
+        taskEntity.setId(taskId);
+
+        await taskEntity.get();
+        await func[action](taskEntity, {
+          dueShift: { offsetModal },
+          dueChange: dueChanged,
+          note
+        });
+        await taskEntity.patch();
+      })
+    );
+
+    // Optionnel : vérifier s'il y a eu des erreurs
+    const errors = results.filter((r) => r.status === "rejected");
+    if (errors.length > 0) {
+      console.error(`${errors.length} tâche(s) en erreur`, errors);
+    }
+
+
     sendEvent("taskModified", {})
   }
   )
