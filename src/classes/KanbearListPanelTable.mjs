@@ -34,7 +34,6 @@ export class KanbearListPanelTable {
       <th>Column</th>
       <th>Task</th>
       <th>Note</th>
-      <th>Comments</th>
       <th>Modified</th>
       <th>Due</th>
       <th>Assignee</th>
@@ -173,6 +172,7 @@ export class KanbearListPanelTable {
           children: [
             ocButton,
             taskDialog,
+            this.getCommentsButton(project, swimlane, task),
             this.getTaskSelectBox(project, swimlane, task)
           ]
         }
@@ -200,6 +200,20 @@ export class KanbearListPanelTable {
         }
       })]
     });
+  }
+
+  //-----------------------------------------------------------------------------------
+  getCommentsButton(project, swimlane, task) {
+    const commentLinkId = Ref.getRef('commentLink', project.id, swimlane.id, task.id);
+    return(createElement("button", {
+        id: commentLinkId,
+        classes: ["comment-btn"],
+        innerHTML: "+📝",
+        onclick: () => {
+          new TasksCommentsModal(task.id);
+        }
+      })
+    );
   }
 
   //-----------------------------------------------------------------------------------
@@ -239,7 +253,7 @@ export class KanbearListPanelTable {
     //row.appendChild(this.getSelectBoxTd(project, swimlane, task));
     row.appendChild(this.getTaskTd(project, swimlane, task));
     row.appendChild(this.getNoteTd(task));
-    row.appendChild(this.getCommentsTd(project, swimlane, task));
+    //row.appendChild(this.getCommentsTd(project, swimlane, task));
     row.appendChild(this.getModifiedTd(task));
     row.appendChild(this.getDueTd(task));
     row.appendChild(this.getAssigneeTd(project, task));
