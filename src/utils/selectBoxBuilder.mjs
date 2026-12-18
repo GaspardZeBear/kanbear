@@ -7,14 +7,15 @@ async function selectBoxBuilder(params) {
   let items = params.items
   let labelText = params.labelText
   let buttons = params.buttons ? params.buttons : []
-  let onselect = params.onselect ? params.onselect : ()=>{}
+  let onselect = params.onselect ? params.onselect : () => { }
   let klass = params.klass
   let selected = params.selected
   let filter = params.filter ?? true
+  let sort = params.sort ?? true
   let selectedOption = params.selectedOption
   ////"filter-group") {
 
-  //console.log("selectBoxBuilder", items)
+  console.log("selectBoxBuilder", params)
   const itemDiv = document.createElement("div", {
 
   })
@@ -32,7 +33,7 @@ async function selectBoxBuilder(params) {
   for (let button of buttons) {
     label.appendChild(button)
   }
-  
+
   const select = createElement("select", {
     classes: ["select-wrapper"]
   })
@@ -48,7 +49,11 @@ async function selectBoxBuilder(params) {
   fakeOption.innerHTML = '- No selection  -'
   select.appendChild(fakeOption)
 
-  items.sort((a, b) => a.name.localeCompare(b.name)).forEach((item, idx) => {
+  const list = sort === true
+    ? items.toSorted((a, b) => a.name.localeCompare(b.name))
+    : items;
+  list.forEach((item, idx) => {
+    //items.sort((a, b) => a.name.localeCompare(b.name)).forEach((item, idx) => {
     //console.log(item)
     const option = document.createElement('option')
     option.setAttribute("value", item.id)
@@ -69,8 +74,8 @@ async function selectBoxBuilder(params) {
 
   const ouvrirListe = () => select.size = items.length + 1;
   const fermerListe = () => {
-        select.size = 1;
-        
+    select.size = 1;
+
   }
   select.addEventListener('focus', ouvrirListe);
 
@@ -92,7 +97,7 @@ async function selectBoxBuilder(params) {
       type: 'text',
       placeholder: 'Search ...'
     })
-    filterInput.addEventListener('focus', ouvrirListe); 
+    filterInput.addEventListener('focus', ouvrirListe);
     filterInput.addEventListener('blur', (e) => {
       if (e.relatedTarget !== select) fermerListe();
     });
@@ -107,7 +112,7 @@ async function selectBoxBuilder(params) {
   }
   itemDiv.appendChild(select)
 
-  //console.log("selectBoxBuilder() <itemDiv>",itemDiv)
+  console.log("selectBoxBuilder() <select>",select)
   return (itemDiv)
 }
 

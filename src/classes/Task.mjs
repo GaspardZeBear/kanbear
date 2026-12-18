@@ -169,8 +169,22 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------
     static async openCloseTask(taskEntity, parms) {
-        console.log("Task closeTask() before", taskEntity, "get", taskEntity.getOpen())
+        console.log("Task openCloseTask() before", taskEntity, "get", taskEntity.getOpen())
         taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
+        console.log("Task closeTask() after", taskEntity, "get", taskEntity.getOpen())
+    }
+
+     //-----------------------------------------------------------------------------------------
+    static async openTask(taskEntity, parms) {
+        console.log("Task openTask() before", taskEntity, "get", taskEntity.getOpen())
+        taskEntity.setOpen(1)
+        console.log("Task openTask() after", taskEntity, "get", taskEntity.getOpen())
+    }
+
+     //-----------------------------------------------------------------------------------------
+    static async closeTask(taskEntity, parms) {
+        console.log("Task closeTask() before", taskEntity, "get", taskEntity.getOpen())
+        taskEntity.setOpen(0)
         console.log("Task closeTask() after", taskEntity, "get", taskEntity.getOpen())
     }
 
@@ -183,16 +197,21 @@ class Task extends KanbearEntity {
             items: [
                 { id: 'dueShift', name: 'dueShift' },
                 { id: 'dueChange', name: 'dueChange' },
+                { id: 'open', name: 'open' },
+                { id: 'close', name: 'close' },
                 { id: 'openClose', name: 'openClose' },
                 { id: 'note', name: 'note' },
                 { id: 'delete', name: 'delete' }
             ],
             filter: false,
+            sort:false,
             labelText: "taskMassAction",
             onselect: async (action) => {
                 const actions = {
                     dueShift: Task.dueShiftTask,
                     dueChange: Task.dueChangeTask,
+                    open: Task.openTask,
+                    close: Task.closeTask,
                     openClose: Task.openCloseTask,
                     note: Task.noteTask,
                     delete: Task.deleteTask

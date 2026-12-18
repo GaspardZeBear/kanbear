@@ -66,14 +66,14 @@ class TaskDialog extends Dialog {
 
     //----------------------------------------------------------------------------
     async setAssignees(task) {
-        let ass = await Assignee.getAll('assignees')
+        /*
+        let assignees = await Assignee.getAll('assignees')
         //ass.unshift({ id: -1, name: '* Create new assignee' })
         let boxName = "kanbearAssigneeSelectBox"
-
         let boxParams = {
             domId: boxName,
             boxLabel: "taskAssignee",
-            items: ass,
+            items: assignees,
             labelText: "taskAssignee",
             klass: "filter-group",
             selectedOption: task?.assignee_id ?? ''
@@ -81,13 +81,25 @@ class TaskDialog extends Dialog {
         }
         let asDiv = await selectBoxBuilder(boxParams)
         console.log("TaskDialog.fillFormFronDb() <asDiv>", asDiv)
+        //console.log("TaskDialog.fillFormFronDb() <asDiv>", asDiv)
+        */
+        let boxName = "kanbearAssigneeSelectBox"
+        let asDiv=await Assignee.buildAssigneesSelectBox(boxName,task,onchange=async (e) => {
+            let assigneeId = parseInt(e.target.value)
+            if (assigneeId < 0) {
+                return
+            }
+        })
         document.getElementById("taskAssigneeDiv").replaceChildren(asDiv)
+        /*
         document.getElementById(boxName).addEventListener('change', async (e) => {
             let assigneeId = parseInt(e.target.value)
             if (assigneeId < 0) {
                 return
             }
         })
+            */
+        
     }
 
     //----------------------------------------------------------------------------
