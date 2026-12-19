@@ -38,16 +38,16 @@ class Task extends KanbearEntity {
         [Task.DUE_WARNED]: { klass: "taskLateWarn", mark: "+" },
         [Task.DUE_LATE]: { klass: "taskLate", mark: "-" },
     }
-     static massActions = {
-            assignee: Task.assigneeTask,
-            dueShift: Task.dueShiftTask,
-            dueChange: Task.dueChangeTask,
-            open: Task.openTask,
-            close: Task.closeTask,
-            openClose: Task.openCloseTask,
-            note: Task.noteTask,
-            delete: Task.deleteTask
-        };
+    static massActions = {
+        assignee: Task.assigneeTask,
+        dueShift: Task.dueShiftTask,
+        dueChange: Task.dueChangeTask,
+        open: Task.openTask,
+        close: Task.closeTask,
+        openClose: Task.openCloseTask,
+        note: Task.noteTask,
+        delete: Task.deleteTask
+    };
 
     //------------------------------------------------------------------------
     constructor(task) {
@@ -150,9 +150,10 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------
     static async dueShiftTask(taskEntity, parms) {
-        console.log("Task dueShiftTask()")
+        console.log("Task dueShiftTask()", parms)
         const offsetModal = parms.dueShift.offsetModal
         const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
+        console.log("Task dueShiftTask() newDate", newDate)
         taskEntity.setData("date_due", newDate)
     }
 
@@ -162,7 +163,7 @@ class Task extends KanbearEntity {
         //const offsetModal = parms.dueShift.offsetModal
         //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
         //taskEntity.setData("date_due", newDate)
-        taskEntity.setData("date_due", parms.dueChange)
+        taskEntity.setData("date_due", parms.dueChanged)
     }
 
     //-----------------------------------------------------------------------------------------
@@ -212,54 +213,55 @@ class Task extends KanbearEntity {
     //-----------------------------------------------------------------------------------------
     static async massAction(action) {
 
-        const actions = {
-            assignee: Task.assigneeTask,
-            dueShift: Task.dueShiftTask,
-            dueChange: Task.dueChangeTask,
-            open: Task.openTask,
-            close: Task.closeTask,
-            openClose: Task.openCloseTask,
-            note: Task.noteTask,
-            delete: Task.deleteTask
-        };
         if (!Task.massActions[action]) {
             console.warn("Action inconnue :", action);
             return
         }
         const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
         const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
-        let assigneeId
-        if (action === 'assignee') {
-            const assigneePicker = new AssigneePickerDialog('Select assignee');
-            assigneeId = await assigneePicker.prompt()
-            console.log(`Mass action ${action}  assignee ${assigneeId} `);
-            if (!assigneeId) return;
+        if (checkedIds.length === 0) {
+            document.getElementById("taskMassSelectBox").replaceWith(await Task.buildTaskMassSelectBox())
+            return
         }
-        let offsetModal
-        if (action === 'dueShift') {
-            offsetModal = new DateOffsetDialog('#offsetDialog');
-            if (!await offsetModal.prompt()) return;
-        }
-        let dueChanged
-        if (action === 'dueChange') {
-            //alert("changeModal")
-            const datePicker = new DatePickerDialog();
-            dueChanged = await datePicker.prompt()
-            //alert("changeModal after",changeModal)
-            if (!dueChanged) return;
-        }
-        if (action === 'openClose') {
-            if (!confirm("Really toggle " + checkedIds)) return;
-        }
-        let note
-        if (action === 'note') {
-            note = prompt("Note : ")
-            if (!note) return;
-        }
+        const actionParams = {}
+        
+        const actionFunctions = {
+            'assignee': async () => {
+                const assigneePicker = new AssigneePickerDialog('Select assignee');
+                actionParams.assigneeId = await assigneePicker.prompt()
+                console.log(`Mass action ${action}  assignee ${actionParams.assigneeId} `);
+                if (!actionParams.assigneeId) return  false
+            },
+            'dueShift': async () => {
+                const offsetModal = new DateOffsetDialog('#offsetDialog');
+                let dueShift = await offsetModal.prompt()
+                actionParams.dueShift = { offsetModal: offsetModal }
+                console.log(`Mass action ${action} `, actionParams.offsetModal)
+                if (!dueShift) return false
+            },
+            'dueChange': async () => {
+                const datePicker = new DatePickerDialog();
+                actionParams.dueChanged = await datePicker.prompt()
+                
+                if (!actionParams.dueChanged) return false
+            },
+            'openClose': async () => {
+                if (!confirm("Really toggle " + checkedIds)) return false
+            },
 
-        if (action === 'delete') {
-            if (!confirm("Really delete " + checkedIds)) return;
-            if (!confirm("Really sure to delete " + checkedIds)) return;
+            'note': async () => {
+                actionParams.note = prompt("Note : ")
+                if (!actionParams.note) return false
+            },
+
+            'delete': async () => {
+                if (!confirm("Really delete " + checkedIds)) return false
+                if (!confirm("Really sure to delete " + checkedIds)) return false
+            }
+        } 
+        if (await actionFunctions[action]() === false) {
+            document.getElementById("taskMassSelectBox").replaceWith(await Task.buildTaskMassSelectBox())
+            return
         }
 
         const start = performance.now();
@@ -269,12 +271,7 @@ class Task extends KanbearEntity {
                 const taskEntity = new Task();
                 taskEntity.setId(taskId);
                 await taskEntity.get();
-                await Task.massActions[action](taskEntity, {
-                    dueShift: { offsetModal },
-                    dueChange: dueChanged,
-                    note: note,
-                    assigneeId: assigneeId
-                });
+                await Task.massActions[action](taskEntity, actionParams);
                 await taskEntity.patch();
             })
         );
@@ -292,7 +289,7 @@ class Task extends KanbearEntity {
     //---------------------------------------------------------------------------------------
     static buildTaskMassSelectBox() {
         let sb = selectBoxBuilder({
-            domId: 'taskMaskSelectBox',
+            domId: 'taskMassSelectBox',
             //boxLabel : 'taskMassAction',
             klass: "filter-group",
             items: [
@@ -308,7 +305,7 @@ class Task extends KanbearEntity {
             filter: false,
             sort: false,
             labelText: "taskMassAction",
-            onselect : Task.massAction
+            onselect: Task.massAction
         })
         return (sb)
     }

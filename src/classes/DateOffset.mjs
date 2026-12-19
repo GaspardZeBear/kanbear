@@ -55,6 +55,7 @@ class DateOffset {
    * @returns {string}
    */
   apply(dateStr = '') {
+    console.log("DateOffset apply dateStr",dateStr," this.months ",this.months)
     const d = (!this.isNow && dateStr && dateStr.trim())
       ? new Date(dateStr.trim().replace(' ', 'T'))
       : new Date();
