@@ -39,15 +39,7 @@ class KanbearListPanel {
   //----------------------------------------------------------
   static async builder() {
     console.log("KanbearListPanel.builder()")
-    //if ( !Kontext.getWorkspaceId()) {
-    //  throw new Error("No workspace selected")
-    //}
     let parms = {}
-    //const isOpen = document.getElementById("projectsOpenedCheckbox").checked;
-    //const isClosed = document.getElementById("projectsClosedCheckbox").checked;
-    //const openClosed = getOpenCloseParmBoolean('project', isOpen, isClosed)
-
-    //if (!(openClosed === undefined)) {
     const filter = new KanboardFilter(getFiltersMap())
     const openClosed = filter.openCloseFilter('project')
     console.log("KanbearListPanel.builder() openClosed project", openClosed)
@@ -66,35 +58,32 @@ class KanbearListPanel {
 
   //-----------------------------------------------------------------
   async render() {
-    //this.createButtons()
+    
     await this.createTable()
-    //console.log(this.table)
+    
     let t = new SmartTable(this.table)
     const result = document.getElementById(this.htmlElement);
-    let resultTitle = createElement('span', {
-      innerHTML: `Workspace ${Kontext.getWorkspaceId() ?? ""} ${Kontext.getWorkspaceName() ?? "*"} Filtered by `,
+    let resultTitle = createElement('div', {
+      classes :["resultsHeader"],
+      style : "display : flex;flex-direction : row;gap : 1em;",
+      
       children: [
+        createElement('span', {
+          style : "margin-right: 1em",
+          innerHTML: `Workspace ${Kontext.getWorkspaceId() ?? ""} ${Kontext.getWorkspaceName() ?? "*"} `,
+        }),
+        await TaskMass.buildTaskMassSelectBox(),
+        createElement("span",{
+          innerHTML: "Filtered by "
+        }),
         this.kanboardFilter.toHtml()
       ]
     })
 
     const elementHeader = `${this.htmlElement}Header`
-    const taskMassSelectBox=await TaskMass.buildTaskMassSelectBox()
-    console.log("KanbearListPanel taskMassSelectBox",taskMassSelectBox)
     document.getElementById(this.htmlElement).replaceChildren()
     document.getElementById(elementHeader).replaceChildren(resultTitle)
-    result.appendChild(taskMassSelectBox),
-    //result.appendChild(this.buttons['dueShift'])
-    //result.appendChild(this.buttons['openClose'])
-    //result.appendChild(this.buttons['delete'])
     result.appendChild(this.table)
-  }
-
-  //-----------------------------------------------------------------
-  XcreateButtons() {
-    this.buttons['dueShift'] = buildTaskMassButton('dueShift', Task.dueShiftTask)
-    this.buttons['openClose'] = buildTaskMassButton('openClose', Task.openCloseTask)
-    this.buttons['delete'] = buildTaskMassButton('delete', Task.deleteTask)
   }
 
   //---------------------------------------------------------------------------------------

@@ -25,6 +25,7 @@ import { DatePickerDialog } from "./DatePickerDialog.mjs"
 import { DateOffsetDialog } from "./DateOffsetDialog.mjs"
 import { AssigneePickerDialog } from "./AssigneePickerDialog.mjs"
 import { Task } from './Task.mjs'
+import { TasksComments } from "./TasksComments.mjs"
 
 
 class TaskMass {
@@ -37,6 +38,7 @@ class TaskMass {
         close: TaskMass.closeTask,
         openClose: TaskMass.openCloseTask,
         note: TaskMass.noteTask,
+        comment: TaskMass.commentTask,
         delete: TaskMass.deleteTask
     };
 
@@ -69,6 +71,22 @@ class TaskMass {
         //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
         //taskEntity.setData("date_due", newDate)
         taskEntity.setData("note", parms.note)
+    }
+
+    //-----------------------------------------------------------------------------------------
+    static async commentTask(taskEntity, parms) {
+        //console.log("Task noteTask()", parms)
+        //const offsetModal = parms.dueShift.offsetModal
+        //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
+        //taskEntity.setData("date_due", newDate)
+        let tasksComments=new TasksComments()
+        tasksComments.setData("comment", parms.comment)
+        tasksComments.setData("task_id",taskEntity.id)
+        tasksComments.setData("user_id",Kontext.getUserId())
+        tasksComments.setData("date_created", Math.floor(Date.now() / 1000));
+        tasksComments.setData("date_modified", Math.floor(Date.now() / 1000));
+        //taskEntity.setData("note", parms.note)
+        tasksComments.create()
     }
 
     //-----------------------------------------------------------------------------------------
@@ -149,6 +167,11 @@ class TaskMass {
                 if (!actionParams.note) return false
             },
 
+            'comment': async () => {
+                actionParams.comment = prompt("Comment : ")
+                if (!actionParams.comment) return false
+            },
+
             'delete': async () => {
                 if (!confirm("Really delete " + checkedIds)) return false
                 if (!confirm("Really sure to delete " + checkedIds)) return false
@@ -189,13 +212,14 @@ class TaskMass {
             //boxLabel : 'taskMassAction',
             klass: "filter-group",
             items: [
+                { id: 'note', name: 'note' },
+                { id: 'comment', name: 'comment' },
                 { id: 'assignee', name: 'assignee' },
                 { id: 'dueShift', name: 'dueShift' },
                 { id: 'dueChange', name: 'dueChange' },
                 { id: 'open', name: 'open' },
                 { id: 'close', name: 'close' },
                 { id: 'openClose', name: 'openClose' },
-                { id: 'note', name: 'note' },
                 { id: 'delete', name: 'delete' }
             ],
             filter: false,
