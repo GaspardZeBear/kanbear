@@ -57,8 +57,6 @@ class ColorPicker {
     this.container.appendChild(this.gridEl);
     // 2. Checkbox Transparent
     
-    
-    
     if (this.name) {
       console.log("ColorPicker name input hidden", this.name)
       this.hiddenInput = document.createElement('input');
@@ -89,6 +87,7 @@ renderSwatches() {
       swatch.addEventListener('click', () => this.selectColor(color));
       this.gridEl.appendChild(swatch);
     });
+    console.log("ColorPicker this.gridEl",this.gridEl)
   }
 
 //--------------------------------------------------------------------------------------------

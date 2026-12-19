@@ -24,6 +24,7 @@ import { selectBoxBuilder } from "../utils/selectBoxBuilder.mjs"
 import { DatePickerDialog } from "./DatePickerDialog.mjs"
 import { DateOffsetDialog } from "./DateOffsetDialog.mjs"
 import { AssigneePickerDialog } from "./AssigneePickerDialog.mjs"
+import { ColorPickerDialog } from "./ColorPickerDialog.mjs"
 import { Task } from './Task.mjs'
 import { TasksComments } from "./TasksComments.mjs"
 
@@ -39,6 +40,7 @@ class TaskMass {
         openClose: TaskMass.openCloseTask,
         note: TaskMass.noteTask,
         comment: TaskMass.commentTask,
+        color: TaskMass.colorTask,
         delete: TaskMass.deleteTask
     };
 
@@ -46,7 +48,7 @@ class TaskMass {
     constructor() {
     }
 
-        //-----------------------------------------------------------------------------------------
+    //-----------------------------------------------------------------------------------------
     static async dueShiftTask(taskEntity, parms) {
         console.log("Task dueShiftTask()", parms)
         const offsetModal = parms.dueShift.offsetModal
@@ -74,15 +76,24 @@ class TaskMass {
     }
 
     //-----------------------------------------------------------------------------------------
+    static async colorTask(taskEntity, parms) {
+        //console.log("Task noteTask()", parms)
+        //const offsetModal = parms.dueShift.offsetModal
+        //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
+        //taskEntity.setData("date_due", newDate)
+        taskEntity.setData("color", parms.color)
+    }
+
+    //-----------------------------------------------------------------------------------------
     static async commentTask(taskEntity, parms) {
         //console.log("Task noteTask()", parms)
         //const offsetModal = parms.dueShift.offsetModal
         //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
         //taskEntity.setData("date_due", newDate)
-        let tasksComments=new TasksComments()
+        let tasksComments = new TasksComments()
         tasksComments.setData("comment", parms.comment)
-        tasksComments.setData("task_id",taskEntity.id)
-        tasksComments.setData("user_id",Kontext.getUserId())
+        tasksComments.setData("task_id", taskEntity.id)
+        tasksComments.setData("user_id", Kontext.getUserId())
         tasksComments.setData("date_created", Math.floor(Date.now() / 1000));
         tasksComments.setData("date_modified", Math.floor(Date.now() / 1000));
         //taskEntity.setData("note", parms.note)
@@ -138,13 +149,13 @@ class TaskMass {
             return
         }
         const actionParams = {}
-        
+
         const actionFunctions = {
             'assignee': async () => {
                 const assigneePicker = new AssigneePickerDialog('Select assignee');
                 actionParams.assigneeId = await assigneePicker.prompt()
                 //console.log(`Mass action ${action}  assignee ${actionParams.assigneeId} `);
-                if (!actionParams.assigneeId) return  false
+                if (!actionParams.assigneeId) return false
             },
             'dueShift': async () => {
                 const offsetModal = new DateOffsetDialog('#offsetDialog');
@@ -158,6 +169,11 @@ class TaskMass {
                 actionParams.dueChanged = await datePicker.prompt()
                 if (!actionParams.dueChanged) return false
             },
+            'color': async () => {
+                const colorPicker = new ColorPickerDialog();
+                actionParams.color = await colorPicker.prompt()
+                if (!actionParams.color) return false
+            },
             'openClose': async () => {
                 if (!confirm("Really toggle " + checkedIds)) return false
             },
@@ -166,7 +182,6 @@ class TaskMass {
                 actionParams.note = prompt("Note : ")
                 if (!actionParams.note) return false
             },
-
             'comment': async () => {
                 actionParams.comment = prompt("Comment : ")
                 if (!actionParams.comment) return false
@@ -176,7 +191,7 @@ class TaskMass {
                 if (!confirm("Really delete " + checkedIds)) return false
                 if (!confirm("Really sure to delete " + checkedIds)) return false
             }
-        } 
+        }
         if (await actionFunctions[action]() === false) {
             document.getElementById("taskMassSelectBox").replaceWith(await TaskMass.buildTaskMassSelectBox())
             return
@@ -214,6 +229,7 @@ class TaskMass {
             items: [
                 { id: 'note', name: 'note' },
                 { id: 'comment', name: 'comment' },
+                { id: 'color', name: 'color' },
                 { id: 'assignee', name: 'assignee' },
                 { id: 'dueShift', name: 'dueShift' },
                 { id: 'dueChange', name: 'dueChange' },
@@ -230,6 +246,6 @@ class TaskMass {
         return (sb)
     }
 
-    
+
 }
 export { TaskMass }
