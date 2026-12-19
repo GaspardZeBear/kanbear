@@ -4,6 +4,7 @@ import { Kontext } from "./Kontext.mjs";
 import { Ref } from "./Ref.mjs"
 import { getFiltersMap } from "../utils/filters.mjs";
 import { Task } from "./Task.mjs"
+import { TaskMass } from "./TaskMass.mjs";
 import { Project } from "./Project.mjs"
 import { getPastille, getOpenCloseSymbol, getOpenCloseParmBoolean } from "../utils/openClose.mjs";
 import { SmartTable } from "./SmartTable.mjs";
@@ -78,7 +79,7 @@ class KanbearListPanel {
     })
 
     const elementHeader = `${this.htmlElement}Header`
-    const taskMassSelectBox=await Task.buildTaskMassSelectBox()
+    const taskMassSelectBox=await TaskMass.buildTaskMassSelectBox()
     console.log("KanbearListPanel taskMassSelectBox",taskMassSelectBox)
     document.getElementById(this.htmlElement).replaceChildren()
     document.getElementById(elementHeader).replaceChildren(resultTitle)

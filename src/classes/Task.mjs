@@ -111,7 +111,6 @@ class Task extends KanbearEntity {
         if (!col) {
             col = Kontext.getCurrentProject().columns[this.task.column_id]
         }
-        //console.log("Task.getTaskDisplayColor()", "col", col)
         return (col.color)
     }
 
@@ -120,12 +119,6 @@ class Task extends KanbearEntity {
         return (createElement("div", {
             classes: ["kanban-item-header"],
             children: [
-                //name,
-                //createElement("div", {
-                //    classes: ["kanban-item-description"],
-                //    textContent: this.task.description ?? "noDescription"
-                //}),
-
                 createElement("div", {
                     classes: ["kanban-assignee-name"],
                     textContent: `\u{c6c3} ${Kontext.getCurrentProject().assignees[this.task.assignee_id]?.name || ""}`
@@ -148,6 +141,7 @@ class Task extends KanbearEntity {
         )
     }
 
+    /*
     //-----------------------------------------------------------------------------------------
     static async dueShiftTask(taskEntity, parms) {
         console.log("Task dueShiftTask()", parms)
@@ -159,7 +153,7 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------
     static async dueChangeTask(taskEntity, parms) {
-        console.log("Task dueChangeTask()", parms)
+        //console.log("Task dueChangeTask()", parms)
         //const offsetModal = parms.dueShift.offsetModal
         //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
         //taskEntity.setData("date_due", newDate)
@@ -168,7 +162,7 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------
     static async noteTask(taskEntity, parms) {
-        console.log("Task noteTask()", parms)
+        //console.log("Task noteTask()", parms)
         //const offsetModal = parms.dueShift.offsetModal
         //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
         //taskEntity.setData("date_due", newDate)
@@ -177,7 +171,7 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------
     static async assigneeTask(taskEntity, parms) {
-        console.log("Task assigneeTask()", parms)
+        //console.log("Task assigneeTask()", parms)
         //const offsetModal = parms.dueShift.offsetModal
         //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
         //taskEntity.setData("date_due", newDate)
@@ -229,7 +223,7 @@ class Task extends KanbearEntity {
             'assignee': async () => {
                 const assigneePicker = new AssigneePickerDialog('Select assignee');
                 actionParams.assigneeId = await assigneePicker.prompt()
-                console.log(`Mass action ${action}  assignee ${actionParams.assigneeId} `);
+                //console.log(`Mass action ${action}  assignee ${actionParams.assigneeId} `);
                 if (!actionParams.assigneeId) return  false
             },
             'dueShift': async () => {
@@ -242,7 +236,6 @@ class Task extends KanbearEntity {
             'dueChange': async () => {
                 const datePicker = new DatePickerDialog();
                 actionParams.dueChanged = await datePicker.prompt()
-                
                 if (!actionParams.dueChanged) return false
             },
             'openClose': async () => {
@@ -281,6 +274,7 @@ class Task extends KanbearEntity {
         // Optionnel : vérifier s'il y a eu des erreurs
         const errors = results.filter((r) => r.status === "rejected");
         if (errors.length > 0) {
+            alert(`Something went wrong ${error.length} errors`)
             console.error(`${errors.length} tâche(s) en erreur`, errors);
         }
         sendEvent("taskModified", {})
@@ -309,6 +303,7 @@ class Task extends KanbearEntity {
         })
         return (sb)
     }
+        */
 
     //---------------------------------------------------------------------
     getTopLineDiv() {
@@ -336,7 +331,6 @@ class Task extends KanbearEntity {
                 buildAddNoteButton(this.task.id, this),
                 createElement("span", {
                     classes: ["kanban-item-name"],
-                    //style: `background-color:pink;font-style:italic`,
                     textContent: this.task.note ?? "noNote"
                 })
             ]
@@ -348,8 +342,6 @@ class Task extends KanbearEntity {
     createKanbanTaskElement() {
         //const dragId = `drag-${task.id}`
         const dragId = Ref.getRefFromTask('drag', this.task)
-
-
         // !!!!!!!!!!!!!!!!!!! Append link to headerDiv does not work !!!! 
         // Must append it to taskElement
         const taskElement = createElement("div", {
@@ -396,10 +388,6 @@ class Task extends KanbearEntity {
         return ({
 
             children: [
-                //createElement("span", {
-                //    textContent: `${this.task.date_due.substring(0, 13)}h`
-                //}),
-                //createElement("br", {}),
                 createElement("span", {
                     classes: [Task.statusVisual[dueStatus.status].klass],
                     textContent: `${icon}`
@@ -428,8 +416,7 @@ class Task extends KanbearEntity {
                 console.log("Task getDueStatus err", err, this.task.name, this.task.date_due, "invalid offset", offset)
             }
         }
-
-        console.log("Task getDueStatus", this.task.name, this.task.date_due, offset, withOffset)
+        //console.log("Task getDueStatus", this.task.name, this.task.date_due, offset, withOffset)
         if (diffDue1.diffMs > 0) {
             return ({ status: Task.DUE_LATE, diffDue: diffDue })
         } else if (-diffDue1.diffMs / 1000 < 86400) {

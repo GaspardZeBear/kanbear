@@ -1,6 +1,7 @@
 import { KanboardFilter } from "./KanboardFilter.mjs"
 import { Kontext } from "./Kontext.mjs"
 import { Task } from "./Task.mjs"
+import { TaskMass } from "./TaskMass.mjs"
 import { Project } from "./Project.mjs"
 import { ProjectManager } from "./ProjectManager.mjs"
 import { ProjectDialog } from "./ProjectDialog.mjs"
@@ -139,7 +140,7 @@ class KanbanPanel {
 
   //-----------------------------------------------------------------------------
   async buildTitleLine() {
-    const taskMassSelectBox=await Task.buildTaskMassSelectBox()
+    const taskMassSelectBox=await TaskMass.buildTaskMassSelectBox()
     return createElement('div', {
       classes: ["kanban-item-topline"],
       children: [
