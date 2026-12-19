@@ -23,6 +23,8 @@ import { DateOffset } from "./DateOffset.mjs"
 import { selectBoxBuilder } from "../utils/selectBoxBuilder.mjs"
 import { DatePickerDialog } from "./DatePickerDialog.mjs"
 import { DateOffsetDialog } from "./DateOffsetDialog.mjs"
+import { AssigneePickerDialog } from "./AssigneePickerDialog.mjs"
+
 
 class Task extends KanbearEntity {
 
@@ -36,6 +38,16 @@ class Task extends KanbearEntity {
         [Task.DUE_WARNED]: { klass: "taskLateWarn", mark: "+" },
         [Task.DUE_LATE]: { klass: "taskLate", mark: "-" },
     }
+     static massActions = {
+            assignee: Task.assigneeTask,
+            dueShift: Task.dueShiftTask,
+            dueChange: Task.dueChangeTask,
+            open: Task.openTask,
+            close: Task.closeTask,
+            openClose: Task.openCloseTask,
+            note: Task.noteTask,
+            delete: Task.deleteTask
+        };
 
     //------------------------------------------------------------------------
     constructor(task) {
@@ -163,6 +175,15 @@ class Task extends KanbearEntity {
     }
 
     //-----------------------------------------------------------------------------------------
+    static async assigneeTask(taskEntity, parms) {
+        console.log("Task assigneeTask()", parms)
+        //const offsetModal = parms.dueShift.offsetModal
+        //const newDate = await offsetModal.applyOffset(taskEntity.fromDb.date_due,);
+        //taskEntity.setData("date_due", newDate)
+        taskEntity.setData("assignee_id", parseInt(parms.assigneeId))
+    }
+
+    //-----------------------------------------------------------------------------------------
     static async deleteTask(taskEntity, parms) {
         console.log("Task deleteTask()", taskEntity)
     }
@@ -174,18 +195,98 @@ class Task extends KanbearEntity {
         console.log("Task closeTask() after", taskEntity, "get", taskEntity.getOpen())
     }
 
-     //-----------------------------------------------------------------------------------------
+    //-----------------------------------------------------------------------------------------
     static async openTask(taskEntity, parms) {
         console.log("Task openTask() before", taskEntity, "get", taskEntity.getOpen())
-        taskEntity.setOpen(1)
+        if (taskEntity.getOpen() === 0) taskEntity.setOpen(1)
         console.log("Task openTask() after", taskEntity, "get", taskEntity.getOpen())
     }
 
-     //-----------------------------------------------------------------------------------------
+    //-----------------------------------------------------------------------------------------
     static async closeTask(taskEntity, parms) {
         console.log("Task closeTask() before", taskEntity, "get", taskEntity.getOpen())
-        taskEntity.setOpen(0)
+        if (taskEntity.getOpen() === 1) taskEntity.setOpen(0)
         console.log("Task closeTask() after", taskEntity, "get", taskEntity.getOpen())
+    }
+
+    //-----------------------------------------------------------------------------------------
+    static async massAction(action) {
+
+        const actions = {
+            assignee: Task.assigneeTask,
+            dueShift: Task.dueShiftTask,
+            dueChange: Task.dueChangeTask,
+            open: Task.openTask,
+            close: Task.closeTask,
+            openClose: Task.openCloseTask,
+            note: Task.noteTask,
+            delete: Task.deleteTask
+        };
+        if (!Task.massActions[action]) {
+            console.warn("Action inconnue :", action);
+            return
+        }
+        const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
+        const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
+        let assigneeId
+        if (action === 'assignee') {
+            const assigneePicker = new AssigneePickerDialog('Select assignee');
+            assigneeId = await assigneePicker.prompt()
+            console.log(`Mass action ${action}  assignee ${assigneeId} `);
+            if (!assigneeId) return;
+        }
+        let offsetModal
+        if (action === 'dueShift') {
+            offsetModal = new DateOffsetDialog('#offsetDialog');
+            if (!await offsetModal.prompt()) return;
+        }
+        let dueChanged
+        if (action === 'dueChange') {
+            //alert("changeModal")
+            const datePicker = new DatePickerDialog();
+            dueChanged = await datePicker.prompt()
+            //alert("changeModal after",changeModal)
+            if (!dueChanged) return;
+        }
+        if (action === 'openClose') {
+            if (!confirm("Really toggle " + checkedIds)) return;
+        }
+        let note
+        if (action === 'note') {
+            note = prompt("Note : ")
+            if (!note) return;
+        }
+
+        if (action === 'delete') {
+            if (!confirm("Really delete " + checkedIds)) return;
+            if (!confirm("Really sure to delete " + checkedIds)) return;
+        }
+
+        const start = performance.now();
+        const results = await Promise.allSettled(
+            checkedIds.map(async (ref) => {
+                const taskId = Ref.getTaskIdFromRef(ref);
+                const taskEntity = new Task();
+                taskEntity.setId(taskId);
+                await taskEntity.get();
+                await Task.massActions[action](taskEntity, {
+                    dueShift: { offsetModal },
+                    dueChange: dueChanged,
+                    note: note,
+                    assigneeId: assigneeId
+                });
+                await taskEntity.patch();
+            })
+        );
+        const duration = (performance.now() - start).toFixed(2);
+        console.log(`Mass action ${action}  ${duration} ms`);
+
+        // Optionnel : vérifier s'il y a eu des erreurs
+        const errors = results.filter((r) => r.status === "rejected");
+        if (errors.length > 0) {
+            console.error(`${errors.length} tâche(s) en erreur`, errors);
+        }
+        sendEvent("taskModified", {})
     }
 
     //---------------------------------------------------------------------------------------
@@ -195,6 +296,7 @@ class Task extends KanbearEntity {
             //boxLabel : 'taskMassAction',
             klass: "filter-group",
             items: [
+                { id: 'assignee', name: 'assignee' },
                 { id: 'dueShift', name: 'dueShift' },
                 { id: 'dueChange', name: 'dueChange' },
                 { id: 'open', name: 'open' },
@@ -204,74 +306,9 @@ class Task extends KanbearEntity {
                 { id: 'delete', name: 'delete' }
             ],
             filter: false,
-            sort:false,
+            sort: false,
             labelText: "taskMassAction",
-            onselect: async (action) => {
-                const actions = {
-                    dueShift: Task.dueShiftTask,
-                    dueChange: Task.dueChangeTask,
-                    open: Task.openTask,
-                    close: Task.closeTask,
-                    openClose: Task.openCloseTask,
-                    note: Task.noteTask,
-                    delete: Task.deleteTask
-                };
-                if (!actions[action]) {
-                    console.warn("Action inconnue :", action);
-                    return
-                }
-                const checkedBoxes = document.querySelectorAll('.taskCheckbox:checked');
-                const checkedIds = Array.from(checkedBoxes).map(checkbox => checkbox.id);
-                let offsetModal
-                if (action === 'dueShift') {
-                    offsetModal = new DateOffsetDialog('#offsetDialog');
-                    if (!await offsetModal.prompt()) return;
-                }
-                let dueChanged
-                if (action === 'dueChange') {
-                    //alert("changeModal")
-                    const datePicker = new DatePickerDialog();
-                    dueChanged = await datePicker.prompt()
-                    //alert("changeModal after",changeModal)
-                    if (!dueChanged) return;
-                }
-                if (action === 'openClose') {
-                    if (!confirm("Really toggle " + checkedIds)) return;
-                }
-                let note
-                if (action === 'note') {
-                    note = prompt("Note : ")
-                    if (!note) return;
-                }
-
-                if (action === 'delete') {
-                    if (!confirm("Really delete " + checkedIds)) return;
-                    if (!confirm("Really sure to delete " + checkedIds)) return;
-                }
-
-                const results = await Promise.allSettled(
-                    checkedIds.map(async (ref) => {
-                        const taskId = Ref.getTaskIdFromRef(ref);
-                        const taskEntity = new Task();
-                        taskEntity.setId(taskId);
-
-                        await taskEntity.get();
-                        await actions[action](taskEntity, {
-                            dueShift: { offsetModal },
-                            dueChange: dueChanged,
-                            note
-                        });
-                        await taskEntity.patch();
-                    })
-                );
-
-                // Optionnel : vérifier s'il y a eu des erreurs
-                const errors = results.filter((r) => r.status === "rejected");
-                if (errors.length > 0) {
-                    console.error(`${errors.length} tâche(s) en erreur`, errors);
-                }
-                 sendEvent("taskModified", {})
-            }
+            onselect : Task.massAction
         })
         return (sb)
     }

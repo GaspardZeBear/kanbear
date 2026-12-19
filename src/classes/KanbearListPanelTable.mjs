@@ -234,7 +234,7 @@ export class KanbearListPanelTable {
     row.appendChild(this.getWorkspaceTd(project));
     row.appendChild(this.getProjectTd(project));
     row.appendChild(this.getSwimlaneTd(swimlane));
-    row.appendChild(this.getColumnTd(project, task));
+    row.appendChild(this.getColumnTd(project, column));
     //row.appendChild(this.getSelectBoxTd(project, swimlane, task));
     row.appendChild(this.getTaskTd(project, swimlane, column, task));
     row.appendChild(this.getNoteTd(task));

@@ -129,7 +129,7 @@ class Dialog {
         let saveBtnId = "save" + this.upperFirstKind + "Btn"
         console.log("Dialog.createDialog() create savefn function for <saveBtnId>", saveBtnId)
         let saveFn = async function (event) {
-            //    console.log("eventListener ",saveBtnId," dialog")
+            //onsole.log("eventListener ",saveBtnId," dialog")
             //    console.log("eventListener ",save)
             save()
               .finally(() => console.log("Dialog saveFn() finally() after save")

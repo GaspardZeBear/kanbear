@@ -65,7 +65,7 @@ class KanbearListPanel {
 
   //-----------------------------------------------------------------
   async render() {
-    this.createButtons()
+    //this.createButtons()
     await this.createTable()
     //console.log(this.table)
     let t = new SmartTable(this.table)
@@ -90,7 +90,7 @@ class KanbearListPanel {
   }
 
   //-----------------------------------------------------------------
-  createButtons() {
+  XcreateButtons() {
     this.buttons['dueShift'] = buildTaskMassButton('dueShift', Task.dueShiftTask)
     this.buttons['openClose'] = buildTaskMassButton('openClose', Task.openCloseTask)
     this.buttons['delete'] = buildTaskMassButton('delete', Task.deleteTask)
