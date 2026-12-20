@@ -194,9 +194,17 @@ Kontext.eventsHub.on('index.mjs', ['projectCreated'],
         new KanbanPanel().render()
     })
 Kontext.eventsHub.on('index.mjs', ['cancelProjectBtn'],
-    async (ev) => { document.getElementById('addProjectButton').replaceWith(buildAddProjectButton(Kontext.getWorkspaceId())) })
+    async (ev) => { 
+        let projectLink = buildProjectLink(Kontext.getCurrentProjectId(), Kontext.getCurrentProjectName())
+        document.getElementById("project").replaceChildren(projectLink)
+        document.getElementById('addProjectButton').replaceWith(buildAddProjectButton(Kontext.getWorkspaceId()))
+    })
 Kontext.eventsHub.on('index.mjs', ['cancelWorkspaceBtn'],
-    async (ev) => { document.getElementById('addWorkspaceButton').replaceWith(buildAddWorkspaceButton()) })
+    async (ev) => { 
+        let workspaceLink = buildWorkspaceLink(Kontext.getWorkspaceId(), Kontext.getWorkspaceName())
+        document.getElementById("workspace").replaceChildren(workspaceLink)
+        document.getElementById('addWorkspaceButton').replaceWith(buildAddWorkspaceButton()) 
+    })
 Kontext.eventsHub.on('index.mjs', ['projectSelected'],
     async (ev) => {
         await Kontext.setProject(ev.projectId);
