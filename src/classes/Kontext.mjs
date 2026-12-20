@@ -62,6 +62,7 @@ class Kontext {
         Kontext.currentUserName = null
         Kontext.collapseSwimlanes = { all: false, collapsed: new Set(), expanded: new Set() }
         Kontext.highlightedSwimlane = 0
+        Kontext.colors=Kontext.kanbearConfig.colors
         console.log("Kontext init() ends")
     }
 

@@ -30,9 +30,10 @@ class ColumnDialog extends Dialog {
 
         let columnColor = new ColorPicker('columnPickerContainer', {
             defaultColor : column.color,
-            name : 'columnColor',
+            //name : 'columnColor',
             onChange: (color) => {
                 console.log("ColumnDialog colorPicker onChange ", color)
+                this.color=color
             }
         });
         console.log("columnDialog.fillFormFromDb() <columnColor>", columnColor)
@@ -45,8 +46,8 @@ class ColumnDialog extends Dialog {
         column.setData("description", columnForm.columnDescription.value)
         column.setName(columnForm.columnName.value)
         //let color = columnForm.columnColor.value < 0 ? "white" : columnForm.columnColor.value
-        let color = columnForm.columnColor.value < 0 ? "" : columnForm.columnColor.value
-        column.setData("color", color)
+        //let color = columnForm.columnColor.value < 0 ? "" : columnForm.columnColor.value
+        column.setData("color", this.color)
         column.setDescription(columnForm.columnDescription.value)
     }
 

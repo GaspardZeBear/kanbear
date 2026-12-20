@@ -4,7 +4,7 @@ import { Kontext } from "./Kontext.mjs";
 
 class ColorPicker {
 
-  constructor(containerSelector, options = {colors:Kontext.kanbearConfig.colors}) {
+  constructor(containerSelector, options = {colors:Kontext.colors}) {
     //this.container = document.querySelector(containerSelector);
     this.container = document.getElementById(containerSelector)
     if (!this.container) {
@@ -12,30 +12,24 @@ class ColorPicker {
     }
 
     // Palette par défaut (16 couleurs)
-    this.colors = options.colors 
-    /*|| [
+    this.colors = [
       '#FFFFFF', '#b1b1b1', '#5f5f5e', '#3a3a39', 
       '#a1f897', '#91ce80', '#9df98f', '#01f71a', 
       '#f3fa8c', '#f8dd5a', '#feb816', '#C70039', 
       '#bfe2fa', '#93ebfd', '#4dc3fe', '#7447fa'
-    ];*/
-
-    //this.defaultColor = options.defaultColor || this.colors[0];
-    //this.selectedColor = options.defaultColor || this.colors[0];
-    this.transparentValue = String(options.transparentValue ?? '-1');
-    this.transparentLabel = options.transparentLabel || 'Transparent';
-    this.name = options.name
+    ] 
+    this.defaultColor = options.defaultColor || ""
+    this.transparentValue = options.defaultColor ? "" : "-1"
+    this.transparentLabel = 'Transparent'
+    //this.name = options.name
     this.onChange = options.onChange || (() => { });
-    const initial = options.defaultColor !== undefined
-      ? String(options.defaultColor)
-      : this.colors[0];
-
-    this.isDefaultTransparent = initial === this.transparentValue;
+    this.isDefaultTransparent = this.transparentValue;
     this.isTransparent = this.isDefaultTransparent;
-    this.defaultColor = this.isDefaultTransparent ? this.colors[0] : initial;
     this.selectedColor = this.defaultColor;
     this.init();
   }
+
+  
 
   //---------------------------------------------------------------------------------------
   init() {
@@ -57,16 +51,6 @@ class ColorPicker {
     this.gridEl = document.createElement('div');
     this.gridEl.classList.add('color-grid');
     this.container.appendChild(this.gridEl);
-    // 2. Checkbox Transparent
-    
-    if (this.name) {
-      console.log("ColorPicker name input hidden", this.name)
-      this.hiddenInput = document.createElement('input');
-      this.hiddenInput.type = 'hidden';
-      this.hiddenInput.name = this.name;
-      this.hiddenInput.value = this.selectedColor;
-      this.container.appendChild(this.hiddenInput);
-    }
     this.renderSwatches();
     this.syncState()
   }
@@ -111,11 +95,6 @@ renderSwatches() {
         swatch.dataset.color.toLowerCase() === this.selectedColor.toLowerCase();
       swatch.classList.toggle('selected', isMatch);
     });
-
-    // Synchronisation du champ de formulaire
-    if (this.hiddenInput) {
-      this.hiddenInput.value = currentValue;
-    }
  
     if ( this.isTransparent ) {
       currentValue = ""

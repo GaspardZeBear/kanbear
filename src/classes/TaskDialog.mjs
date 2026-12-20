@@ -34,9 +34,10 @@ class TaskDialog extends Dialog {
 
         let taskColor = new ColorPicker('pickerContainer', {
             defaultColor : task.color,
-            name : 'taskColor',
+            //name : 'taskColor',
             onChange: (color) => {
                 console.log("TaskDialog colorPicker onChange ", color)
+                this.color=color
             }
         });
 
@@ -84,8 +85,8 @@ class TaskDialog extends Dialog {
         task.setData("description", taskForm.taskDescription.value)
         task.setData("date_due", toDateTime(taskForm.taskDateDue.value, taskForm.taskTimeDue.value))
         task.setData("note", taskForm.taskNote.value)
-        let color = taskForm.taskColor.value < 0 ? "" : taskForm.taskColor.value
-        task.setData("color", color)
+        //let color = taskForm.taskColor.value < 0 ? "" : taskForm.taskColor.value
+        task.setData("color", this.color)
         //let assignee = taskForm.taskAssignee.value < 0 ? "" : taskForm.taskAssignee.value
         //console.log("TaskDialog.fillDbFromForm() <assignee>",assignee)
         if (taskForm.taskAssignee.value > 0) {
