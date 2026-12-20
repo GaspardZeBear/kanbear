@@ -1,9 +1,10 @@
 import { createElement } from "../utils/createElement.mjs";
+import { Kontext } from "./Kontext.mjs";
 
 
 class ColorPicker {
 
-  constructor(containerSelector, options = {}) {
+  constructor(containerSelector, options = {colors:Kontext.kanbearConfig.colors}) {
     //this.container = document.querySelector(containerSelector);
     this.container = document.getElementById(containerSelector)
     if (!this.container) {
@@ -11,12 +12,13 @@ class ColorPicker {
     }
 
     // Palette par défaut (16 couleurs)
-    this.colors = options.colors || [
+    this.colors = options.colors 
+    /*|| [
       '#FFFFFF', '#b1b1b1', '#5f5f5e', '#3a3a39', 
       '#a1f897', '#91ce80', '#9df98f', '#01f71a', 
       '#f3fa8c', '#f8dd5a', '#feb816', '#C70039', 
       '#bfe2fa', '#93ebfd', '#4dc3fe', '#7447fa'
-    ];
+    ];*/
 
     //this.defaultColor = options.defaultColor || this.colors[0];
     //this.selectedColor = options.defaultColor || this.colors[0];
@@ -81,7 +83,7 @@ renderSwatches() {
 
       if (!this.isDefaultTransparent && color.toLowerCase() === this.defaultColor.toLowerCase()) {
         swatch.classList.add('default');
-        swatch.title = 'Couleur par défaut';
+        swatch.title = 'Default color';
       }
 
       swatch.addEventListener('click', () => this.selectColor(color));
@@ -99,7 +101,7 @@ renderSwatches() {
 
   //---------------------------------------------------------------------------------
   syncState() {
-    const currentValue = this.getValue();
+    let currentValue = this.getValue();
     // Synchronisation de la checkbox et de la grille
     this.checkboxEl.checked = this.isTransparent;
     this.gridEl.classList.toggle('disabled', this.isTransparent);
@@ -114,7 +116,10 @@ renderSwatches() {
     if (this.hiddenInput) {
       this.hiddenInput.value = currentValue;
     }
-
+ 
+    if ( this.isTransparent ) {
+      currentValue = ""
+    }
     this.onChange(currentValue);
   }
 

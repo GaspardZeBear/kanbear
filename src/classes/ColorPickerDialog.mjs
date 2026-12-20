@@ -48,27 +48,19 @@ class ColorPickerDialog {
         });
 
         // Déclenche immédiatement la validation et la fermeture dès qu'une option est choisie
-        console.log("ColorPickerDialog this.gridEl",selectEl)
+
         //this.colorContainer.replaceChildren(selectEl);
         this.dialog.showModal();
-
-        // Attend la fermeture (via 'change', bouton Annuler ou touche Échap)
-        /*
-        await new Promise((resolve) => {
-          this.dialog.addEventListener("close", resolve, { once: true });
-            });
-        return this.dialog.returnValue === "confirm" ? selectEl.value : null;
-        */
         return new Promise((resolve) => {
-            this.dialog.addEventListener(
-                "close",
-                () => {
-                    if (this.dialog.returnValue !== "confirm" || !pickedColor) {
-                        resolve(null);
-                        return;
-                    }
-                    resolve(pickedColor);
-                },
+            this.dialog.addEventListener("close", () => {
+                console.log("ColorPickerDialog pickedColor returnValue", this.dialog.returnValue, "(", pickedColor, ")")
+                //if (this.dialog.returnValue !== "confirm" || !pickedColor) {
+                if (this.dialog.returnValue !== "confirm") {
+                    resolve(null);
+                    return;
+                }
+                resolve(pickedColor);
+            },
                 { once: true }
             );
         });

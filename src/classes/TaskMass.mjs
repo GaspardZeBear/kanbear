@@ -172,7 +172,7 @@ class TaskMass {
             'color': async () => {
                 const colorPicker = new ColorPickerDialog();
                 actionParams.color = await colorPicker.prompt()
-                if (!actionParams.color) return false
+                if ( actionParams.color === null) return false
             },
             'openClose': async () => {
                 if (!confirm("Really toggle " + checkedIds)) return false

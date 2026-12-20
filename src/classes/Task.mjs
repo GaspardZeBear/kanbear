@@ -38,16 +38,6 @@ class Task extends KanbearEntity {
         [Task.DUE_WARNED]: { klass: "taskLateWarn", mark: "+" },
         [Task.DUE_LATE]: { klass: "taskLate", mark: "-" },
     }
-    static massActions = {
-        assignee: Task.assigneeTask,
-        dueShift: Task.dueShiftTask,
-        dueChange: Task.dueChangeTask,
-        open: Task.openTask,
-        close: Task.closeTask,
-        openClose: Task.openCloseTask,
-        note: Task.noteTask,
-        delete: Task.deleteTask
-    };
 
     //------------------------------------------------------------------------
     constructor(task) {
@@ -105,13 +95,14 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------------------
     getTaskDisplayColor(col = undefined) {
+        console.log("Task getTaskDisplayColor() col",col,this.task.color)
         if (this.task.color && this.task.color.length > 0) {
             return (this.task.color)
         }
         if (!col) {
             col = Kontext.getCurrentProject().columns[this.task.column_id]
         }
-        return (col.color)
+        return(col.color)
     }
 
     //-----------------------------------------------------------------------------------------------------

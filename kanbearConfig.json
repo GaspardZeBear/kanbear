@@ -15,6 +15,12 @@
         "rpc": "jsonrpc.php",
         "port": 1961
     },
+    "colors": [
+      "#FFFFFF", "#b1b1b1", "#5f5f5e", "#3a3a39", 
+      "#a1f897", "#91ce80", "#9df98f", "#01f71a", 
+      "#f3fa8c", "#f8dd5a", "feb816", "#C70039", 
+      "#bfe2fa", "#93ebfd", "#4dc3fe", "#7447fa"
+    ],
     "sqliteFile": "C:\\nginx\\nginx-1.19.7\\html\\kanboard-1.2.50\\data\\db.sqlite",
     "projects": {
         "Chambord2026Equipes": {
