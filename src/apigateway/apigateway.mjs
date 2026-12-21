@@ -171,7 +171,7 @@ app.get('/api/sql/report/:projectId',
 // Démarrer le serveur
 //const PORT = process.env.PORT || 3002;
 const PORT=Konfig.port
-const server = app.listen(PORT, () => {
+const server = app.listen(PORT, '0.0.0.0',() => {
   console.log(`Serveur http démarré sur le port ${PORT}`);
 });
 
