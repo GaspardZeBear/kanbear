@@ -1,5 +1,6 @@
 import { createElement } from "../utils/createElement.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
+//import { Task } from "../classes/Task.mjs"
 import { sendErrorMessage } from "../utils/sendMessage.mjs"
 
 class KanboardFilter {
@@ -12,6 +13,7 @@ class KanboardFilter {
     this.cRx = this.parseRegExp('column', filtersMap.columnFilter)
     this.aRx = this.parseRegExp('assignee', filtersMap.assigneeFilter)
     this.dueWarning = filtersMap.dueWarning
+    this.dueWarned = filtersMap.dueWarned
     this.OCFilter = filtersMap.OCFilter
   }
 
@@ -34,7 +36,7 @@ class KanboardFilter {
     //let ocSpan
     let regExpbutton = null
     if (regexp) {
-        regExpbutton = createElement('button', {
+      regExpbutton = createElement('button', {
         classes: ["filterNameButton"],
         innerHTML: ` ${regexp}`,
         onclick: () => {
@@ -44,23 +46,23 @@ class KanboardFilter {
       })
     }
     //if (oc) {
-      //ocSpan = createElement('span', {
-      //  innerHTML: ` ${oc}`,
-      //})
+    //ocSpan = createElement('span', {
+    //  innerHTML: ` ${oc}`,
+    //})
     let ocButton = createElement('button', {
-        classes: ["filterOCButton"],
-        innerHTML: ` ${oc}`,
-        onclick: () => {
-          let val = document.getElementById(`${label}sOCSelect`).value
-          const nextVal = { All: "Opened", Opened: "Closed", Closed: "All" };
-          document.getElementById(`${label}sOCSelect`).value = nextVal[val] ?? "All";
-          sendEvent("filterReset", {})
-        }
-      })
+      classes: ["filterOCButton"],
+      innerHTML: ` ${oc}`,
+      onclick: () => {
+        let val = document.getElementById(`${label}sOCSelect`).value
+        const nextVal = { All: "Opened", Opened: "Closed", Closed: "All" };
+        document.getElementById(`${label}sOCSelect`).value = nextVal[val] ?? "All";
+        sendEvent("filterReset", {})
+      }
+    })
     //}
 
     return (createElement('span', {
-      style : "border : 1px solid black;margin:2px;padding : 2px",
+      style: "border : 1px solid black;margin:2px;padding : 2px",
       children: [
         createElement('span', {
           classes: ["filterName"],
@@ -71,6 +73,50 @@ class KanboardFilter {
       ]
     }))
   }
+
+  //-------------------------------------------------------------------
+  dueWarning2Html() {
+    let button = createElement('button', {
+      classes: ["filterOCButton"],
+      innerHTML: `${this.dueWarning.length === 0 ? "+1d" :  this.dueWarning }`,
+      onclick: () => {
+        let val = document.getElementById("dueWarning").value = "+1d"
+        sendEvent("filterReset", {})
+      }
+    })
+    return createElement('span', {
+      style: "border : 1px solid black;margin:2px;padding : 2px",
+      children : [
+        createElement('span', {
+          classes: ["filterName"],
+          innerHTML: `dueWarning`
+        }),
+        button]
+      })
+  }
+
+  //-------------------------------------------------------------------
+  dueWarned2Html() {
+    let button = createElement('button', {
+      classes: ["filterOCButton"],
+      innerHTML: `${this.dueWarned }`,
+      onclick: () => {
+        document.getElementById("dueWarned").checked = document.getElementById("dueWarned").checked ? false : true
+        //document.getElementById("dueWarned").checked = true
+        sendEvent("filterReset", {})
+      }
+    })
+    return createElement('span', {
+      style: "border : 1px solid black;margin:2px;padding : 2px",
+      children : [
+        createElement('span', {
+          classes: ["filterName"],
+          innerHTML: `dueWarned`
+        }),
+        button]
+      })
+  }
+
   //-------------------------------------------------------------------
   toHtml() {
     let html = createElement("span", {
@@ -81,9 +127,8 @@ class KanboardFilter {
         this.filter2Html("column", this.cRx),
         this.filter2Html("task", this.tRx),
         this.filter2Html("assignee", this.aRx),
-        createElement('span', {
-        innerHTML: ` dueWarning ${this.dueWarning??"noDue"}`,
-      })
+        this.dueWarning2Html(),
+        this.dueWarned2Html(),
       ]
     }
     )
@@ -152,8 +197,17 @@ class KanboardFilter {
       && (tTitle ? this.tRx.test(tTitle) : true)
       && (cName ? this.cRx.test(cName) : true)
       && aNameTest
-    )
-  }
+    )}
+
+    //-----------------------------------------------------------------
+    getDueWarning() {
+      return(this.dueWarning)
+    }
+
+    //-----------------------------------------------------------------
+    getDueWarned() {
+      return(this.dueWarned)
+    }
 
 }
 export { KanboardFilter }

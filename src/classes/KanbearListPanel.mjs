@@ -92,6 +92,7 @@ class KanbearListPanel {
     return (jsonBulkData)
   }
 
+  
   //-------------------------------------------------------------------------------------------------
   async createTable() {
     const panelTable = new KanbearListPanelTable();
@@ -109,7 +110,6 @@ class KanbearListPanel {
 
       if (!projectM[p.id]) { continue; }
       const project = projectM[p.id];
-
       if (!this.kanboardFilter.keepProject(project.name)) { continue; }
       if (!this.kanboardFilter.keepWorkspace(project.workspace.name)) { continue; }
       if (openClosedWorkspace !== undefined) {
@@ -117,14 +117,19 @@ class KanbearListPanel {
           continue;
         }
       }
-
       Object.entries(project.swimlanes).forEach(([sKey, swimlane]) => {
         if (!this.kanboardFilter.keepSwimlane(swimlane.name)) { return; }
         Object.entries(swimlane.tasks).forEach(([tKey, task]) => {
+          const taskEntity=new Task(task)
           if (!this.kanboardFilter.keepTask(task.name)) { return; }
           const assigneeName = project?.assignees?.[task?.assignee_id]?.name ?? "";
           if (!this.kanboardFilter.keepAssignee(assigneeName)) { return; }
           if (!this.kanboardFilter.keepColumn(project.columns[task.column_id].name)) { return; }
+          if (this.kanboardFilter.getDueWarned() ) {
+            if ( !taskEntity.keepDueWarned(this.kanboardFilter.getDueWarning())) { return; }
+          } else {
+            console.log("this.kanboardFilter.getDueWarned()",this.kanboardFilter.getDueWarned())
+          }
           // Délégation propre du rendu de la ligne
           const column=project.columns[task.column_id]
           panelTable.addRow(project, swimlane, column, task);

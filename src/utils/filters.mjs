@@ -13,6 +13,7 @@ function getFiltersMap() {
         columnFilter: document.getElementById('columnFilter').value,
         assigneeFilter: document.getElementById('assigneeFilter').value,
         dueWarning: document.getElementById('dueWarning').value,
+        dueWarned: document.getElementById('dueWarned').checked,
         OCFilter: {
             workspace: {
                 val: document.getElementById("workspacesOCSelect").value,

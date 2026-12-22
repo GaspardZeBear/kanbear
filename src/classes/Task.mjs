@@ -228,6 +228,7 @@ class Task extends KanbearEntity {
 
     //------------------------------------------------------
     getDueStatus(offset = "") {
+        //console.log("Task getDueStatus() offset", offset)
         let diffDue = diffWithNow(this.task.date_due);
         if (!diffDue) {
             return ({ status: Task.NODUE })
@@ -251,6 +252,17 @@ class Task extends KanbearEntity {
         }
         return ({ status: Task.DUE_OK, diffDue: diffDue })
     }
+
+    //---------------------------------------------------------------------------------------
+    keepDueWarned(offset) {
+        let status=this.getDueStatus(offset)
+        
+        let keep= status.status === Task.DUE_WARNED || status.status === Task.DUE_LATE
+        console.log("Task keepDueWarned() offset", offset, "status", status, "keep" , keep)
+        if ( keep) { return(true)}
+        return(false)
+    }
+    
 
 }
 export { Task }
