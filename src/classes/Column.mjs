@@ -12,6 +12,13 @@ class Column extends KanbearEntity {
         this.column = column
     }
 
+
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('workspace',params))
+    }
+
+
     //-------------------------------------------------------------------------------------
     async postCreate(id) {
         console.log("Column.postCreate()","fired","id",id)

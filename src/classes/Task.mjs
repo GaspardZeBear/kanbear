@@ -61,6 +61,13 @@ class Task extends KanbearEntity {
         this.task.column_id = columnId
     }
 
+
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('task',params))
+    }
+
+
     //-------------------------------------------------------------------------------------
     // before saved in db, maybe need something to do 
     async prePatch() {

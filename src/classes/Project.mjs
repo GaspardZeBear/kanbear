@@ -9,6 +9,11 @@ class Project extends KanbearEntity {
         this.project = project
     }
 
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('project',params))
+    }
+
     //-------------------------------------------------------------------------
     async resetColumnsOrder(jsonColumnsOrder) {
         console.log("Project() restColumnsOrder", jsonColumnsOrder)

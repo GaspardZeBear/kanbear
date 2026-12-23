@@ -10,6 +10,13 @@ class Swimlane extends KanbearEntity {
         this.swimlane = swimlane
     }
 
+    
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('swimlane',params))
+    }
+
+
     //-------------------------------------------------------------------------------------
     async postCreate(id) {
         console.log("Swimlane.postCreate()","fired","id",id)

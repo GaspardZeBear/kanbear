@@ -129,9 +129,9 @@ class KanbearEntity {
     }
 
     //-------------------------------------------------------------------------------
-    static async getAll(params) {
+    static async getAll(kind,params) {
         try {
-            const resp = await new ApiCaller().get(`/api/${kind}`, params)
+            const resp = await new ApiCaller().get(`/api/${kind}s`, params)
             console.log("KanbearEntity.getAll()", "<kind>", kind, "<params>", params, "<data>", resp.data)
             return (resp.data)
         } catch (error) {
