@@ -9,6 +9,11 @@ class TasksComments extends KanbearEntity {
         this.tasksComments = tasksComments
     }
 
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('tasksComments',params))
+    }
+
 //-------------------------------------------------------------------------------
     static async getByTaskId(kind, params) {
         console.log("KanbearEntity.getByTaskId())","<params>",params)

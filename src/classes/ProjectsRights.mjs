@@ -10,6 +10,13 @@ class ProjectsRights extends KanbearEntity {
         this.ownerId = params.ownerId ?? null
     }
 
+
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('projectsRights',params))
+    }
+
+
     //-------------------------------------------------------------------------------
     async getByUserId() {
         console.log("ProjectsRights.getByUserId()) ownerId",this.ownerId)

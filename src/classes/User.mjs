@@ -9,6 +9,13 @@ class User extends KanbearEntity {
         this.user = user
     }
 
+    
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('user',params))
+    }
+
+
 }
 
 export { User }

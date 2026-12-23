@@ -8,6 +8,12 @@ class Workspace extends KanbearEntity {
         super('workspace')
         this.workspace = workspace
     }
+
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('workspace',params))
+    }
+
 }
 
 export { Workspace }

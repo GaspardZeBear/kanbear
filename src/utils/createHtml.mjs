@@ -77,7 +77,7 @@ async function buildKanbearProjectsSelectBox() {
     if (!(openClosed === undefined)) {
       parms["is_open"] = openClosed
     }
-    projects = await Project.getAll('projects', parms)
+    projects = await Project.getAll(parms)
   }
   //console.log("buildKanbearProjectsSelectBox <Kontext.getCurrentProjectId>", Kontext.getCurrentProjectId())
   let boxName = "kanbearProjectSelectBox"
@@ -124,7 +124,7 @@ async function buildWorkspacesSelectBox() {
   if (!(openClosed === undefined)) {
     parms["is_open"] = openClosed
   }
-  let wss = await Workspace.getAll('workspaces', parms)
+  let wss = await Workspace.getAll(parms)
   if (wss.length == 0) {
     document.getElementById("message").innerHTML = "No workspace found"
     alert("Could not initialize workspaces, are you logged in with a right user  ?")

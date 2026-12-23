@@ -12,6 +12,13 @@ class Rights extends KanbearEntity {
         this.ownerType = params.ownerType ?? null
     }
 
+    
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('rights',params))
+    }
+
+
     //-------------------------------------------------------------------------------
     async getByUserId() {
         console.log("WorkspacesRights.getByUserId())")

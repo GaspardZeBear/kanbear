@@ -9,6 +9,11 @@ class UsersGroups extends KanbearEntity {
         this.usersGroups = usersGroups
     }
 
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('UsersGroups',params))
+    }
+
 //-------------------------------------------------------------------------------
     static XgetByGroupId(params) {
         console.log("KanbearEntity.getByGroupId())","<params>",params)

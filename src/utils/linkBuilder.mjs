@@ -158,7 +158,7 @@ function buildUsersGroupsLinkWrapper(group) {
     text: group?.text??`Users`,
     leftCallback: () => {
       console.log("Users callback fired")
-      return (User.getAll('users'))
+      return (User.getAll())
     },
     rightKey: 'user_id',
     rightCallback: () => {

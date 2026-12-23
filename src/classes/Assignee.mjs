@@ -10,6 +10,11 @@ class Assignee extends KanbearEntity {
         this.assignee = assignee
     }
 
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('assignee',params))
+    }
+
     //--------------------------------------------------------------------------------
     static async buildAssigneesSelectBox(boxName,task, onselect=()=>{}) {
         let assignees = await Assignee.getAll('assignees')
