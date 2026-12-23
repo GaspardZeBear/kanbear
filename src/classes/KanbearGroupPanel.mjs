@@ -102,8 +102,8 @@ class KanbearGroupPanel {
 
   //-----------------------------------------------------------------
   async createTable() {
-    const groups = await Group.getAll('groups')
-    //const users = await User.getAll('users')
+    const groups = await Group.getAll()
+    //const users = await User.getAll()
     console.log("KanbearGroupPanel.createTable()", "<groups>", groups)
     this.table = document.createElement('table')
     this.table.id = "GroupsTable"
@@ -142,37 +142,6 @@ class KanbearGroupPanel {
       //row.appendChild(td(group.name))
       row.appendChild(td(group.description))
       row.appendChild(tdHref(buildUsersGroupsLinkWrapper({id:group.id,name:group.name})))
-      /*
-      row.appendChild(tdHref(buildUsersGroupsLink({
-        id: group.id,
-        name: group.name,
-        leftCallback : () => {
-          console.log("Users callback fired")
-          return (User.getAll('users'))
-        },
-        rightKey : 'user_id',
-        rightCallback: () => {
-          console.log("KanbearGroupPanel rightCallback fired")
-          return (UsersGroups.getUsersByGroupId({ groupId: group.id }))
-        },
-        onSave: async (ids) => { 
-          console.log("KanbearGroupPanel onSave fired",ids)
-          
-          for ( let id of ids['mustDelete']) {
-            let gu=new UsersGroups('usersGroups')
-            gu.setId(id)
-            await gu.delete()
-          }
-          for ( let id of ids['mustAdd']) {
-            let gu=new UsersGroups('usersGroups')
-            gu.setData("group_id",group.id)
-            gu.setData("user_id",id)
-            await gu.create()
-          }
-          alert("Group saved")
-        }
-      }))
-              )*/
       tbody.appendChild(row);
     }
     );

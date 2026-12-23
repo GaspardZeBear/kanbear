@@ -541,7 +541,7 @@ class RightsModal {
 
   //--------------------------------------------------------------
   async buildProjectsSelectBox(projects) {
-    //let projects = await Project.getAll('projects', {})
+    //let projects = await Project.getAll({})
     let boxName = "kanbearProjectsRightsSelectBox"
     let checkboxes = []
 

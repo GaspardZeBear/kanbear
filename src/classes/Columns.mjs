@@ -5,6 +5,8 @@ import { Kontext } from "./Kontext.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
 import { KanbearEntityFactory } from "./KanbearEntityFactory.mjs"
 
+
+// DEPRECATED DON NOT USE !!!!!!!!!!!!!!!!!!!!!!!!
 class Columns {
 
     //------------------------------------------------------------------------
@@ -105,7 +107,7 @@ class Columns {
         try {
             result.entity = await KanbearEntityFactory.generate('column')
             result.entity.setId(id)
-            result.values = await result.entity.get('column', {})
+            result.values = await result.entity.get({})
             console.log("Columns.getColumn() result", label, id, result)
             return (result)
         } catch (error) {

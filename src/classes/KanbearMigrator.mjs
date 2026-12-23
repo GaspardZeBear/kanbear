@@ -77,12 +77,12 @@ class KanbearMigrator {
 
   //---------------------------------------------------------------------------------
   async buildWorkspacesSelectBox() {
-    let wss = await Workspace.getAll('workspaces')
+    let wss = await Workspace.getAll()
     if (wss.length == 0) {
       const ws = await KanbearEntityFactory.generate('workspace')
       ws.setName("default_workspace")
       await ws.create()
-      wss = await Workspace.getAll('workspaces')
+      wss = await Workspace.getAll()
     }
     wss.unshift({ id: -1, name: '* Create new workspace' })
     console.log("KanbearMigrator.migrate", wss)

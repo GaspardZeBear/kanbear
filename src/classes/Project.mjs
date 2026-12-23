@@ -24,7 +24,7 @@ class Project extends KanbearEntity {
         let newColumnsOrder = JSON.parse(columnsOrder)
         newColumnsOrder.splice(pos, 0, columnId)
         this.setData("columns_order", JSON.stringify(newColumnsOrder))
-        await this.patch("project", {})
+        await this.patch({})
     }
 
     //-------------------------------------------------------------------------
@@ -52,7 +52,7 @@ class Project extends KanbearEntity {
         newColumnsOrder.splice(colIdx, 1)
         newColumnsOrder.splice(insertIdx, 0, newColIdx)
         this.setData("columns_order", JSON.stringify(newColumnsOrder))
-        await this.patch("project", {})
+        await this.patch({})
     }
 
 //-------------------------------------------------------------------------
@@ -71,7 +71,7 @@ class Project extends KanbearEntity {
         newSwimlanesOrder.splice(pos, 0, swimlaneId)
         console.log("Project$ insertSwimlaneAtPos() newSwimlanesOrder", newSwimlanesOrder)
         this.setData("swimlanes_order", JSON.stringify(newSwimlanesOrder))
-        await this.patch("project", {})
+        await this.patch({})
     }
 
 
@@ -93,7 +93,7 @@ class Project extends KanbearEntity {
         newSwimlanesOrder.splice(insertIdx, 0, newSwIdx)
         console.log("Project$ dragSwimlane() JSON",JSON.stringify(newSwimlanesOrder))
         this.setData("swimlanes_order", JSON.stringify(newSwimlanesOrder))
-        await this.patch("project", {})
+        await this.patch({})
     }
 
 

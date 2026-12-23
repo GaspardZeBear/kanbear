@@ -51,7 +51,7 @@ class KanbearListPanel {
     }
 
     console.log("KanbearListPanel.builder() <parms>", parms)
-    const projects = await Project.getAll('projects', parms)
+    const projects = await Project.getAll(parms)
     Kontext.setPanelClass(KanbearListPanel)
     return new KanbearListPanel(projects)
   }

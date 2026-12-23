@@ -15,11 +15,11 @@ class RightsLoader {
     // ⚡ 5 requêtes en parallèle au lieu de 5 await séquentiels
     console.log("RightsLoader loadAll load begins")
     const [rights, workspaces, projects, users, groups] = await Promise.all([
-      Rights.getAll('rights'),
-      Workspace.getAll('workspaces'),
-      Project.getAll('projects'),
-      User.getAll('users'),
-      Group.getAll('groups'),
+      Rights.getAll(),
+      Workspace.getAll(),
+      Project.getAll(),
+      User.getAll(),
+      Group.getAll(),
     ]);
 console.log("RightsLoader loadAll load over")
     // ── Tris ──

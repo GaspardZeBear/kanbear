@@ -71,10 +71,18 @@ class Task extends KanbearEntity {
             .replace('T', ' ');
         this.data.date_modified ? 1 : this.data.date_modified = now
         this.data.column_id ? this.data.date_modified = now : 1
-
     }
 
-    //-------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------
+    async postPatch(params) {
+      if ( params.postPatchFunction ) {
+        params.postPatchFunction()
+      }
+      //= ()=>{console.log("Task.postPatch()","fired",this,"id",this.id)}) {
+      //  fun()
+    }
+
+      //-------------------------------------------------------------------------
     // Move swimlane_id in task and 
     // - add task to new swimlane
     // - remove it from old swimlane

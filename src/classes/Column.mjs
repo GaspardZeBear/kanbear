@@ -26,7 +26,7 @@ class Column extends KanbearEntity {
         console.log("Column.postCreate()","col", col)
         let projectEntity=await KanbearEntityFactory.generate('project')
         projectEntity.setId(col.project_id)
-        const project=await projectEntity.get('project', {})
+        const project=await projectEntity.get({})
         projectEntity.insertColumnAtPos(project.columns_order,id,0)
                
     }

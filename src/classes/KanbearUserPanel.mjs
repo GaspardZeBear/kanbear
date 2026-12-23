@@ -100,7 +100,7 @@ class KanbearUserPanel {
 
   //-----------------------------------------------------------------
   async createTable() {
-      const users = await User.getAll('users')
+      const users = await User.getAll()
       console.log("KanbearUserPanel.createTable()","<users>",users)
       this.table = document.createElement('table')
       this.table.id="UsersTable"

@@ -129,7 +129,7 @@ class KanbearEntity {
     }
 
     //-------------------------------------------------------------------------------
-    static async getAll(kind, params) {
+    static async getAll(params) {
         try {
             const resp = await new ApiCaller().get(`/api/${kind}`, params)
             console.log("KanbearEntity.getAll()", "<kind>", kind, "<params>", params, "<data>", resp.data)
@@ -143,7 +143,7 @@ class KanbearEntity {
     }
 
     //-------------------------------------------------------------------------------
-    async get(kind, params) {
+    async get(params) {
         const resp = await new ApiCaller().get(`/api/${this.kind}s/${this.id}`, params)
         console.log("KanbearEntity.get()", "<resp.data>", resp.data)
         this.fromDb = resp.data
@@ -151,7 +151,7 @@ class KanbearEntity {
     }
 
     //-------------------------------------------------------------------------------
-    async patch(kind, params) {
+    async patch(params) {
         const data = {}
         console.log("KanbearEntity.patch()", "<kind>", this.kind, "<id>", this.id, "<this.data>", this.data)
         await this.prePatch()
@@ -163,19 +163,19 @@ class KanbearEntity {
 
         const resp = await new ApiCaller().patch(`/api/${this.kind}s/${this.id}`, this.data)
         console.log("KanbearEntity.patch()", "<resp.data>", resp.data)
-        await this.postPatch()
+        await this.postPatch(params)
         return (resp.data)
     }
 
     //-------------------------------------------------------------------------------------
     // once saved in db, maybe need something to do 
-    async prePatch(id) {
+    async prePatch(params) {
         //console.log("KanbearEntity prePatch()")
     }
 
     //-------------------------------------------------------------------------------------
     // once saved in db, maybe need something to do 
-    async postPatch() {
+    async postPatch(params) {
     }
 
     //-------------------------------------------------------------------------------------
@@ -184,7 +184,7 @@ class KanbearEntity {
     }
 
     //-------------------------------------------------------------------------------
-    async delete(kind, params) {
+    async delete(params) {
         const data = {}
         Object.entries(this.data).forEach(([key, val]) => {
             val ? data[key] = val : 1

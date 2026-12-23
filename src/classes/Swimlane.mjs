@@ -20,11 +20,11 @@ class Swimlane extends KanbearEntity {
 
         const swEntity = await KanbearEntityFactory.generate('swimlane')
         swEntity.setId(id)
-        const sw=await swEntity.get('swimlane', {})
+        const sw=await swEntity.get({})
         console.log("Swimlane.postCreate()","sw", sw)
         let projectEntity=await KanbearEntityFactory.generate('project')
         projectEntity.setId(sw.project_id)
-        const project=await projectEntity.get('project', {})
+        const project=await projectEntity.get({})
         projectEntity.insertSwimlaneAtPos(project.swimlanes_order,id,0)
                
     }
