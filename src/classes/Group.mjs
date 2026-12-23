@@ -9,6 +9,13 @@ class Group extends KanbearEntity {
         this.group = group
     }
 
+    
+    //-------------------------------------------------------------------------------
+    static async getAll(params) {
+        return(KanbearEntity.getAll('group',params))
+    }
+
+
 }
 
 export { Group }
