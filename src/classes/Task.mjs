@@ -82,9 +82,8 @@ class Task extends KanbearEntity {
 
     //-------------------------------------------------------------------------------------
     async postPatch(params) {
-      if ( params.postPatchFunction ) {
-        params.postPatchFunction()
-      }
+      console.log("Task postPatch()", params)
+      params?.postPatchFunction?.();
       //= ()=>{console.log("Task.postPatch()","fired",this,"id",this.id)}) {
       //  fun()
     }

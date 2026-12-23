@@ -92,11 +92,68 @@ class KanbearListPanel {
     return (jsonBulkData)
   }
 
+  //-----------------------------------------------------------------------------------------------------
+  /**
+   * Exécute une fonction asynchrone sur un tableau avec une limite de concurrence.
+   * Conserve l'ordre initial des éléments dans le tableau de résultats.
+   */
+  async mapWithConcurrency(items, limit, asyncFn) {
+    const results = new Array(items.length);
+    let currentIndex = 0;
+
+    // Chaque "worker" pioche l'élément suivant dès qu'il a terminé le précédent
+    async function worker() {
+      while (currentIndex < items.length) {
+        const index = currentIndex++;
+        results[index] = await asyncFn(items[index], index);
+        
+      }
+    }
+
+    // On lance au maximum `limit` workers en parallèle
+    const workers = Array.from(
+      { length: Math.min(limit, items.length) },
+      () => worker()
+    );
+
+    await Promise.all(workers);
+    console.log("KanbearListPanel mapWithConcurrency() results", results);
+    return results;
+  }
+
+
+
+  //---------------------------------------------------------------------------------------
+  async bulk(forceRefresh = false) {
+    // 1. Chargement en parallèle limité à 5 projets simultanés maximum
+    const results = await this.mapWithConcurrency(this.projects, 5, async (p) => {
+      console.log("KanbearListPanel bulk() projectM id", p);
+      try {
+        const projectM = await Kontext.bulkCache.get(p.id, { forceRefresh });
+        return { project: p, projectM };
+      } catch (error) {
+        console.log("KanbearListPanel bulk() projectM error", p.id, error);
+        return null;
+      }
+    });
+    console.log("KanbearListPanel bulk() results", results);
+    // 2. Construction du tableau dans l'ordre exact de this.projects
+    for (const item of results) {
+      if (!item) continue;
+      const { project, projectM } = item;
+      // ... suite de votre traitement avec projectM
+    }
+  }
+
+
 
   //-------------------------------------------------------------------------------------------------
   async createTable() {
     const panelTable = new KanbearListPanelTable();
     const openClosedWorkspace = this.kanboardFilter.openCloseFilter('workspace');
+
+    await this.bulk()
+
 
     for (const p of this.projects) {
       let projectM;

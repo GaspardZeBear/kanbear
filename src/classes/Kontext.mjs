@@ -9,6 +9,7 @@ import { ApiCaller } from './ApiCaller.mjs'
 import { TokensManager } from './TokensManager.mjs'
 import axios from 'axios';
 import { sendEvent } from '../utils/sendEvent.mjs'
+import { BulkCache } from './BulkCache.mjs'
 import { EventsHub } from './EventsHub.mjs'
 
 class Kontext {
@@ -35,6 +36,7 @@ class Kontext {
     static currentUserName
     static collapseSwimlanes
     static highlightedSwimlane
+    static bulkCache
 
 
     //--------------------------------------------------------------
@@ -62,7 +64,11 @@ class Kontext {
         Kontext.currentUserName = null
         Kontext.collapseSwimlanes = { all: false, collapsed: new Set(), expanded: new Set() }
         Kontext.highlightedSwimlane = 0
-        Kontext.colors=Kontext.kanbearConfig.colors
+        Kontext.colors = Kontext.kanbearConfig.colors
+        Kontext.bulkCache = new BulkCache(
+            (projectId) => Kontext.loadKanbearJsonBulkData({ useKontext: false, projectId }),
+            30000
+        );
         console.log("Kontext init() ends")
     }
 
