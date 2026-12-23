@@ -13,14 +13,16 @@ import { TaskDialog } from "./TaskDialog.mjs"
 import { buildProjectLink, buildSwimlaneLink, buildColumnLink } from "../utils/linkBuilder.mjs"
 import { getFiltersMap } from "../utils/filters.mjs"
 import { Ref } from "./Ref.mjs"
-import { buildAddColumnButton,
-   buildCollapseSwimlanesButton,
-   buildHighlightSwimlaneButton,
-   buildCollapseSwimlaneButton,
-   buildAddTaskButton,
-   buildAddSwimlaneButton,
-   buildDeleteEntityButton,
-   buildTaskMassButton } from "../utils/buttonBuilder.mjs"
+import {
+  buildAddColumnButton,
+  buildCollapseSwimlanesButton,
+  buildHighlightSwimlaneButton,
+  buildCollapseSwimlaneButton,
+  buildAddTaskButton,
+  buildAddSwimlaneButton,
+  buildDeleteEntityButton,
+  buildTaskMassButton
+} from "../utils/buttonBuilder.mjs"
 import { getOpenCloseSymbol } from "../utils/openClose.mjs"
 import { KanbearEntityFactory } from "./KanbearEntityFactory.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
@@ -120,7 +122,7 @@ class KanbanPanel {
     }
   }
 
-    //------------------------------------------------------------------------
+  //------------------------------------------------------------------------
   async render() {
     console.log("KanbanPanel.render() <project>", this.project)
     let [displayable, cause] = new ProjectManager(this.project).isDisplayable()
@@ -140,7 +142,7 @@ class KanbanPanel {
 
   //-----------------------------------------------------------------------------
   async buildTitleLine() {
-    const taskMassSelectBox=await TaskMass.buildTaskMassSelectBox()
+    const taskMassSelectBox = await TaskMass.buildTaskMassSelectBox()
     return createElement('div', {
       classes: ["kanban-item-topline"],
       children: [
@@ -248,9 +250,9 @@ class KanbanPanel {
   buildColumnDiv(project, swimlane, col) {
     const columnEntity = new Column(col)
     const dragId = Ref.getRef('drag', project.id, swimlane.id, "_", col.id)
-    
-    let style = (col.color.length===0)?`background:transparent`:`background-color:${col.color}`
-    console.log("KanbanPanel buildColumnDiv()",col,style)
+
+    let style = (col.color.length === 0) ? `background:transparent` : `background-color:${col.color}`
+    console.log("KanbanPanel buildColumnDiv()", col, style)
     const kColumnDiv = createElement('div', {
       classes: ["kanban-column"],
       "data-column-id": col.id,
@@ -422,6 +424,7 @@ class KanbanPanel {
         const container = kColumn.querySelector('.kanban-items')
         container.innerHTML = ''
 
+        /*
         Object.values(swimlaneData.tasks)
           .filter(task => task.column_id == columnId)
           .filter(task => this.kanboardFilter.keepTask(task.name))
@@ -434,6 +437,15 @@ class KanbanPanel {
               container.appendChild(new Task(task).createKanbanTaskElement())
             }
           })
+
+          */
+        if (!Kontext.isSwimlaneCollapsed(swimlaneData.id)) {
+          Object.values(swimlaneData.tasks)
+            .filter(task => this.kanboardFilter.shouldKeepTask(project, new Task(task), columnId))
+            .forEach(task => {
+              container.appendChild(new Task(task).createKanbanTaskElement());
+            });
+        }
       })
 
       // Compteurs calculés sur les données : corrects même en collapse

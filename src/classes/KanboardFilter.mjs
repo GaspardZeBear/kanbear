@@ -1,6 +1,5 @@
 import { createElement } from "../utils/createElement.mjs"
 import { sendEvent } from "../utils/sendEvent.mjs"
-//import { Task } from "../classes/Task.mjs"
 import { sendErrorMessage } from "../utils/sendMessage.mjs"
 
 class KanboardFilter {
@@ -49,16 +48,19 @@ class KanboardFilter {
     //ocSpan = createElement('span', {
     //  innerHTML: ` ${oc}`,
     //})
-    let ocButton = createElement('button', {
-      classes: ["filterOCButton"],
-      innerHTML: ` ${oc}`,
-      onclick: () => {
-        let val = document.getElementById(`${label}sOCSelect`).value
-        const nextVal = { All: "Opened", Opened: "Closed", Closed: "All" };
-        document.getElementById(`${label}sOCSelect`).value = nextVal[val] ?? "All";
-        sendEvent("filterReset", {})
-      }
-    })
+    let ocButton=null
+    if (oc) {
+      ocButton=createElement('button', {
+        classes: ["filterOCButton"],
+        innerHTML: ` ${oc}`,
+        onclick: () => {
+          let val = document.getElementById(`${label}sOCSelect`).value
+          const nextVal = { All: "Opened", Opened: "Closed", Closed: "All" };
+          document.getElementById(`${label}sOCSelect`).value = nextVal[val] ?? "All";
+          sendEvent("filterReset", {})
+        }
+      })
+    }
     //}
 
     return (createElement('span', {
@@ -78,7 +80,7 @@ class KanboardFilter {
   dueWarning2Html() {
     let button = createElement('button', {
       classes: ["filterOCButton"],
-      innerHTML: `${this.dueWarning.length === 0 ? "+1d" :  this.dueWarning }`,
+      innerHTML: `${this.dueWarning.length === 0 ? "+1d" : this.dueWarning}`,
       onclick: () => {
         let val = document.getElementById("dueWarning").value = "+1d"
         sendEvent("filterReset", {})
@@ -86,20 +88,20 @@ class KanboardFilter {
     })
     return createElement('span', {
       style: "border : 1px solid black;margin:2px;padding : 2px",
-      children : [
+      children: [
         createElement('span', {
           classes: ["filterName"],
           innerHTML: `dueWarning`
         }),
         button]
-      })
+    })
   }
 
   //-------------------------------------------------------------------
   dueWarned2Html() {
     let button = createElement('button', {
       classes: ["filterOCButton"],
-      innerHTML: `${this.dueWarned }`,
+      innerHTML: `${this.dueWarned}`,
       onclick: () => {
         document.getElementById("dueWarned").checked = document.getElementById("dueWarned").checked ? false : true
         //document.getElementById("dueWarned").checked = true
@@ -108,13 +110,13 @@ class KanboardFilter {
     })
     return createElement('span', {
       style: "border : 1px solid black;margin:2px;padding : 2px",
-      children : [
+      children: [
         createElement('span', {
           classes: ["filterName"],
           innerHTML: `dueWarned`
         }),
         button]
-      })
+    })
   }
 
   //-------------------------------------------------------------------
@@ -197,17 +199,47 @@ class KanboardFilter {
       && (tTitle ? this.tRx.test(tTitle) : true)
       && (cName ? this.cRx.test(cName) : true)
       && aNameTest
-    )}
+    )
+  }
 
-    //-----------------------------------------------------------------
-    getDueWarning() {
-      return(this.dueWarning)
+  /**
+* Vérifie si une tâche passe tous les filtres actifs.
+*/
+  //------------------------------------------------------------------
+  shouldKeepTask(project, taskEntity, targetColumnId = null) {
+    // 1. Filtre sur une colonne spécifique (utile pour la vue Kanban)
+    console.log("KanboardFiilter shoudKeepTask()", project, taskEntity, targetColumnId)
+    if (targetColumnId !== null && taskEntity.task.column_id != targetColumnId) {
+      return false;
     }
 
-    //-----------------------------------------------------------------
-    getDueWarned() {
-      return(this.dueWarned)
+    // 2. Filtres communs aux deux vues
+    if (!this.keepTask(taskEntity.getName())) return false;
+
+    const assigneeName = project?.assignees?.[taskEntity.task?.assignee_id]?.name ?? "";
+    if (!this.keepAssignee(assigneeName)) return false;
+
+    const columnName = project.columns?.[taskEntity.task.column_id]?.name;
+    if (!this.keepColumn(columnName)) return false;
+
+    // 3. Filtre sur l'échéance (uniquement si actif)
+    if (this.getDueWarned()) {
+      return taskEntity.keepDueWarned(this.getDueWarning());
     }
+
+    return true;
+  }
+
+
+  //-----------------------------------------------------------------
+  getDueWarning() {
+    return (this.dueWarning)
+  }
+
+  //-----------------------------------------------------------------
+  getDueWarned() {
+    return (this.dueWarned)
+  }
 
 }
 export { KanboardFilter }

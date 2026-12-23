@@ -58,22 +58,22 @@ class KanbearListPanel {
 
   //-----------------------------------------------------------------
   async render() {
-    
+
     await this.createTable()
-    
+
     let t = new SmartTable(this.table)
     const result = document.getElementById(this.htmlElement);
     let resultTitle = createElement('div', {
-      classes :["resultsHeader"],
-      style : "display : flex;flex-direction : row;gap : 1em;",
-      
+      classes: ["resultsHeader"],
+      style: "display : flex;flex-direction : row;gap : 1em;",
+
       children: [
         createElement('span', {
-          style : "margin-right: 1em",
+          style: "margin-right: 1em",
           innerHTML: `Workspace ${Kontext.getWorkspaceId() ?? ""} ${Kontext.getWorkspaceName() ?? "*"} `,
         }),
         await TaskMass.buildTaskMassSelectBox(),
-        createElement("span",{
+        createElement("span", {
           innerHTML: "Filtered by "
         }),
         this.kanboardFilter.toHtml()
@@ -92,7 +92,7 @@ class KanbearListPanel {
     return (jsonBulkData)
   }
 
-  
+
   //-------------------------------------------------------------------------------------------------
   async createTable() {
     const panelTable = new KanbearListPanelTable();
@@ -100,11 +100,11 @@ class KanbearListPanel {
 
     for (const p of this.projects) {
       let projectM;
-       console.log("KanbearListPanel createTable() projectM id",p)
+      console.log("KanbearListPanel createTable() projectM id", p)
       try {
-        projectM = await Kontext.loadKanbearJsonBulkData({useKontext:false,projectId:p.id});
+        projectM = await Kontext.loadKanbearJsonBulkData({ useKontext: false, projectId: p.id });
       } catch (error) {
-        console.log("KanbearListPanel createTable() projectM error",error)
+        console.log("KanbearListPanel createTable() projectM error", error)
         continue;
       }
 
@@ -117,6 +117,7 @@ class KanbearListPanel {
           continue;
         }
       }
+      /*
       Object.entries(project.swimlanes).forEach(([sKey, swimlane]) => {
         if (!this.kanboardFilter.keepSwimlane(swimlane.name)) { return; }
         Object.entries(swimlane.tasks).forEach(([tKey, task]) => {
@@ -135,6 +136,17 @@ class KanbearListPanel {
           panelTable.addRow(project, swimlane, column, task);
         });
       });
+      */
+      Object.values(project.swimlanes)
+        .filter(swimlane => this.kanboardFilter.keepSwimlane(swimlane.name))
+        .forEach(swimlane => {
+          Object.values(swimlane.tasks)
+            .filter(task => this.kanboardFilter.shouldKeepTask(project, new Task(task)))
+            .forEach(task => {
+              const column = project.columns[task.column_id];
+              panelTable.addRow(project, swimlane, column, task);
+            });
+        });
     }
 
     this.table = panelTable.getElement();
