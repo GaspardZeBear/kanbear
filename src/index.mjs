@@ -141,6 +141,12 @@ function stopRightsTimer() {
     rightsTimer = null;
 }
 
+Kontext.eventsHub.on('index.mjs', ['dbModified'],
+    async (e) => {
+        await Kontext.bulkCache.clear()
+        //await buildKanbearProjectsSelectBox()
+    })
+
 Kontext.eventsHub.on('index.mjs', ['workspaceCreated', 'rightsModified', 'rightsDeleted'],
     async (e) => {
         await buildWorkspacesSelectBox()

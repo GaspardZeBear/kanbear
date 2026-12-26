@@ -83,6 +83,7 @@ export class BulkCache {
 
   //----------------------------------------------------------------------------------
   clear() {
+    console.log("BulkCache clear()")
     this.cache.clear();
   }
 

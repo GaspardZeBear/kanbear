@@ -125,8 +125,8 @@ class KanbearListPanel {
 
   //---------------------------------------------------------------------------------------
   async bulk(forceRefresh = false) {
-    // 1. Chargement en parallèle limité à 5 projets simultanés maximum
-    const results = await this.mapWithConcurrency(this.projects, 5, async (p) => {
+    const parallel=5
+    const results = await this.mapWithConcurrency(this.projects, parallel, async (p) => {
       console.log("KanbearListPanel bulk() projectM id", p);
       try {
         const projectBulkWithKey = await Kontext.bulkCache.get(p.id, { forceRefresh });
@@ -220,6 +220,7 @@ class KanbearListPanel {
     //await this.noBulk()
     const durationMs = performance.now() - start;
     console.log("KanbearListPanel createTable() duration", durationMs)
+    console.log("KanbearListPanel createTable() bulkCache", Kontext.bulkCache)
   }
 
 

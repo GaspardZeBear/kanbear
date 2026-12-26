@@ -12,7 +12,6 @@ class KanbearEntity {
         "workspacesRights": "workspaces_right",
         "usersGroups": "users_group",
         "rights": "right",
-
     }
 
 
@@ -120,7 +119,7 @@ class KanbearEntity {
                 throw error
             }
         }
-
+        sendEvent("dbModified",{ kind : this.kind, action : "created"})
     }
 
     //-------------------------------------------------------------------------------------
@@ -164,6 +163,7 @@ class KanbearEntity {
         const resp = await new ApiCaller().patch(`/api/${this.kind}s/${this.id}`, this.data)
         console.log("KanbearEntity.patch()", "<resp.data>", resp.data)
         await this.postPatch(params)
+        sendEvent("dbModified",{ kind : this.kind, action : "patched"})
         return (resp.data)
     }
 
@@ -193,6 +193,7 @@ class KanbearEntity {
         const resp = await new ApiCaller().erase(`/api/${this.kind}s/${this.id}`, data)
         console.log("KanbearEntity.delete() <resp>", resp)
         await this.postDelete()
+        sendEvent("dbModified",{ kind : this.kind, action : "deleted"})
         return (resp.data)
     }
 
