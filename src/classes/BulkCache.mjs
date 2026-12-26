@@ -16,6 +16,8 @@ export class BulkCache {
    * @param {Object} [options] - Options supplémentaires
    * @param {boolean} [options.forceRefresh=false] - Ignore le TTL et force un appel réseau
    */
+
+  //----------------------------------------------------------------------------------
   async get(key, { forceRefresh = false } = {}) {
     const now = Date.now();
     const entry = this.cache.get(key);
@@ -42,6 +44,7 @@ export class BulkCache {
     return await fetchPromise;
   }
 
+  //----------------------------------------------------------------------------------
   async _fetchAndCache(key, previousEntry) {
     try {
       const freshData = await this.fetcherFn(key);
@@ -64,6 +67,7 @@ export class BulkCache {
     }
   }
 
+  //----------------------------------------------------------------------------------
   set(key, data) {
     this.cache.set(key, {
       data,
@@ -72,14 +76,17 @@ export class BulkCache {
     });
   }
 
+  //----------------------------------------------------------------------------------
   invalidate(key) {
     this.cache.delete(key);
   }
 
+  //----------------------------------------------------------------------------------
   clear() {
     this.cache.clear();
   }
 
+  //----------------------------------------------------------------------------------
   getLastUpdated(key) {
     return this.cache.get(key)?.timestamp || null;
   }

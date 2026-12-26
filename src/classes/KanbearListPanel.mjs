@@ -106,7 +106,7 @@ class KanbearListPanel {
       while (currentIndex < items.length) {
         const index = currentIndex++;
         results[index] = await asyncFn(items[index], index);
-        
+
       }
     }
 
@@ -129,8 +129,8 @@ class KanbearListPanel {
     const results = await this.mapWithConcurrency(this.projects, 5, async (p) => {
       console.log("KanbearListPanel bulk() projectM id", p);
       try {
-        const projectM = await Kontext.bulkCache.get(p.id, { forceRefresh });
-        return { project: p, projectM };
+        const projectBulkWithKey = await Kontext.bulkCache.get(p.id, { forceRefresh });
+        return { project: p, projectBulkWithKey };
       } catch (error) {
         console.log("KanbearListPanel bulk() projectM error", p.id, error);
         return null;
@@ -138,22 +138,44 @@ class KanbearListPanel {
     });
     console.log("KanbearListPanel bulk() results", results);
     // 2. Construction du tableau dans l'ordre exact de this.projects
-    for (const item of results) {
-      if (!item) continue;
-      const { project, projectM } = item;
-      // ... suite de votre traitement avec projectM
-    }
-  }
-
-
-
-  //-------------------------------------------------------------------------------------------------
-  async createTable() {
     const panelTable = new KanbearListPanelTable();
     const openClosedWorkspace = this.kanboardFilter.openCloseFilter('workspace');
 
-    await this.bulk()
+    for (const item of results) {
+      if (!item) continue;
+      console.log("KanbearListPanel bulk() item", item);
+      const { project, projectBulkWithKey } = item;
+      console.log("KanbearListPanel bulk() project",  project, " projectBulk",projectBulkWithKey);
+      console.log("KanbearListPanel bulk() project",  project, " projectBulk.name",projectBulkWithKey.name);
+      if (!projectBulkWithKey[project.id]) { continue; }
+      //const project = projectM[p.id];
+      const projectBulk=projectBulkWithKey[project.id]
+      if (!this.kanboardFilter.keepProject(projectBulk.name)) { continue; }
+      if (!this.kanboardFilter.keepWorkspace(projectBulk.workspace.name)) { continue; }
+      if (openClosedWorkspace !== undefined) {
+        if (!((projectBulk.workspace.is_open === 1) === openClosedWorkspace)) {
+          continue;
+        }
+      }
 
+      Object.values(projectBulk.swimlanes)
+        .filter(swimlane => this.kanboardFilter.keepSwimlane(swimlane.name))
+        .forEach(swimlane => {
+          Object.values(swimlane.tasks)
+            .filter(task => this.kanboardFilter.shouldKeepTask(projectBulk, new Task(task)))
+            .forEach(task => {
+              const column = projectBulk.columns[task.column_id];
+              panelTable.addRow(projectBulk, swimlane, column, task);
+            });
+        });
+    }
+    this.table = panelTable.getElement();
+  }
+
+  //---------------------------------------------------------------------------------------
+  async noBulk() {
+    const panelTable = new KanbearListPanelTable();
+    const openClosedWorkspace = this.kanboardFilter.openCloseFilter('workspace');
 
     for (const p of this.projects) {
       let projectM;
@@ -174,26 +196,7 @@ class KanbearListPanel {
           continue;
         }
       }
-      /*
-      Object.entries(project.swimlanes).forEach(([sKey, swimlane]) => {
-        if (!this.kanboardFilter.keepSwimlane(swimlane.name)) { return; }
-        Object.entries(swimlane.tasks).forEach(([tKey, task]) => {
-          const taskEntity=new Task(task)
-          if (!this.kanboardFilter.keepTask(task.name)) { return; }
-          const assigneeName = project?.assignees?.[task?.assignee_id]?.name ?? "";
-          if (!this.kanboardFilter.keepAssignee(assigneeName)) { return; }
-          if (!this.kanboardFilter.keepColumn(project.columns[task.column_id].name)) { return; }
-          if (this.kanboardFilter.getDueWarned() ) {
-            if ( !taskEntity.keepDueWarned(this.kanboardFilter.getDueWarning())) { return; }
-          } else {
-            console.log("this.kanboardFilter.getDueWarned()",this.kanboardFilter.getDueWarned())
-          }
-          // Délégation propre du rendu de la ligne
-          const column=project.columns[task.column_id]
-          panelTable.addRow(project, swimlane, column, task);
-        });
-      });
-      */
+
       Object.values(project.swimlanes)
         .filter(swimlane => this.kanboardFilter.keepSwimlane(swimlane.name))
         .forEach(swimlane => {
@@ -205,8 +208,18 @@ class KanbearListPanel {
             });
         });
     }
-
     this.table = panelTable.getElement();
+  }
+
+
+
+  //-------------------------------------------------------------------------------------------------
+  async createTable() {
+    const start = performance.now();
+    await this.bulk()
+    //await this.noBulk()
+    const durationMs = performance.now() - start;
+    console.log("KanbearListPanel createTable() duration", durationMs)
   }
 
 
