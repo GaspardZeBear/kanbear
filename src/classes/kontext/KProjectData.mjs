@@ -78,33 +78,41 @@ export async function setProject(projectId) {
   const resp = await loadBulkData({ projectId, persist: true })
   currentProjectName = resp[projectId].name
 }
+// --------------------------------------------------------------
+export async function getApiUrl(projectId) {
+  const query = getOpenCloseQueryParms(['swimlane', 'task'])
+  const url = `/api/sql/report/${projectId}${query}`
+  return (url)
+}
 
 // --------------------------------------------------------------
 // Chargement du bulk depuis l'API Kanbear
 // --------------------------------------------------------------
-export async function loadBulkData({projectId=currentProjectId, persist = true}={}) {
-  console.log("KProjectData projectId",projectId)
+export async function loadBulkData({ projectId = currentProjectId, persist = true } = {}) {
+  console.log("KProjectData projectId", projectId)
   if (!projectId) return {}
 
   try {
-    const query = getOpenCloseQueryParms(['swimlane', 'task'])
-    const url = `/api/sql/report/${projectId}${query}`
-    const response = await getApi().get(url, {})
+    //const query = getOpenCloseQueryParms(['swimlane', 'task'])
+    //const url = `/api/sql/report/${projectId}${query}`
+    const apiUrl = await getApiUrl(projectId)
+    const response = await getApi().get(apiUrl, {})
 
     if (response.statusText !== 'OK') {
       throw new Error(`HTTP error: ${response.message}`)
     }
 
     const resp = normalizeBulk(response.data)
+    resp._apiUrl=apiUrl
     if (Object.keys(resp).length === 0) {
       throw new Error(`No project loaded: ${url}`)
     }
-    console.log("KProjectData resp",resp)
+    console.log("KProjectData resp", resp)
     if (persist) {
       jsonBulkData = resp
       sendMessage('Project loaded')
     }
-    return resp
+    return (resp)
   } catch (error) {
     sendErrorMessage(`${error}`)
     throw new Error(`loadBulkData() error: ${error.message}`, { cause: error })
@@ -121,7 +129,7 @@ export function resetBulkData() {
 // Cache (délégation, pour les appelants qui en ont besoin)
 // --------------------------------------------------------------
 export function getCachedBulk(projectId) {
-  console.log("KProjectData getCachedBulk() projectId",projectId)
-  console.log("KProjectData getCachedBulk",bulkCache)
-  return bulkCache?.get(projectId,false)
+  console.log("KProjectData getCachedBulk() projectId", projectId)
+  console.log("KProjectData getCachedBulk", bulkCache)
+  return bulkCache?.get(projectId, false)
 }

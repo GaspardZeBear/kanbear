@@ -1,3 +1,5 @@
+import { getApiUrl } from "./kontext/KProjectData.mjs";
+
 export class BulkCache {
   /**
    * @param {Function} fetcherFn - Fonction asynchrone par défaut pour charger une clé
@@ -18,7 +20,7 @@ export class BulkCache {
    */
 
   //----------------------------------------------------------------------------------
-  async get(key,forceRefresh = false) {
+  async get(key, forceRefresh = false) {
     const now = Date.now();
     const entry = this.cache.get(key);
 
@@ -27,16 +29,24 @@ export class BulkCache {
       return await entry.promise;
     }
 
-    // 2. Cache valide (< 30s) et pas de refresh forcé
-    if (!forceRefresh && entry?.data !== undefined && (now - entry.timestamp < this.ttl)) {
-      return entry.data;
+    // if previous URL was identical notablay ope/close condition) no need to force refresh
+    const apiUrl = await getApiUrl(key)
+    console.log("BulkCache get() _apiUrl <",apiUrl, ">entry.apiUrl <", entry?.data?._apiUrl,">")
+    if (apiUrl === entry?.data?._apiUrl) {
+      console.log("BulkCache get() _apiUrl identical")
+      // Cache valide (< 30s) et pas de refresh forcé et apiUrl identique
+      if (!forceRefresh && entry?.data !== undefined && (now - entry.timestamp < this.ttl)) {
+        return entry.data;
+      }
+    } else {
+      console.log("BulkCache get() _apiUrl diffent")
     }
 
     // 3. Lancement de l'appel réseau et stockage immédiat de la Promise
     const fetchPromise = this._fetchAndCache(key, entry);
 
     this.cache.set(key, {
-      data: entry?.data,
+      data: entry?.data?.resp,
       timestamp: entry?.timestamp || 0,
       promise: fetchPromise,
     });
@@ -46,17 +56,18 @@ export class BulkCache {
 
   //----------------------------------------------------------------------------------
   async _fetchAndCache(key, previousEntry) {
-    console.log("BulkCache _fetchAndCache() key",key)
+    console.log("BulkCache _fetchAndCache() key", key)
     try {
-      const freshData = await this.fetcherFn({projectId:key,persist:false});
-
+      const resp = await this.fetcherFn({ projectId: key, persist: false });
+      console.log("BulkCache _fetchAndCache() resp.req", resp)
+      const freshData = resp
       this.cache.set(key, {
         data: freshData,
         timestamp: Date.now(),
         promise: null,
       });
 
-      console.log("BulkCache _fetchAndCache() key",key,"freshdata",freshData)
+      console.log("BulkCache _fetchAndCache() key", key, "freshdata", freshData)
       return freshData;
     } catch (error) {
       this.cache.set(key, {
