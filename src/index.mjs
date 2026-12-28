@@ -29,7 +29,7 @@ import { createElement } from "./utils/createElement.mjs"
 import { sendMessage, sendErrorMessage } from './utils/sendMessage.mjs';
 import { EventsHub } from './classes/EventsHub.mjs';
 
-await Kontext.loadConfig()
+//await Kontext.loadConfig()
 await Kontext.init()
 
 let login = new LoginDialog('login')
@@ -76,7 +76,7 @@ document.addEventListener("loginOk", async (ev) => {
     document.getElementById("resultsHeader").innerHTML = ""
     document.getElementById("results").innerHTML = ""
     document.getElementById('Tags').style.visibility = "hidden"
-    if (!Kontext.isAdmin) {
+    if (!Kontext.isUserAdmin) {
         document.getElementById('Actors').style.visibility = "hidden"
         //document.getElementById('Actors').setAttribute("aria-disabled", true)
         //document.getElementById('Actors').setAttribute("tabindex", -1)
@@ -103,7 +103,7 @@ document.addEventListener("loginOk", async (ev) => {
     await buildWorkspacesSelectBox()
     // try for test with webComponent !! buildWorkspacesSelectBoxComponent()
 
-    Kontext.eventsHub.on('index.mjs', [
+    Kontext.getEventsHub().on('index.mjs', [
         'workspaceOpen', 'worskpaceClosed',
         'projectOpen', 'projectClosed',
         'swimlaneOpen', 'swimlaneClosed',
@@ -113,7 +113,7 @@ document.addEventListener("loginOk", async (ev) => {
             await Kontext.renderPanel()
         })
 
-    Kontext.eventsHub.on('index.mjs', [
+    Kontext.getEventsHub().on('index.mjs', [
         'workspaceOpen', 'worskpaceClosed',
     ],
         async (e) => {
@@ -141,31 +141,31 @@ function stopRightsTimer() {
     rightsTimer = null;
 }
 
-Kontext.eventsHub.on('index.mjs', ['dbModified'],
+Kontext.getEventsHub().on('index.mjs', ['dbModified'],
     async (e) => {
         await Kontext.bulkCache.clear()
         //await buildKanbearProjectsSelectBox()
     })
 
-Kontext.eventsHub.on('index.mjs', ['workspaceCreated', 'rightsModified', 'rightsDeleted'],
+Kontext.getEventsHub().on('index.mjs', ['workspaceCreated', 'rightsModified', 'rightsDeleted'],
     async (e) => {
         await buildWorkspacesSelectBox()
         //await buildKanbearProjectsSelectBox()
     })
-Kontext.eventsHub.on("index.mjs", ["assigneeCreated", "assigneeModified", "assigneeDeleted"],
+Kontext.getEventsHub().on("index.mjs", ["assigneeCreated", "assigneeModified", "assigneeDeleted"],
     async (e) => { new KanbearAssigneePanel().render() })
-Kontext.eventsHub.on("index.mjs", ["userCreated", "userDeleted", "userModified"],
+Kontext.getEventsHub().on("index.mjs", ["userCreated", "userDeleted", "userModified"],
     async (e) => { new KanbearUserPanel().render() })
-Kontext.eventsHub.on("index.mjs", ["groupCreated", "groupModified", "groupDeleted"],
+Kontext.getEventsHub().on("index.mjs", ["groupCreated", "groupModified", "groupDeleted"],
     async (e) => { new KanbearGroupPanel().render() })
-Kontext.eventsHub.on("index.mjs", ["filterReset","taskModified","dialogCanceled"],
+Kontext.getEventsHub().on("index.mjs", ["filterReset","taskModified","dialogCanceled"],
     async (e) =>  {
             await Kontext.loadKanbearJsonBulkData()
             await Kontext.renderPanel()
         })
 
 
-Kontext.eventsHub.on("index.mjs", [
+Kontext.getEventsHub().on("index.mjs", [
     "taskCreated",  "taskDeleted",
     "swimlaneCreated", "swimlaneModified", "swimlaneDeleted", "swimlaneDragged",
     "columnCreated", "columnModified", "columnDeleted", "columnDragged",
@@ -175,7 +175,7 @@ Kontext.eventsHub.on("index.mjs", [
         const kb = await KanbanPanel.builder()
         kb.render()
     })
-Kontext.eventsHub.on('index.mjs', ['workspaceModified'],
+Kontext.getEventsHub().on('index.mjs', ['workspaceModified'],
     async (ev) => {
         const wsEntity = await KanbearEntityFactory.generate('workspace')
         wsEntity.setId(ev.workspaceId)
@@ -185,12 +185,12 @@ Kontext.eventsHub.on('index.mjs', ['workspaceModified'],
         document.getElementById("workspace").replaceChildren(workspaceLink)
         await buildWorkspacesSelectBox()
     })
-Kontext.eventsHub.on('index.mjs', ['workspaceSelected'],
+Kontext.getEventsHub().on('index.mjs', ['workspaceSelected'],
     async (ev) => {
         Kontext.setWorkspaceId(ev.workspaceId)
         await buildKanbearProjectsSelectBox()
     })
-Kontext.eventsHub.on('index.mjs', ['projectCreated'],
+Kontext.getEventsHub().on('index.mjs', ['projectCreated'],
     async (ev) => {
         // project was created and given rights
         await Kontext.getTokensManager().handleRefreshToken();
@@ -199,26 +199,26 @@ Kontext.eventsHub.on('index.mjs', ['projectCreated'],
         sendEvent("_projectReloaded", { projectId: ev.projectId })
         new KanbanPanel().render()
     })
-Kontext.eventsHub.on('index.mjs', ['cancelProjectBtn'],
+Kontext.getEventsHub().on('index.mjs', ['cancelProjectBtn'],
     async (ev) => { 
         let projectLink = buildProjectLink(Kontext.getCurrentProjectId(), Kontext.getCurrentProjectName())
         document.getElementById("project").replaceChildren(projectLink)
         document.getElementById('addProjectButton').replaceWith(buildAddProjectButton(Kontext.getWorkspaceId()))
     })
-Kontext.eventsHub.on('index.mjs', ['cancelWorkspaceBtn'],
+Kontext.getEventsHub().on('index.mjs', ['cancelWorkspaceBtn'],
     async (ev) => { 
         let workspaceLink = buildWorkspaceLink(Kontext.getWorkspaceId(), Kontext.getWorkspaceName())
         document.getElementById("workspace").replaceChildren(workspaceLink)
         document.getElementById('addWorkspaceButton').replaceWith(buildAddWorkspaceButton()) 
     })
-Kontext.eventsHub.on('index.mjs', ['projectSelected'],
+Kontext.getEventsHub().on('index.mjs', ['projectSelected'],
     async (ev) => {
         await Kontext.setProject(ev.projectId);
         sendEvent("_projectReloaded", { projectId: ev.projectId })
         const kb = await KanbanPanel.builder()
         kb.render()
     })
-Kontext.eventsHub.on('index.mjs', ['projectModified'],
+Kontext.getEventsHub().on('index.mjs', ['projectModified'],
     async (ev) => {
         console.log("Hub ", ev)
         const projectId = ev?.entity?.id ?? ev?.projectId;
@@ -228,7 +228,7 @@ Kontext.eventsHub.on('index.mjs', ['projectModified'],
         kb.render()
     })
 // Event _projectReloaded : "subevent" to update various things
-Kontext.eventsHub.on('index.mjs', ['_projectReloaded'],
+Kontext.getEventsHub().on('index.mjs', ['_projectReloaded'],
     async (ev) => {
         console.log("index.mjs() _projectReloaded listener fired <ev>", ev)
         await buildKanbearProjectsSelectBox()
@@ -237,7 +237,7 @@ Kontext.eventsHub.on('index.mjs', ['_projectReloaded'],
         const kb = await KanbanPanel.builder()
         kb.render()
     })
-Kontext.eventsHub.on('index.mjs', ['projectDeleted'],
+Kontext.getEventsHub().on('index.mjs', ['projectDeleted'],
     async (ev) => {
         if (ev.deleted) {
             document.getElementById("project").replaceChildren(createElement('span', {
@@ -251,15 +251,15 @@ Kontext.eventsHub.on('index.mjs', ['projectDeleted'],
         }
     })
 
-Kontext.eventsHub.on('index.mjs', ['error'],
+Kontext.getEventsHub().on('index.mjs', ['error'],
     async (ev) => { sendErrorMessage(ev.errors) })
 
 
-Kontext.eventsHub.on('index.mjs.projectClosedWatcher', ['change'],
+Kontext.getEventsHub().on('index.mjs.projectClosedWatcher', ['change'],
     async (detail, ev) => { await buildKanbearProjectsSelectBox(); },
     { elementId: 'projectClosed' });
 
-Kontext.eventsHub.on('index.mjs.loadProject', ['click'],
+Kontext.getEventsHub().on('index.mjs.loadProject', ['click'],
     async (detail, ev) => {
         await Kontext.loadKanbearJsonBulkData()
         document.getElementById('results').innerHTML = '<pre>' + JSON.stringify(Kontext.getJsonBulkData(), null, 2) + '</pre>';
@@ -269,24 +269,24 @@ Kontext.eventsHub.on('index.mjs.loadProject', ['click'],
 
 document.getElementById('kanboard').href = Kontext.getKanboardUrl()
 
-Kontext.eventsHub.on('index.mjs projectsOpenedCheckbox', ['change'],
+Kontext.getEventsHub().on('index.mjs projectsOpenedCheckbox', ['change'],
     async (detail, ev) => {
         await buildKanbearProjectsSelectBox()
     },
     { elementId: 'projectsOpenedCheckbox' });
 
-Kontext.eventsHub.on('index.mjs projectsClosedCheckbox', ['change'],
+Kontext.getEventsHub().on('index.mjs projectsClosedCheckbox', ['change'],
     async (detail, ev) => {
         await buildKanbearProjectsSelectBox()
     },
     { elementId: 'projectsClosedCheckbox' });
-Kontext.eventsHub.on('index.mjs workspaceOpenedCheckbox', ['change'],
+Kontext.getEventsHub().on('index.mjs workspaceOpenedCheckbox', ['change'],
     async (detail, ev) => {
         await buildWorkspacesSelectBox()
     },
     { elementId: 'workspacesOpenedCheckbox' });
 
-Kontext.eventsHub.on('index.mjs workspacesClosedCheckbox', ['change'],
+Kontext.getEventsHub().on('index.mjs workspacesClosedCheckbox', ['change'],
     async (detail, ev) => {
         await buildWorkspacesSelectBox()
     },

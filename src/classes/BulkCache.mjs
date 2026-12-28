@@ -18,7 +18,7 @@ export class BulkCache {
    */
 
   //----------------------------------------------------------------------------------
-  async get(key, { forceRefresh = false } = {}) {
+  async get(key,forceRefresh = false) {
     const now = Date.now();
     const entry = this.cache.get(key);
 
@@ -46,8 +46,9 @@ export class BulkCache {
 
   //----------------------------------------------------------------------------------
   async _fetchAndCache(key, previousEntry) {
+    console.log("BulkCache _fetchAndCache() key",key)
     try {
-      const freshData = await this.fetcherFn(key);
+      const freshData = await this.fetcherFn({projectId:key,persist:false});
 
       this.cache.set(key, {
         data: freshData,
@@ -55,6 +56,7 @@ export class BulkCache {
         promise: null,
       });
 
+      console.log("BulkCache _fetchAndCache() key",key,"freshdata",freshData)
       return freshData;
     } catch (error) {
       this.cache.set(key, {

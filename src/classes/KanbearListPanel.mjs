@@ -129,7 +129,7 @@ class KanbearListPanel {
     const results = await this.mapWithConcurrency(this.projects, parallel, async (p) => {
       console.log("KanbearListPanel bulk() projectM id", p);
       try {
-        const projectBulkWithKey = await Kontext.bulkCache.get(p.id, { forceRefresh });
+        const projectBulkWithKey = await Kontext.getCachedBulk(p.id, { forceRefresh });
         return { project: p, projectBulkWithKey };
       } catch (error) {
         console.log("KanbearListPanel bulk() projectM error", p.id, error);
@@ -145,8 +145,8 @@ class KanbearListPanel {
       if (!item) continue;
       console.log("KanbearListPanel bulk() item", item);
       const { project, projectBulkWithKey } = item;
-      console.log("KanbearListPanel bulk() project",  project, " projectBulk",projectBulkWithKey);
-      console.log("KanbearListPanel bulk() project",  project, " projectBulk.name",projectBulkWithKey.name);
+      console.log("KanbearListPanel bulk() project",  project, " projectBulkWithKey",projectBulkWithKey);
+      console.log("KanbearListPanel bulk() project",  project, " projectBulkWithKey.name",projectBulkWithKey.name);
       if (!projectBulkWithKey[project.id]) { continue; }
       //const project = projectM[p.id];
       const projectBulk=projectBulkWithKey[project.id]
@@ -220,7 +220,7 @@ class KanbearListPanel {
     //await this.noBulk()
     const durationMs = performance.now() - start;
     console.log("KanbearListPanel createTable() duration", durationMs)
-    console.log("KanbearListPanel createTable() bulkCache", Kontext.bulkCache)
+    //console.log("KanbearListPanel createTable() bulkCache", Kontext.bulkCache)
   }
 
 
