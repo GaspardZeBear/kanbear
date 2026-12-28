@@ -119,6 +119,7 @@ export async function loadBulkData({ projectId = currentProjectId, persist = tru
   }
 }
 
+//------------------------------------------------------------------------------------------------------
 export function resetBulkData() {
   jsonBulkData = {}
   currentProjectId = undefined
@@ -132,4 +133,8 @@ export function getCachedBulk(projectId) {
   console.log("KProjectData getCachedBulk() projectId", projectId)
   console.log("KProjectData getCachedBulk", bulkCache)
   return bulkCache?.get(projectId, false)
+}
+
+export async function clearBulkCache() {
+   bulkCache.clear()
 }

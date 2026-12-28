@@ -82,7 +82,7 @@ async function selectBoxBuilder(params) {
   // Referme quand on quitte les deux éléments ou après un choix
   select.addEventListener('change', async (event) => {
     fermerListe
-    //alert(event.target.value)
+    alert(event.target.value)
     await onselect(event.target.value)
   })
 

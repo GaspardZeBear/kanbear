@@ -147,17 +147,16 @@
 }
 
 /* Bouton +W / +P */
-.add-item-btn {
-    padding: 2px 6px;
-    font-size: 0.75rem;
+.save-item-btn {
+    font-size: 1rem;
     cursor: pointer;
     border-radius: 4px;
     border: 1px solid #cbd5e1;
-    background-color: #1fa208;
+    xbackground-color: #a20888;
 }
 
-.add-item-btn:hover {
-    xbackground-color: #9df96c;
+.save-item-btn:hover {
+    xbackground-color: #a20888;
 }
 
 /* Champ de recherche "Search ..." */

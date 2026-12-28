@@ -17,7 +17,7 @@ class Assignee extends KanbearEntity {
 
     //--------------------------------------------------------------------------------
     static async buildAssigneesSelectBox(boxName,task, onselect=()=>{}) {
-        let assignees = await Assignee.getAll('assignees')
+        let assignees = await Assignee.getAll()
         //ass.unshift({ id: -1, name: '* Create new assignee' })
         //let boxName = "kanbearAssigneeSelectBox"
         let boxParams = {

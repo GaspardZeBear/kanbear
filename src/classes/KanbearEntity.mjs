@@ -12,6 +12,7 @@ class KanbearEntity {
         "workspacesRights": "workspaces_right",
         "usersGroups": "users_group",
         "rights": "right",
+
     }
 
 
@@ -129,6 +130,9 @@ class KanbearEntity {
 
     //-------------------------------------------------------------------------------
     static async getAll(kind,params) {
+        if (KanbearEntity.apiTablesMap[kind]) {
+            kind = KanbearEntity.apiTablesMap[kind]
+        }
         try {
             const resp = await new ApiCaller().get(`/api/${kind}s`, params)
             console.log("KanbearEntity.getAll()", "<kind>", kind, "<params>", params, "<data>", resp.data)

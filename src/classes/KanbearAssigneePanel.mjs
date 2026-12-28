@@ -92,8 +92,7 @@ class KanbearAssigneePanel {
 
   //-----------------------------------------------------------------
   async createTable() {
-      const assignees = await Assignee.getAll('assignees')
-      console.log(assignees)
+      const assignees = await Assignee.getAll()
       this.table = document.createElement('table')
       const thead = document.createElement('thead')
       const hrow = document.createElement('tr')

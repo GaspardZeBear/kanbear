@@ -129,7 +129,7 @@ class Dialog {
         let saveBtnId = "save" + this.upperFirstKind + "Btn"
         console.log("Dialog.createDialog() create savefn function for <saveBtnId>", saveBtnId)
         let saveFn = async function (event) {
-            //onsole.log("eventListener ",saveBtnId," dialog")
+            console.log("eventListener ",saveBtnId," dialog")
             //    console.log("eventListener ",save)
             save()
               .finally(() => console.log("Dialog saveFn() finally() after save")
@@ -148,7 +148,7 @@ class Dialog {
                 break
         }
         //document.getElementById(saveBtnId).disabled=mustDisable(WRITE)
-        document.getElementById(saveBtnId).classList.add("add-item-btn")
+        document.getElementById(saveBtnId).classList.add("save-item-btn")
 
         document.getElementById(saveBtnId).addEventListener("click", saveFn, { once: true });
         //document.getElementById(saveBtnId).addEventListener("mouseover", () => {console.log("Mouseover")});

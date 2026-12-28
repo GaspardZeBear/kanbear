@@ -55,7 +55,7 @@ export const Kontext = {
   isUserAdmin: KSession.isUserAdmin,
 
 // ------------------------------------------------------------
-  // Session
+  // EventsHub
   // ------------------------------------------------------------
   getEventsHub: KEventsHub.getEventsHub,
 
@@ -65,7 +65,7 @@ export const Kontext = {
   getProjectsRights: KRights.getProjectsRights,
   getWorkspacesRights: KRights.getWorkspacesRights,
   getCurrentProjectRights: (projectId) =>
-    KRights.getCurrentProjectRights(projectId ?? ProjectData.getCurrentProjectId()),
+    KRights.getCurrentProjectRights(projectId ?? KProjectData.getCurrentProjectId()),
   getCurrentWorkspaceRights: (wsId) =>
     KRights.getCurrentWorkspaceRights(wsId ?? workspaceId),
   fetchUserRights: (userId) => KRights.fetchUserRights(userId ?? KSession.getUserId()),
@@ -85,6 +85,7 @@ export const Kontext = {
     }),
   resetKanbearJsonBulkData: KProjectData.resetBulkData,
   getCachedBulk: KProjectData.getCachedBulk,
+  clearBulkCache: KProjectData.clearBulkCache,
 
   // ------------------------------------------------------------
   // Projets (à déplacer dans ProjectData ensuite)

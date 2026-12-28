@@ -62,7 +62,7 @@ function processAccessToken(decodedToken) {
 export async function isUserAdmin() {
   const userEntity = await KanbearEntityFactory.generate('user')
   userEntity.setId(currentUserId)
-  const user = await userEntity.get('user', {})
+  const user = await userEntity.get({})
   isAdmin = user.is_admin === 1
   return isAdmin
 }

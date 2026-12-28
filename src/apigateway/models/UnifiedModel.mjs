@@ -238,6 +238,20 @@ class UnifiedModel {
     }
 
     //------------------------------------------------------------------
+    static hashAndPatchUser(table, req, opParms, callback) {
+        Konsol.log("UnifiedModel.hashAndPatchUser()", "<kanbearKontext>", req.kanbearKontext)
+        Konsol.log("UnifiedModel.hashAndPatchUser()", "<passwd>", req.body.password)
+        let isAdmin = req?.kanbearKontext?.decodedToken?.isAdmin ?? false
+        if (isAdmin) {
+            const hashedPassword = bcrypt.hashSync(req.body.password, 10)
+            req.body.password = hashedPassword
+            UnifiedModel.patch(table, req, opParms, callback)
+        } else {
+            throw Error("Not admin")
+        }
+    }
+
+    //------------------------------------------------------------------
     static getRightsForUser(table, req, opParms, callback) {
         Konsol.log("UnifiedModel.getRightsForUser()", "<id>", req.params["id"])
         let rights = new KanbearRights('user', req.params["id"]).load()
