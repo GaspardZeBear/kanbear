@@ -18,7 +18,7 @@ router.get('/rights/:id', UnifiedController.getFunction('users','getRightsForUse
 
 //router.put('/:id', userController.updateUser);
 router.put('/:id', UnifiedController.getFunction('users','update'))
-router.patch('/:id', UnifiedController.getFunction('users','patch'))
+router.patch('/:id', UnifiedController.getFunction('users','hashAndPatchUser'))
 //router.delete('/:id', userController.deleteUser);
 router.delete('/:id', UnifiedController.getFunction('users','delete'))
 

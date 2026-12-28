@@ -76,7 +76,7 @@ document.addEventListener("loginOk", async (ev) => {
     document.getElementById("resultsHeader").innerHTML = ""
     document.getElementById("results").innerHTML = ""
     document.getElementById('Tags').style.visibility = "hidden"
-    if (!Kontext.isUserAdmin) {
+    if (!await Kontext.isUserAdmin()) {
         document.getElementById('Actors').style.visibility = "hidden"
         //document.getElementById('Actors').setAttribute("aria-disabled", true)
         //document.getElementById('Actors').setAttribute("tabindex", -1)
