@@ -68,13 +68,13 @@ class TaskDialog extends Dialog {
     //----------------------------------------------------------------------------
     async setAssignees(task) {
         let boxName = "kanbearAssigneeSelectBox"
-        let asDiv=await Assignee.buildAssigneesSelectBox(boxName,task,onchange=async (e) => {
-            console.log("TaskDialog.setAssignees() <assignee>",e.target)
-            let assigneeId = parseInt(e.target.value)
+        let asDiv=await Assignee.buildAssigneesSelectBox(boxName,task,onselect=async (selected) => {
+            console.log("TaskDialog.setAssignees() <assignee>",selected)
+            let assigneeId = parseInt(selected)
             if (assigneeId < 0) {
                 return
             }
-            taskForm.taskAssignee.value=e.target.value
+            taskForm.taskAssignee.value=selected
         })
         document.getElementById("taskAssigneeDiv").replaceChildren(asDiv)
     }

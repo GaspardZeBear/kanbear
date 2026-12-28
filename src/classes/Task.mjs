@@ -24,6 +24,7 @@ import { selectBoxBuilder } from "../utils/selectBoxBuilder.mjs"
 import { DatePickerDialog } from "./DatePickerDialog.mjs"
 import { DateOffsetDialog } from "./DateOffsetDialog.mjs"
 import { AssigneePickerDialog } from "./AssigneePickerDialog.mjs"
+import e from "cors"
 
 
 class Task extends KanbearEntity {
@@ -64,7 +65,7 @@ class Task extends KanbearEntity {
 
     //-------------------------------------------------------------------------------
     static async getAll(params) {
-        return(KanbearEntity.getAll('task',params))
+        return (KanbearEntity.getAll('task', params))
     }
 
 
@@ -82,13 +83,13 @@ class Task extends KanbearEntity {
 
     //-------------------------------------------------------------------------------------
     async postPatch(params) {
-      console.log("Task postPatch()", params)
-      params?.postPatchFunction?.();
-      //= ()=>{console.log("Task.postPatch()","fired",this,"id",this.id)}) {
-      //  fun()
+        console.log("Task postPatch()", params)
+        params?.postPatchFunction?.();
+        //= ()=>{console.log("Task.postPatch()","fired",this,"id",this.id)}) {
+        //  fun()
     }
 
-      //-------------------------------------------------------------------------
+    //-------------------------------------------------------------------------
     // Move swimlane_id in task and 
     // - add task to new swimlane
     // - remove it from old swimlane
@@ -109,14 +110,14 @@ class Task extends KanbearEntity {
 
     //-----------------------------------------------------------------------------------------------------
     getTaskDisplayColor(col = undefined) {
-        console.log("Task getTaskDisplayColor() col",col,this.task.color)
+        console.log("Task getTaskDisplayColor() col", col, this.task.color)
         if (this.task.color && this.task.color.length > 0) {
             return (this.task.color)
         }
         if (!col) {
             col = Kontext.getCurrentProject().columns[this.task.column_id]
         }
-        return(col.color)
+        return (col.color)
     }
 
     //-----------------------------------------------------------------------------------------------------
@@ -180,8 +181,9 @@ class Task extends KanbearEntity {
     }
 
     //-----------------------------------------------------------------------------------------------------
-    createKanbanTaskElement() {
+    createKanbanTaskElement(effectAllowed) {
         //const dragId = `drag-${task.id}`
+        console.log("Task createKanbanTaskElement(effectAllowed) ", effectAllowed)
         const dragId = Ref.getRefFromTask('drag', this.task)
         // !!!!!!!!!!!!!!!!!!! Append link to headerDiv does not work !!!! 
         // Must append it to taskElement
@@ -197,15 +199,18 @@ class Task extends KanbearEntity {
             ]
         })
 
-        taskElement.addEventListener('dragstart', (ev) => {
-            ev.dataTransfer.setData('dragId', dragId);
-            ev.target.classList.add("dragging")
-            ev.dataTransfer.effectAllowed = 'move';
-        })
+        if (effectAllowed !== 'none') {
+            taskElement.addEventListener('dragstart', (ev) => {
+                ev.dataTransfer.setData('dragId', dragId);
+                ev.target.classList.add("dragging")
+                ev.dataTransfer.effectAllowed = effectAllowed;
+            })
 
-        taskElement.addEventListener('dragend', (ev) => {
-            ev.target.classList.remove("dragging")
-        })
+            taskElement.addEventListener('dragend', (ev) => {
+                ev.target.classList.remove("dragging")
+            })
+        }
+
         return (taskElement)
     }
 
@@ -269,14 +274,14 @@ class Task extends KanbearEntity {
 
     //---------------------------------------------------------------------------------------
     keepDueWarned(offset) {
-        let status=this.getDueStatus(offset)
-        
-        let keep= status.status === Task.DUE_WARNED || status.status === Task.DUE_LATE
-        console.log("Task keepDueWarned() offset", offset, "status", status, "keep" , keep)
-        if ( keep) { return(true)}
-        return(false)
+        let status = this.getDueStatus(offset)
+
+        let keep = status.status === Task.DUE_WARNED || status.status === Task.DUE_LATE
+        console.log("Task keepDueWarned() offset", offset, "status", status, "keep", keep)
+        if (keep) { return (true) }
+        return (false)
     }
-    
+
 
 }
 export { Task }

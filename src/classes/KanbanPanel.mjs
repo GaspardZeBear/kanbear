@@ -173,7 +173,7 @@ class KanbanPanel {
       "ondragstart": (ev) => {
         ev.dataTransfer.setData('dragId', dragId);
         ev.target.classList.add("dragging")
-        ev.dataTransfer.effectAllowed = 'move';
+        ev.dataTransfer.effectAllowed = this.getEffectAllowed();
       },
       "ondragend": (ev) => {
         ev.target.classList.remove("dragging")
@@ -288,6 +288,12 @@ class KanbanPanel {
     return kColumnDiv
   }
 
+  //----------------------------------------------------------------------
+  getEffectAllowed() {
+     return(mustDisable(WRITE)?'none':'move')
+  }
+
+
   //--------------------------------------------------------------------------
   /**
      * Header draggable générique (swimlane ou colonne).
@@ -299,7 +305,7 @@ class KanbanPanel {
       "ondragstart": (ev) => {
         ev.dataTransfer.setData('dragId', dragId)
         ev.target.classList.add("dragging")
-        ev.dataTransfer.effectAllowed = 'move'
+        ev.dataTransfer.effectAllowed = this.getEffectAllowed()
       },
       "ondragend": (ev) => ev.target.classList.remove("dragging"),
       ...dataAttributes,
@@ -402,7 +408,7 @@ class KanbanPanel {
   async dragOrder(entityName, entityId, dragMethod, orderField, draggedId, droppedOnId) {
     const projectEntity = await KanbearEntityFactory.generate(entityName)
     projectEntity.setId(entityId)
-    const freshProject = await projectEntity.get(entityName, {})
+    const freshProject = await projectEntity.get({})
     await projectEntity[dragMethod](freshProject[orderField], parseInt(draggedId), parseInt(droppedOnId))
   }
   //--------------------------------------------------------------------------
@@ -423,27 +429,11 @@ class KanbanPanel {
         const columnId = kColumn.dataset.columnId
         const container = kColumn.querySelector('.kanban-items')
         container.innerHTML = ''
-
-        /*
-        Object.values(swimlaneData.tasks)
-          .filter(task => task.column_id == columnId)
-          .filter(task => this.kanboardFilter.keepTask(task.name))
-          .filter(task => {
-            console.log("KanbanPanel loadTasksForProject task",task )
-            return(this.kanboardFilter.keepAssignee(project?.assignees?.[task?.assignee_id]?.name ?? ""))
-          })
-          .forEach(task => {
-            if (!Kontext.isSwimlaneCollapsed(task.swimlane_id)) {
-              container.appendChild(new Task(task).createKanbanTaskElement())
-            }
-          })
-
-          */
         if (!Kontext.isSwimlaneCollapsed(swimlaneData.id)) {
           Object.values(swimlaneData.tasks)
             .filter(task => this.kanboardFilter.shouldKeepTask(project, new Task(task), columnId))
             .forEach(task => {
-              container.appendChild(new Task(task).createKanbanTaskElement());
+              container.appendChild(new Task(task).createKanbanTaskElement(this.getEffectAllowed()));
             });
         }
       })
