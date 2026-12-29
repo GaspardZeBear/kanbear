@@ -594,13 +594,13 @@ th {
 }
 
 .active-label {
-    color: #2563eb;
+    color: black;
     /* Bleu vif pour le texte */
-    background-color: #eff6ff;
+    background-color: white;
     /* Fond légèrement teinté */
     font-weight: 600;
     /* Texte semi-gras */
-    padding: 6px 12px;
+    padding: 0px 12px;
     /* Espace intérieur */
     border-radius: 6px;
     /* Coins arrondis */

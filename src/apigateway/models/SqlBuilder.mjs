@@ -8,7 +8,7 @@ class SqlBuilder {
         const setClauses = []
         const bindVariables = []
         Object.entries(updates)
-            .filter(([key]) => !key.startsWith('_'))
+            //.filter(([key]) => !key.startsWith('_'))
             .forEach(([key, val]) => {
                 setClauses.push(`${key}=?`)
                 bindVariables.push(val)

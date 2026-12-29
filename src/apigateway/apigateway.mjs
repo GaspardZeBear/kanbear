@@ -50,6 +50,7 @@ import { KanbearTokens } from './classes/KanbearTokens.mjs';
 import { KanbearUser } from './classes/KanbearUser.mjs';
 import { KanbearRights } from './classes/KanbearRights.mjs';
 import { auditMiddleware } from './middlewares/auditMiddleware.mjs';
+import { extractAuditMiddleware } from './middlewares/extractAuditData.mjs'
 import pkg0 from 'winston'
 const { winston} = pkg0
 
@@ -58,6 +59,7 @@ const { expressWinston} = pkg
 
 app.use(express.static('public'))
 // Crud api
+app.use(extractAuditMiddleware);
 app.use(auditMiddleware);
 
 let refreshTokens = [];
