@@ -29,8 +29,10 @@ body {
 
 .infoRow {
     display: flex;
-    align-items: center; /* Aligne verticalement les deux blocs */
-    gap: 8px;            /* Ajoute un espace propre entre le label et la valeur */
+    align-items: center;
+    /* Aligne verticalement les deux blocs */
+    gap: 8px;
+    /* Ajoute un espace propre entre le label et la valeur */
 }
 
 .topbar {
@@ -243,13 +245,16 @@ th {
 }
 
 .taskCell {
-  display: flex;
-  align-items: center; /* Centre verticalement le bouton, le lien et la case */
-  gap: 6px;            /* Espace propre entre le bouton et le lien */
+    display: flex;
+    align-items: center;
+    /* Centre verticalement le bouton, le lien et la case */
+    gap: 6px;
+    /* Espace propre entre le bouton et le lien */
 }
 
 .taskCheckbox {
-  margin-left: auto;   /* Pousse uniquement la checkbox tout à droite */
+    margin-left: auto;
+    /* Pousse uniquement la checkbox tout à droite */
 }
 
 #taskComment {
@@ -311,15 +316,17 @@ th {
     background-color: lightgrey;
     color: black;
 }
+
 .filterNameButton {
-    border: 1px solid black ;
+    border: 1px solid black;
     background-color: yellow;
     color: black;
     padding: 2px 2px;
     border-radius: 4px;
 }
+
 .filterOCButton {
-    border: 1px solid black ;
+    border: 1px solid black;
     background-color: rgb(89, 255, 0);
     color: black;
     padding: 2px 2px;
@@ -524,55 +531,82 @@ th {
     opacity: 1;
 }
 
-      .dp-modal {
-        border: 1px solid #ccc;
-        border-radius: 8px;
-        padding: 20px;
-        min-width: 280px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-        font-family: sans-serif;
-      }
-      .dp-modal::backdrop {
-        background: rgba(0, 0, 0, 0.45);
-      }
-      .dp-content {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      .dp-title {
-        margin: 0;
-        font-size: 1.1rem;
-      }
-      .dp-input {
-        padding: 8px;
-        font-size: 1rem;
-        border: 1px solid #aaa;
-        border-radius: 4px;
-      }
-      .dp-hint {
-        color: #666;
-        font-size: 0.8rem;
-      }
-      .dp-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
-        margin-top: 8px;
-      }
-      .dp-btn {
-        padding: 6px 14px;
-        border-radius: 4px;
-        cursor: pointer;
-        border: 1px solid #ccc;
-        font-size: 0.95rem;
-      }
-      .dp-btn-cancel {
-        background: #f3f3f3;
-        color: #333;
-      }
-      .dp-btn-confirm {
-        background: #0066cc;
-        color: white;
-        border-color: #0055aa;
-      }
+.dp-modal {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    min-width: 280px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    font-family: sans-serif;
+}
+
+.dp-modal::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.dp-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dp-title {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.dp-input {
+    padding: 8px;
+    font-size: 1rem;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+}
+
+.dp-hint {
+    color: #666;
+    font-size: 0.8rem;
+}
+
+.dp-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.dp-btn {
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    font-size: 0.95rem;
+}
+
+.dp-btn-cancel {
+    background: #f3f3f3;
+    color: #333;
+}
+
+.dp-btn-confirm {
+    background: #0066cc;
+    color: white;
+    border-color: #0055aa;
+}
+
+.active-label {
+    color: #2563eb;
+    /* Bleu vif pour le texte */
+    background-color: #eff6ff;
+    /* Fond légèrement teinté */
+    font-weight: 600;
+    /* Texte semi-gras */
+    padding: 6px 12px;
+    /* Espace intérieur */
+    border-radius: 6px;
+    /* Coins arrondis */
+    border-bottom: 2px solid #2563eb;
+    /* Soulignement d'accentuation */
+    transition: all 0.2s ease;
+    /* Transition fluide */
+    cursor: pointer;
+}

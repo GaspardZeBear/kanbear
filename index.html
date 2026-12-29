@@ -228,21 +228,21 @@
             <h3 style="margin-top:0px">OpenClose Filters</h3>
         </div>
 
-        <label for="workspacesOCSelect">Workspace :</label>
+        <label for="workspacesOCSelect" class="active-label">Workspace</label>
         <select name="workspacesOCSelect" id="workspacesOCSelect">
             <option value="All">All</option>
             <option value="Opened" selected>Opened</option>
             <option value="Closed">Closed</option>
         </select>
 
-        <label for="projectsOCSelect">Project :</label>
-        <select name="projecstOCSelect" id="projectsOCSelect">
+        <label for="projectsOCSelect" class="active-label">Project</label>
+        <select name="projectsOCSelect" id="projectsOCSelect">
             <option value="All">All</option>
             <option value="Opened" selected>Opened</option>
             <option value="Closed">Closed</option>
         </select>
 
-        <label for="swimlanesOCSelect">Swimlane :</label>
+        <label for="swimlanesOCSelect" class="active-label">Swimlane</label>
         <select name="swimlanesOCSelect" id="swimlanesOCSelect">
             <option value="All">All</option>
             <option value="Opened" selected>Opened</option>
@@ -250,7 +250,7 @@
         </select>
 
 
-        <label for="tasksOCSelect">Task :</label>
+        <label for="tasksOCSelect" class="active-label">Task</label>
         <select name="tasksOCSelect" id="tasksOCSelect">
             <option value="All">All</option>
             <option value="Opened" selected>Opened</option>
@@ -266,24 +266,24 @@
         </div>
 
         <div class="regExpFilter" style="display:flex;flex-direction:row;">
-            <div class="filter-group">Workspace
+            <div class="filter-group active-label">Workspace
                 <input type="text" id="workspaceFilter" placeholder=".*" size="10">
             </div>
-            <div class="filter-group">Project
+            <div class="filter-group active-label">Project
                 <input type="text" id="projectFilter" placeholder=".*" size="10">
             </div>
-            <div class="filter-group">Swimlane
+            <div class="filter-group active-label">Swimlane
                 <input type="text" id="swimlaneFilter" placeholder=".*" size="10">
             </div>
-            <div class="filter-group">Task
+            <div class="filter-group active-label">Task
                 <input type="text" id="taskFilter" placeholder=".*" size="10">
             </div>
-            <div class="filter-group">
+            <div class="filter-group active-label">
                 <label for="columnFilter">Column</label>
                 <input type="text" id="columnFilter" placeholder=".*" size="10">
             </div>
             <div class="filter-group tooltip" data-tip=".* : All,^.+$ : Not empty,^$ : Empty,toto : match toto">
-                <label for="assigneeFilter">Assignee</label>
+                <label for="assigneeFilter" class="active-label">Assignee</label>
                 <input list="assigneeList" type="text" id="assigneeFilter" size="10">
                 <datalist id="assigneeList">
                     <option value=".*">
@@ -301,11 +301,11 @@
                 -->
             </div>
             <div class="filter-group">
-                <label for="dueWarning">DueWarning</label>
+                <label for="dueWarning" class="active-label">DueWarning</label>
                 <input type="text" id="dueWarning" placeholder="+1d" size="10">
             </div>
             <div class="filter-group">
-                <label for="dueWarned">DueWarned</label>
+                <label for="dueWarned" class="active-label">DueWarned</label>
                 <input type="checkbox" id="dueWarned">
             </div>
         </div>

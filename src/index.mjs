@@ -70,6 +70,13 @@ function changerZoom(delta) {
     document.querySelector('.results').style.zoom = Kontext.niveauZoom;
 }
 
+const labels = document.querySelectorAll('.active-label');
+labels.forEach((label) => {
+  label.addEventListener('click', (event) => {
+     sendEvent("activeLabel")
+  });
+});
+
 document.addEventListener("loginOk", async (ev) => {
     console.log("loginOk listener fired <ev>", ev)
     //await Kontext.init()
@@ -158,7 +165,7 @@ Kontext.getEventsHub().on("index.mjs", ["userCreated", "userDeleted", "userModif
     async (e) => { new KanbearUserPanel().render() })
 Kontext.getEventsHub().on("index.mjs", ["groupCreated", "groupModified", "groupDeleted"],
     async (e) => { new KanbearGroupPanel().render() })
-Kontext.getEventsHub().on("index.mjs", ["filterReset","taskModified","dialogCanceled"],
+Kontext.getEventsHub().on("index.mjs", ["filterReset","taskModified","dialogCanceled","activeLabel"],
     async (e) =>  {
             await Kontext.loadKanbearJsonBulkData()
             await Kontext.renderPanel()
