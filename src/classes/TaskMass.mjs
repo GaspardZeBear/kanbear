@@ -112,6 +112,7 @@ class TaskMass {
     //-----------------------------------------------------------------------------------------
     static async deleteTask(taskEntity, parms) {
         console.log("Task deleteTask()", taskEntity)
+        taskEntity.delete()
     }
 
     //-----------------------------------------------------------------------------------------
@@ -172,7 +173,7 @@ class TaskMass {
             'color': async () => {
                 const colorPicker = new ColorPickerDialog();
                 actionParams.color = await colorPicker.prompt()
-                if ( actionParams.color === null) return false
+                if (actionParams.color === null) return false
             },
             'openClose': async () => {
                 if (!confirm("Really toggle " + checkedIds)) return false
@@ -200,16 +201,21 @@ class TaskMass {
         const start = performance.now();
         const results = await Promise.allSettled(
             checkedIds.map(async (ref) => {
+                //const start1 = performance.now();
                 const taskId = Ref.getTaskIdFromRef(ref);
                 const taskEntity = new Task();
                 taskEntity.setId(taskId);
                 await taskEntity.get();
                 await TaskMass.massActions[action](taskEntity, actionParams);
-                await taskEntity.patch();
+                if (action !== 'delete') {
+                    await taskEntity.patch();
+                }
+                //const duration1 = (performance.now() - start1).toFixed(2);
+                //console.log(`Mass action ${action}  duration1 ${duration1} ms`);
             })
         );
         const duration = (performance.now() - start).toFixed(2);
-        console.log(`Mass action ${action}  ${duration} ms`);
+        console.log(`Mass action ${action}  duration ${duration} ms`);
 
         // Optionnel : vérifier s'il y a eu des erreurs
         const errors = results.filter((r) => r.status === "rejected");

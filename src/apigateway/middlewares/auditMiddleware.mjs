@@ -4,7 +4,7 @@ const auditMiddleware = (req, res, next) => {
   // L'événement 'finish' garantit que la réponse a été envoyée au client
   res.on('finish', () => {
     // Filtre pour ne garder que les actions de modification (Audit)
-    const methodsToLog = ['xGET','xPOST', 'xPUT', 'xDELETE', 'xPATCH'];
+    const methodsToLog = ['xGET','POST', 'PUT', 'DELETE', 'PATCH'];
 
     if (methodsToLog.includes(req.method)) {
       const statusCode = res.statusCode;

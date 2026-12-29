@@ -7,10 +7,12 @@ class SqlBuilder {
     generatePatchStatement(tableName, id, updates) {
         const setClauses = []
         const bindVariables = []
-        Object.entries(updates).forEach(([key, val]) => {
-            setClauses.push(`${key}=?`)
-            bindVariables.push(val)
-        })
+        Object.entries(updates)
+            .filter(([key]) => !key.startsWith('_'))
+            .forEach(([key, val]) => {
+                setClauses.push(`${key}=?`)
+                bindVariables.push(val)
+            })
         const setClausesStr = setClauses.join(', ');
         const sql = `UPDATE ${tableName} SET ${setClausesStr} WHERE id=${id}`;
         return { sql, bindVariables };
@@ -56,32 +58,12 @@ class SqlBuilder {
             filters.push(`${key}=${val}`)
         })
 
-        //let tableIdFilter=''
-        /*
-        let kanbearRights = req.kanbearKontext.kanbearRights
-        if (!kanbearRights.isAdmin) {
-            const loadedRights = kanbearRights.load()[tableName]
-            Konsol.log("SqlBuilder.generateGetStatement() will add filter", kanbearRights, "table", tableName, "loadedRights", loadedRights)
-            //const ht = kanbearRights.load()[tableName]
-            let ids = []
-            const READ = 2
-            if (loadedRights) {
-                Object.entries(loadedRights).forEach(([id, rights]) => {
-                    Konsol.log("SqlBuilder.generateGetStatement() id", id, "rights", rights)
-                    if (parseInt(rights) & READ) {
-                        Konsol.log("SqlBuilder.generateGetStatement() will add id", id)
-                        ids.push(id)
-                    }
-                })
-                filters.push(`id in ( ${ids.join(',')})`)
-            }
-        }
-            */
-        let token=req.kanbearKontext.decodedToken
+
+        let token = req.kanbearKontext.decodedToken
         Konsol.log("SqlBuilder.generateGetStatement() will token.rights ", token.rights)
         if (token.isAdmin === 0) {
-            const loadedRights=token.rights[tableName]
-            Konsol.log("SqlBuilder.generateGetStatement() will add filter rights ", token.rights,  "table", tableName, "loadedRights", loadedRights)
+            const loadedRights = token.rights[tableName]
+            Konsol.log("SqlBuilder.generateGetStatement() will add filter rights ", token.rights, "table", tableName, "loadedRights", loadedRights)
             //const ht = kanbearRights.load()[tableName]
             let ids = []
             const READ = 2

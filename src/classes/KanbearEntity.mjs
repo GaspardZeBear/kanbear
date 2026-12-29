@@ -154,6 +154,15 @@ class KanbearEntity {
     }
 
     //-------------------------------------------------------------------------------
+    getAuditData() {
+        return({
+            id : this.id,
+            kind : this.kind,
+            name:this.fromDb.name
+        })
+    }
+
+    //-------------------------------------------------------------------------------
     async patch(params) {
         const data = {}
         console.log("KanbearEntity.patch()", "<kind>", this.kind, "<id>", this.id, "<this.data>", this.data)
@@ -162,7 +171,10 @@ class KanbearEntity {
             val ? data[key] = val : 1
         })
         console.log("KanbearEntity.patch() effective <data>", data)
+        console.log("KanbearEntity.patch() this", this)
         // !!!! send this.data and noot data (not useful) ??????????
+        
+        this.data._audit=this.getAuditData()
 
         const resp = await new ApiCaller().patch(`/api/${this.kind}s/${this.id}`, this.data)
         console.log("KanbearEntity.patch()", "<resp.data>", resp.data)
@@ -194,6 +206,7 @@ class KanbearEntity {
             val ? data[key] = val : 1
         })
         console.log("KanbearEntity.delete()", "<kind>", this.kind, "<id>", this.id, "<data>", data)
+        data._audit=this.getAuditData()
         const resp = await new ApiCaller().erase(`/api/${this.kind}s/${this.id}`, data)
         console.log("KanbearEntity.delete() <resp>", resp)
         await this.postDelete()
