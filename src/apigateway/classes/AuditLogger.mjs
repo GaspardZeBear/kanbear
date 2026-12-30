@@ -1,6 +1,10 @@
 import winston from 'winston';
+import WebSocketTransport from './WebSocketTransport.mjs';
+import DailyRotateFileModule from 'winston-daily-rotate-file';
 
-class AuditLogger {
+const DailyRotateFile = DailyRotateFileModule?.default || DailyRotateFileModule;
+
+class AuditLogger { 
   constructor() {
     if (!AuditLogger.instance) {
       // Configuration interne de Winston
@@ -12,14 +16,29 @@ class AuditLogger {
         ),
         transports: [
           new winston.transports.Console(),
-          new winston.transports.File({ 
+          new DailyRotateFile({
+            filename: 'logs/audit-%DATE%.log',
+            datePattern: 'YYYY-MM-DD',
+            zippedArchive: true, // Compresse les vieux fichiers en .gz
+            maxSize: '20m',      // Coupe le fichier s'il dépasse 20 Mo
+            maxFiles: '90d'      // Garde 90 jours d'historique
+          })
+          /*
+          new winston.transports.File({
             filename: 'audit.log',
             maxsize: 5242880, // 5 Mo
             maxFiles: 5
+          }),
+          // For future use : websocket
+          new WebSocketTransport({
+            url: process.env.AUDIT_WS_URL || 'ws://localhost:4000/ws/audits',
+            token: process.env.AUDIT_SECRET_TOKEN,
+            pingIntervalMs: 30000 // Envoie un ping toutes les 30 secondes
           })
+            */
         ]
       });
-      
+
       AuditLogger.instance = this;
     }
 
@@ -49,4 +68,4 @@ class AuditLogger {
 
 // Export d'une instance unique (Singleton)
 const auditLogger = new AuditLogger();
-export { auditLogger } ;
+export { auditLogger };
