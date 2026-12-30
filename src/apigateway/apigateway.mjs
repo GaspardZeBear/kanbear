@@ -50,7 +50,7 @@ import { KanbearTokens } from './classes/KanbearTokens.mjs';
 import { KanbearUser } from './classes/KanbearUser.mjs';
 import { KanbearRights } from './classes/KanbearRights.mjs';
 import { auditMiddleware } from './middlewares/auditMiddleware.mjs';
-import { extractAuditMiddleware } from './middlewares/extractAuditData.mjs'
+import { extractAuditMiddleware } from './middlewares/extractAuditMiddleware.mjs'
 import pkg0 from 'winston'
 const { winston} = pkg0
 
