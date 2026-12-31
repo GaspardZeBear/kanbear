@@ -290,7 +290,7 @@ class KanbanPanel {
 
   //----------------------------------------------------------------------
   getEffectAllowed() {
-     return(mustDisable(WRITE)?'none':'move')
+    return (mustDisable(WRITE) ? 'none' : 'move')
   }
 
 
@@ -354,14 +354,21 @@ class KanbanPanel {
     // Mise à jour de la tâche (Kontext + db)
     const task = new Task(taskObj)
     task.setRef(dragRef)
-    console.log("KanbanPanel handleTaskDrop() dragRef", dragRef)
     const newRef = Ref.getRef(Ref.getNameFromRef(dragRef), pId, targetSwimlaneId, tId, targetColumnId)
     task.setColumn(targetColumnId)
     task.setSwimlane(taskObj.swimlane_id, targetSwimlaneId)
     task.setRef(newRef)
     task.setData("column_id", targetColumnId)
     task.setData("swimlane_id", targetSwimlaneId)
-    task.patch()
+    task.patch({
+      audit: {
+        action: "drop",
+        task: task.getName(),
+        project: this.project.name,
+        column: this.project.columns[targetColumnId].name,
+        swimlane: this.project.swimlanes[targetSwimlaneId].name,
+      }
+    })
 
     // Mise à jour du DOM
     // - drop sur la colonne elle-même (colonne vide) : appendChild

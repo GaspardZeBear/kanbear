@@ -111,6 +111,7 @@ class KanbearEntity {
 
         for (let ndata of datas) {
             try {
+                ndata._audit=this.getAuditData({action:"create",name:ndata.name})
                 const resp = await new ApiCaller().post(`/api/${this.kind}s`, ndata)
                 console.log("KanbearEntity.create() <resp>", resp)
                 this.setId(resp.data.lastInsertRowid)
@@ -154,11 +155,12 @@ class KanbearEntity {
     }
 
     //-------------------------------------------------------------------------------
-    getAuditData() {
+    getAuditData(audit) {
         return({
-            id : this.id,
+            id : this?.id,
             kind : this.kind,
-            name:this.fromDb.name
+            name:this?.fromDb?.name??"",
+            ...audit
         })
     }
 
@@ -174,7 +176,7 @@ class KanbearEntity {
         console.log("KanbearEntity.patch() this", this)
         // !!!! send this.data and noot data (not useful) ??????????
         
-        this.data._audit=this.getAuditData()
+        this.data._audit=this.getAuditData(params?.audit??{})
 
         const resp = await new ApiCaller().patch(`/api/${this.kind}s/${this.id}`, this.data)
         console.log("KanbearEntity.patch()", "<resp.data>", resp.data)
@@ -205,8 +207,8 @@ class KanbearEntity {
         Object.entries(this.data).forEach(([key, val]) => {
             val ? data[key] = val : 1
         })
-        console.log("KanbearEntity.delete()", "<kind>", this.kind, "<id>", this.id, "<data>", data)
-        data._audit=this.getAuditData()
+        console.log("KanbearEntity.delete() this",this)
+        data._audit=this.getAuditData({action:"delete",name:this?.fromDb?.name,kind:this?.fromDb?.kind})
         const resp = await new ApiCaller().erase(`/api/${this.kind}s/${this.id}`, data)
         console.log("KanbearEntity.delete() <resp>", resp)
         await this.postDelete()

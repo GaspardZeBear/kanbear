@@ -111,12 +111,12 @@ class ApiCaller {
     }
 
     //------------------------------------------------------------------------------------
-    async erase(uri) {
+    async erase(uri,body = {}) {
         this.header(["DELETE", uri])
         try {
             console.log("ApiCaller.erase() before"); // Status Code
             //const res = await axios.delete(await this.url(uri));
-            const res = await this.axiosInstance.delete(await this.url(uri));
+            const res = await this.axiosInstance.delete(await this.url(uri),{data:body});
             console.log("ApiCaller.erase() <res.status>", res.status); // Status Code
             //console.log(res.data); // Response Data
             return (res)
