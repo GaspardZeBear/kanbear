@@ -1,6 +1,8 @@
+import { Konsol } from "konsol"
 import { sendEvent } from "../utils/sendEvent.mjs"
 import { sendErrorMessage } from "../utils/sendMessage.mjs"
 import { ApiCaller } from "./ApiCaller.mjs"
+import { Kontext } from "./Kontext.mjs"
 
 class KanbearEntity {
 
@@ -159,6 +161,10 @@ class KanbearEntity {
         return({
             id : this?.id,
             kind : this.kind,
+            workspaceName : Kontext.getWorkspaceName() ?? "?",
+            workspaceId : Kontext.getWorkspaceId() ?? "0",
+            projectName : Kontext.getCurrentProjectName() ?? "?",
+            projectId : Kontext.getCurrentProjectId() ?? "0",
             name:this?.fromDb?.name??"",
             ...audit
         })
@@ -208,7 +214,7 @@ class KanbearEntity {
             val ? data[key] = val : 1
         })
         console.log("KanbearEntity.delete() this",this)
-        data._audit=this.getAuditData({action:"delete",name:this?.fromDb?.name,kind:this?.fromDb?.kind})
+        data._audit=this.getAuditData({action:"delete",name:this?.fromDb?.name})
         const resp = await new ApiCaller().erase(`/api/${this.kind}s/${this.id}`, data)
         console.log("KanbearEntity.delete() <resp>", resp)
         await this.postDelete()

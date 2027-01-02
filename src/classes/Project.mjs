@@ -44,7 +44,7 @@ class Project extends KanbearEntity {
         }
         let colIdx = newColumnsOrder.indexOf(columnId)
         let insertIdx = newColumnsOrder.indexOf(dropColId)
-        console.log("Project()", "drag", "colIdx", colIdx, "insertIdx", insertIdx)
+        console.log("Project dragColumn()", this)
 
         /*
         newColumnsOrder.splice(insertIdx+1, 0, columnId)
@@ -57,7 +57,17 @@ class Project extends KanbearEntity {
         newColumnsOrder.splice(colIdx, 1)
         newColumnsOrder.splice(insertIdx, 0, newColIdx)
         this.setData("columns_order", JSON.stringify(newColumnsOrder))
-        await this.patch({})
+        await this.patch({audit: {
+        action: "dropColumn",
+        columnName : "?",
+        columnId: "0",
+        projectId: this.id,
+        projectName: this.name,
+        actionData: {
+          oldColumnOrder: this.fromDb.columns_order,
+          newColumnsOrder: newColumnsOrder,
+        }
+      }})
     }
 
 //-------------------------------------------------------------------------
@@ -98,7 +108,17 @@ class Project extends KanbearEntity {
         newSwimlanesOrder.splice(insertIdx, 0, newSwIdx)
         console.log("Project$ dragSwimlane() JSON",JSON.stringify(newSwimlanesOrder))
         this.setData("swimlanes_order", JSON.stringify(newSwimlanesOrder))
-        await this.patch({})
+        await this.patch({audit: {
+        action: "dropSwimlane",
+        swimlaneName : "?",
+        swimlaneId: "0",
+        projectId: this.id,
+        projectName: this.name,
+        actionData: {
+          oldSwimlanesOrder: this.fromDb.swimlanes_order,
+          newSwimlanesOrder: newSwimlanesOrder,
+        }
+      }})
     }
 
 

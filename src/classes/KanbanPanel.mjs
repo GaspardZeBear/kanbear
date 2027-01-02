@@ -362,11 +362,19 @@ class KanbanPanel {
     task.setData("swimlane_id", targetSwimlaneId)
     task.patch({
       audit: {
-        action: "drop",
-        task: task.getName(),
-        project: this.project.name,
-        column: this.project.columns[targetColumnId].name,
-        swimlane: this.project.swimlanes[targetSwimlaneId].name,
+        action: "dropTask",
+        taskName: task.getName(),
+        taskId: task.getId(),
+        projectId: this.project.id,
+        projectName: this.project.name,
+        actionData: {
+          oldColumnId: cId,
+          oldSwimlaneId: sId,
+          oldColumnName: this.project.columns[cId].name,
+          oldSwimlaneName: this.project.swimlanes[sId].name,
+          newColumnName: this.project.columns[targetColumnId].name,
+          newSwimlaneName: this.project.swimlanes[targetSwimlaneId].name,
+        }
       }
     })
 

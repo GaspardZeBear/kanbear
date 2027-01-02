@@ -145,7 +145,16 @@ export class KanbearListPanelTable {
 
     const ocButton = buildOpenCloseButton(taskEntity, mustDisable(WRITE), (doIt) => {
       if (doIt) {
-        taskEntity.patch({ is_open: taskEntity.getOpen() })
+        taskEntity.patch({ is_open: taskEntity.getOpen(),
+          audit: {
+            action: `openClose${taskEntity.kind}`,
+            [`${taskEntity.kind}Name`]: taskEntity.getName(),
+            [`${taskEntity.kind}Id`]: taskEntity.getId(),
+            actionData: {
+              open: taskEntity.getOpen(),
+            }
+          }
+        })
           .then(() => { })
           .catch(() => { })
           .finally(() => { sendMessage(`task ${task.name} Modified`); });
