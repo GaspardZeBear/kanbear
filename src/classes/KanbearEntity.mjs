@@ -71,9 +71,15 @@ class KanbearEntity {
     }
 
     //----------------------------------------------------------------------------
-    getOpen() {
+    getOpenFromDb() {
         console.log("KanbearEntity.getOpen() <this>", this.data)
         return (this.fromDb.is_open)
+    }
+    
+    //----------------------------------------------------------------------------
+    getOpen() {
+        console.log("KanbearEntity.getOpen() <this>", this.data)
+        return (this.is_open)
     }
 
     //----------------------------------------------------------------------------
@@ -82,6 +88,7 @@ class KanbearEntity {
         this.data.description = description
     }
 
+    //-------------------------------------------------------------------------------------
     setData(dataKey, dataval) {
         this.data[dataKey] = dataval
         console.log(`KanbearEntity.setData() ${this.kind} setData() ${dataKey}`, this.data)

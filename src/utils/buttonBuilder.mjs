@@ -275,7 +275,7 @@ function buildOpenCloseButton(entity, disabled, callback) {
     console.log("openCloseButton event Listener fired")
     ev.stopPropagation();
     let doIt = false
-    if (entity.getOpen() > 0) {
+    if (entity.getOpenFromDb() > 0) {
       if (confirm(`Close ${entity.kind} ${entity.getName()} #${entity.getId()} ? `)) {
         entity.setOpen(0)
         doIt = true
@@ -287,8 +287,8 @@ function buildOpenCloseButton(entity, disabled, callback) {
     callback(doIt)
   }
   const openCloseButton = createElement('button', {
-    textContent: `${getOpenCloseSymbol(entity.getOpen())}`,
-    classes: [`${getOpenCloseClass(entity.getOpen())}`],
+    textContent: `${getOpenCloseSymbol(entity.getOpenFromDb())}`,
+    classes: [`${getOpenCloseClass(entity.getOpenFromDb())}`],
     onclick: [openCloseFn, { once: true }]
   })
   if (disabled) {

@@ -20,18 +20,29 @@ function getIdentityDiv(entity, dialog) {
   }
 
   let ocButton = null
-  if ( entity.kind !== 'column' )
-  ocButton = buildOpenCloseButton(entity, mustDisable(WRITE), (doIt) => {
-    if (doIt) {
-      entity.patch({ is_open: entity.getOpen() })
-        .then(() => { })
-        .catch(() => { })
-        .finally(() => { sendMessage(`${entity.getKind()} ${entity.name} Modified`) })
-    } //else {
-    // Event will be sent twice, to be fixed  !!!!
-    // Must be sent even if cancel to reset once on the listener
-    sendEvent(`${entity.getKind()}Modified`, { entity: entity })
-  })
+  if (entity.kind !== 'column')
+    ocButton = buildOpenCloseButton(entity, mustDisable(WRITE), (doIt) => {
+      if (doIt) {
+        entity.patch({
+          is_open: entity.getOpen(),
+          audit: {
+            action: `openClose${entity.kind.charAt(0).toUpperCase() + entity.kind.slice(1)}`,
+            [`${entity.kind}Name`]: entity.getName(),
+            [`${entity.kind}Id`]: entity.getId(),
+            actionData: {
+              open: entity.getOpen(),
+            }
+          }
+        }
+        )
+          .then(() => { })
+          .catch(() => { })
+          .finally(() => { sendMessage(`${entity.getKind()} ${entity.name} Modified`) })
+      } //else {
+      // Event will be sent twice, to be fixed  !!!!
+      // Must be sent even if cancel to reset once on the listener
+      sendEvent(`${entity.getKind()}Modified`, { entity: entity })
+    })
 
 
   return (createElement('div', {
@@ -39,18 +50,18 @@ function getIdentityDiv(entity, dialog) {
     children: [
       //createElement('b', {
       //children: [createElement("span", { textContent: entity.getName() })]
-    //}),
-    //createElement('br')
-    ocButton,
-    createElement("a", {
-      id: `${entity.kind}_href_${entity.id}`,
-      href: "javascript:void(0)",
-      classes :["kanban-identity-link","tooltip"],
-      "data-tip" : `${entity.getKind()} #${entity.id}\n ${entity.description||""}`,
-      //innerHTML: `${getPastille(entity.is_open)} ${entity.getName()}`,
-      innerHTML: `${entity.getName()}`,
-      onclick: [editFn, { once: true }]
-    })
+      //}),
+      //createElement('br')
+      ocButton,
+      createElement("a", {
+        id: `${entity.kind}_href_${entity.id}`,
+        href: "javascript:void(0)",
+        classes: ["kanban-identity-link", "tooltip"],
+        "data-tip": `${entity.getKind()} #${entity.id}\n ${entity.description || ""}`,
+        //innerHTML: `${getPastille(entity.is_open)} ${entity.getName()}`,
+        innerHTML: `${entity.getName()}`,
+        onclick: [editFn, { once: true }]
+      })
     ]
   })
   )
@@ -119,7 +130,7 @@ async function buildWorkspacesSelectBox() {
   //const isOpen = document.getElementById("workspacesOpenedCheckbox").checked;
   //const isClosed = document.getElementById("workspacesClosedCheckbox").checked;
   //const openClosed = getOpenCloseParmBoolean('workspace', isOpen, isClosed)
-  const openClosed = getOpenCloseParmBoolean('workspace', document.getElementById("workspacesOCSelect").value )
+  const openClosed = getOpenCloseParmBoolean('workspace', document.getElementById("workspacesOCSelect").value)
   const parms = {}
   if (!(openClosed === undefined)) {
     parms["is_open"] = openClosed

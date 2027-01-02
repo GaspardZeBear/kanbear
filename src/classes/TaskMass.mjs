@@ -118,21 +118,21 @@ class TaskMass {
     //-----------------------------------------------------------------------------------------
     static async openCloseTask(taskEntity, parms) {
         console.log("Task openCloseTask() before", taskEntity, "get", taskEntity.getOpen())
-        taskEntity.setOpen(taskEntity.getOpen() ? 0 : 1)
+        taskEntity.setOpen(taskEntity.getOpenFromDb() ? 0 : 1)
         console.log("Task closeTask() after", taskEntity, "get", taskEntity.getOpen())
     }
 
     //-----------------------------------------------------------------------------------------
     static async openTask(taskEntity, parms) {
         console.log("Task openTask() before", taskEntity, "get", taskEntity.getOpen())
-        if (taskEntity.getOpen() === 0) taskEntity.setOpen(1)
+        if (taskEntity.getOpenFromDb() === 0) taskEntity.setOpen(1)
         console.log("Task openTask() after", taskEntity, "get", taskEntity.getOpen())
     }
 
     //-----------------------------------------------------------------------------------------
     static async closeTask(taskEntity, parms) {
         console.log("Task closeTask() before", taskEntity, "get", taskEntity.getOpen())
-        if (taskEntity.getOpen() === 1) taskEntity.setOpen(0)
+        if (taskEntity.getOpenFromDb() === 1) taskEntity.setOpen(0)
         console.log("Task closeTask() after", taskEntity, "get", taskEntity.getOpen())
     }
 
@@ -177,6 +177,12 @@ class TaskMass {
             },
             'openClose': async () => {
                 if (!confirm("Really toggle " + checkedIds)) return false
+            },
+            'open': async () => {
+                return true
+            },
+            'close': async () => {
+                if (!confirm("Really close " + checkedIds)) return false
             },
 
             'note': async () => {
